@@ -1,0 +1,698 @@
+/* ==========================================================
+   VARIÁVEIS
+========================================================== */
+
+:root {
+    --cor-primaria: #163bd7;
+    --cor-primaria-clara: #eef3ff;
+
+    --cor-fundo: #f3f6fb;
+    --cor-card: #ffffff;
+
+    --cor-texto: #14213d;
+    --cor-texto-secundario: #53647b;
+
+    --cor-borda: #d6e0ec;
+
+    --cor-sucesso: #00c82b;
+    --cor-sucesso-hover: #00b526;
+
+    --cor-obrigatorio: #dc3545;
+}
+
+
+/* ==========================================================
+   CONFIGURAÇÕES GERAIS
+========================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+
+    background-color: var(--cor-fundo);
+
+    color: var(--cor-texto);
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+
+/* ==========================================================
+   PÁGINA
+========================================================== */
+
+.pagina {
+    max-width: 1920px;
+
+    margin: 0 auto;
+
+    padding: 28px 20px 35px;
+}
+
+
+/* ==========================================================
+   CABEÇALHO
+========================================================== */
+
+.cabecalho {
+    margin-bottom: 18px;
+
+    padding: 22px;
+
+    background-color: var(--cor-card);
+
+    border-top:
+        5px solid
+        var(--cor-primaria);
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 4px 14px
+        rgba(27, 44, 75, 0.08);
+}
+
+
+.badge-formulario {
+    display: inline-block;
+
+    padding: 5px 12px;
+
+    background-color:
+        var(--cor-primaria-clara);
+
+    color:
+        var(--cor-primaria);
+
+    border:
+        1px solid
+        #cbd7ff;
+
+    border-radius: 18px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+.cabecalho h1 {
+    margin:
+        12px 0
+        5px;
+
+    color:
+        #101b33;
+
+    font-size:
+        25px;
+
+    font-weight:
+        700;
+
+    line-height:
+        1.3;
+}
+
+
+.cabecalho p {
+    max-width: 900px;
+
+    margin: 0;
+
+    color:
+        var(--cor-texto-secundario);
+
+    font-size:
+        14px;
+
+    line-height:
+        1.55;
+}
+
+
+/* ==========================================================
+   DADOS GERAIS
+========================================================== */
+
+.card-dados-gerais {
+    margin-bottom: 16px;
+
+    padding: 20px 22px;
+
+    background-color:
+        var(--cor-card);
+
+    border:
+        1px solid
+        var(--cor-borda);
+
+    border-radius:
+        15px;
+
+    box-shadow:
+        0 2px 8px
+        rgba(27, 44, 75, 0.05);
+}
+
+
+.titulo-secao {
+    margin-bottom: 16px;
+
+    color:
+        #385070;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        0.3px;
+}
+
+
+/* ==========================================================
+   CONTAINER DOS AJUSTES
+========================================================== */
+
+#containerAjustes {
+    width: 100%;
+}
+
+
+/* ==========================================================
+   CARD DE AJUSTE
+========================================================== */
+
+.card-ajuste {
+    margin-bottom: 16px;
+
+    padding: 20px 22px;
+
+    background-color:
+        var(--cor-card);
+
+    border:
+        1px solid
+        var(--cor-borda);
+
+    border-radius:
+        15px;
+
+    box-shadow:
+        0 2px 8px
+        rgba(27, 44, 75, 0.06);
+}
+
+
+/* ==========================================================
+   CABEÇALHO DO REGISTRO
+========================================================== */
+
+.titulo-registro {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    color:
+        #0d1b35;
+
+    font-size:
+        14px;
+}
+
+
+.numero-registro {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 32px;
+
+    height: 32px;
+
+    padding: 0 6px;
+
+    background-color:
+        var(--cor-primaria-clara);
+
+    color:
+        var(--cor-primaria);
+
+    border:
+        1px solid
+        #c4d1ff;
+
+    border-radius:
+        7px;
+
+    font-weight:
+        700;
+}
+
+
+.card-ajuste hr {
+    margin:
+        14px 0
+        18px;
+
+    border-color:
+        #cbd5e1;
+
+    opacity:
+        1;
+}
+
+
+/* ==========================================================
+   LINHAS DO FORMULÁRIO
+========================================================== */
+
+.linha-formulario {
+    margin-top: 8px;
+}
+
+
+/* ==========================================================
+   LABELS
+========================================================== */
+
+.form-label {
+    margin-bottom: 6px;
+
+    color:
+        #385070;
+
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+}
+
+
+.obrigatorio {
+    color:
+        var(--cor-obrigatorio);
+}
+
+
+/* ==========================================================
+   INPUTS
+========================================================== */
+
+.form-control,
+.form-select {
+    min-height: 42px;
+
+    background-color:
+        #ffffff;
+
+    color:
+        #17253e;
+
+    border:
+        1px solid
+        #cbd8e8;
+
+    border-radius:
+        11px;
+
+    font-size:
+        14px;
+
+    transition:
+        border-color 0.15s ease-in-out,
+        box-shadow 0.15s ease-in-out;
+}
+
+
+.form-control {
+    padding:
+        9px 13px;
+}
+
+
+.form-select {
+    padding-left:
+        13px;
+
+    padding-right:
+        35px;
+}
+
+
+.form-control::placeholder {
+    color:
+        #8997aa;
+
+    opacity:
+        1;
+}
+
+
+.form-control:focus,
+.form-select:focus {
+    background-color:
+        #ffffff;
+
+    border-color:
+        var(--cor-primaria);
+
+    box-shadow:
+        0 0 0
+        3px
+        rgba(22, 59, 215, 0.10);
+
+    outline:
+        none;
+}
+
+
+/* ==========================================================
+   CAMPOS AUTOMÁTICOS
+========================================================== */
+
+.campo-automatico {
+    background-color:
+        #eef3f8;
+
+    color:
+        #50637c;
+
+    cursor:
+        default;
+}
+
+
+.campo-automatico:focus {
+    background-color:
+        #eef3f8;
+
+    border-color:
+        #cbd8e8;
+
+    box-shadow:
+        none;
+}
+
+
+/* ==========================================================
+   ÁREA DE AÇÕES
+========================================================== */
+
+.acoes {
+    display: flex;
+
+    align-items: center;
+
+    justify-content:
+        space-between;
+
+    gap: 20px;
+
+    margin-top: 4px;
+}
+
+
+/* ==========================================================
+   BOTÃO ADICIONAR
+========================================================== */
+
+.btn-adicionar {
+    min-height: 46px;
+
+    padding:
+        9px 18px;
+
+    background-color:
+        #ffffff;
+
+    color:
+        #142039;
+
+    border:
+        1px solid
+        #c5d2e2;
+
+    border-radius:
+        11px;
+
+    font-weight:
+        600;
+
+    box-shadow:
+        0 1px 3px
+        rgba(0, 0, 0, 0.04);
+}
+
+
+.btn-adicionar:hover {
+    background-color:
+        #f7f9fc;
+
+    color:
+        #142039;
+
+    border-color:
+        #aabbd0;
+}
+
+
+.btn-adicionar:focus {
+    box-shadow:
+        0 0 0
+        3px
+        rgba(22, 59, 215, 0.08);
+}
+
+
+.icone-adicionar {
+    margin-right:
+        6px;
+
+    color:
+        #00b82b;
+
+    font-size:
+        20px;
+
+    line-height:
+        0;
+}
+
+
+/* ==========================================================
+   BOTÃO ENVIAR
+========================================================== */
+
+.btn-enviar {
+    min-width:
+        225px;
+
+    min-height:
+        46px;
+
+    padding:
+        9px 24px;
+
+    background-color:
+        var(--cor-sucesso);
+
+    color:
+        #002b0a;
+
+    border:
+        none;
+
+    border-radius:
+        12px;
+
+    font-weight:
+        700;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0, 200, 43, 0.16);
+}
+
+
+.btn-enviar:hover {
+    background-color:
+        var(--cor-sucesso-hover);
+
+    color:
+        #001d07;
+}
+
+
+.btn-enviar:focus {
+    box-shadow:
+        0 0 0
+        3px
+        rgba(0, 200, 43, 0.15);
+}
+
+
+/* ==========================================================
+   TELAS INTERMEDIÁRIAS
+========================================================== */
+
+@media (max-width: 1199px) {
+
+    .pagina {
+        padding:
+            24px 18px 30px;
+    }
+
+}
+
+
+/* ==========================================================
+   CELULARES
+========================================================== */
+
+@media (max-width: 767px) {
+
+    .pagina {
+        padding:
+            15px 10px
+            25px;
+    }
+
+
+    .cabecalho {
+        padding:
+            18px;
+    }
+
+
+    .cabecalho h1 {
+        font-size:
+            21px;
+    }
+
+
+    .cabecalho p {
+        font-size:
+            13px;
+    }
+
+
+    .card-dados-gerais,
+    .card-ajuste {
+        padding:
+            16px;
+    }
+
+
+    .titulo-registro {
+        font-size:
+            13px;
+    }
+
+
+    .acoes {
+        flex-direction:
+            column;
+
+        align-items:
+            stretch;
+
+        gap:
+            12px;
+    }
+
+
+    .btn-adicionar,
+    .btn-enviar {
+        width:
+            100%;
+
+        min-width:
+            0;
+    }
+
+}
+
+
+/* ==========================================================
+   BOTÃO REMOVER REGISTRO
+========================================================== */
+
+.btn-remover-registro {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    margin-left: auto;
+
+    padding: 6px 10px;
+
+    background-color: transparent;
+
+    color: #dc3545;
+
+    border: 1px solid transparent;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+
+.btn-remover-registro:hover {
+    background-color: #fff1f2;
+
+    border-color: #fecdd3;
+
+    color: #c82333;
+}
+
+
+.btn-remover-registro:focus {
+    outline: none;
+
+    box-shadow:
+        0 0 0
+        3px
+        rgba(220, 53, 69, 0.12);
+}
+
+
+.icone-remover {
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 18px;
+
+    font-weight: 400;
+
+    line-height: 1;
+}
