@@ -4,432 +4,684 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Solicitação de Correções</title>
+
     <!-- Bootstrap -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+
     <!-- CSS da aplicação -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-    <main class="container-fluid pagina">
 
-        <!-- =====================================================
-             CABEÇALHO
-        ====================================================== -->
-        <section class="cabecalho">
-            <div class="badge-formulario"> Formulário de Auditoria e Correções </div>
+<main class="container-fluid pagina">
 
-            <h1> Solicitação de Correções — Portal da Transparência </h1>
+    <!-- =====================================================
+         CABEÇALHO
+    ====================================================== -->
 
-            <p>
-                Utilize este formulário para solicitar correções em informações
-                publicadas no Portal da Transparência. Cada solicitação será
-                analisada/auditada antes da atualização da base oficial do portal.
-            </p>
+    <section class="cabecalho">
+
+        <div class="badge-formulario">
+            Formulário de Auditoria e Correções
+        </div>
+
+        <h1>
+            Solicitação de Correções — Portal da Transparência
+        </h1>
+
+        <p>
+            Utilize este formulário para solicitar correções em informações
+            publicadas no Portal da Transparência. Cada solicitação será
+            analisada/auditada antes da atualização da base oficial do portal.
+        </p>
+
+    </section>
+
+
+    <!-- =====================================================
+         FORMULÁRIO
+    ====================================================== -->
+
+    <form id="formSolicitacao">
+
+        <!-- =================================================
+             DADOS GERAIS
+        ================================================== -->
+
+        <section class="card-dados-gerais">
+
+            <div class="titulo-secao">
+                DADOS GERAIS DA SOLICITAÇÃO
+            </div>
+
+            <div class="row g-3">
+
+                <!-- Solicitante -->
+
+                <div class="col-xl-6 col-md-6">
+
+                    <label
+                        for="solicitante"
+                        class="form-label"
+                    >
+                        SOLICITANTE
+                        <span class="obrigatorio">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        class="form-control campo-automatico"
+                        id="solicitante"
+                        name="solicitante"
+                        placeholder="nome@empresa.com.br"
+                        maxlength="150"
+                        readonly
+                    >
+
+                </div>
+
+
+                <!-- Data da solicitação -->
+
+                <div class="col-xl-6 col-md-6">
+
+                    <label
+                        for="dataSolicitacao"
+                        class="form-label"
+                    >
+                        DATA DA SOLICITAÇÃO
+                        <span class="obrigatorio">*</span>
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        class="form-control campo-automatico"
+                        id="dataSolicitacao"
+                        name="dataSolicitacao"
+                        readonly
+                    >
+
+                </div>
+
+            </div>
+
         </section>
 
-        <!-- =====================================================
-             FORMULÁRIO
-        ====================================================== -->
-        <form id="formSolicitacao">
+
+        <!-- =================================================
+             CONTAINER DOS REGISTROS
+        ================================================== -->
+
+        <div id="containerAjustes">
 
             <!-- =================================================
-                 DADOS GERAIS DA SOLICITAÇÃO
+                 REGISTRO #1
             ================================================== -->
-            <section class="card-dados-gerais">
-                <div class="titulo-secao"> DADOS GERAIS DA SOLICITAÇÃO </div>
+
+            <section
+                class="card-ajuste"
+                data-registro="1"
+            >
+
+                <div class="titulo-registro">
+
+                    <span class="numero-registro">
+                        #1
+                    </span>
+
+                    <strong class="texto-titulo-registro">
+                        REGISTRO DE AJUSTE #1
+                    </strong>
+
+                </div>
+
+                <hr>
+
+
+                <!-- =================================================
+                     LINHA 1
+                ================================================== -->
 
                 <div class="row g-3">
-                    <!-- Solicitante -->
-                    <div class="col-xl-6 col-md-6">
-                        <label 
-                            for="solicitante"
-                            class="form-label"
-                        >
-                            SOLICITANTE
-                            <span class="obrigatorio">*</span>
-                        </label>
 
-                        <input
-                            type="email"
-                            class="form-control campo-automatico"
-                            id="solicitante"
-                            name="solicitante"
-                            placeholder="nome@empresa.com.br"
-                            readonly
-                        >
-                    </div>
+                    <!-- Código CONCUR -->
 
-                    <!-- Data da solicitação -->
-                    <div class="col-xl-6 col-md-6">
+                    <div class="col-xl-3 col-md-4">
+
                         <label
-                            for="dataSolicitacao"
+                            for="identificacao-1"
                             class="form-label"
                         >
-                            DATA DA SOLICITAÇÃO
+                            IDENTIFICAÇÃO (CÓDIGO CONCUR)
                             <span class="obrigatorio">*</span>
                         </label>
 
                         <input
-                            type="datetime-local"
-                            class="form-control campo-automatico"
-                            id="dataSolicitacao"
-                            name="dataSolicitacao"
-                            readonly
+                            type="text"
+                            class="form-control"
+                            id="identificacao-1"
+                            name="identificacao"
+                            placeholder="Ex.: KNK7YI-1.1"
+                            maxlength="20"
+                            required
                         >
+
                     </div>
+
+
+                    <!-- Justificativa -->
+
+                    <div class="col-xl-9 col-md-8">
+
+                        <label
+                            for="justificativa-1"
+                            class="form-label"
+                        >
+                            JUSTIFICATIVA DA CORREÇÃO
+                            <span class="obrigatorio">*</span>
+                        </label>
+
+                        <textarea
+                            class="form-control textarea-compacto"
+                            id="justificativa-1"
+                            name="justificativa"
+                            placeholder="Informe a justificativa da correção..."
+                            maxlength="1000"
+                            rows="3"
+                            required
+                        ></textarea>
+
+                    </div>
+
                 </div>
+
+
+                <!-- =================================================
+                     LINHA 2
+                ================================================== -->
+
+                <div class="row g-3 linha-formulario">
+
+                    <!-- Objeto -->
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label
+                            for="objeto-1"
+                            class="form-label"
+                        >
+                            OBJETO
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="objeto-1"
+                            name="objeto"
+                        >
+
+                            <option value="" selected>
+                                Selecione
+                            </option>
+
+                            <option value="aulas_palestras_consultorias">
+                                Aulas, palestras ou consultorias
+                            </option>
+
+                            <option value="brindes">
+                                Brindes
+                            </option>
+
+                            <option value="educacao_continuada">
+                                Educação continuada e permanente
+                            </option>
+
+                            <option value="hospedagens">
+                                Hospedagens
+                            </option>
+
+                            <option value="inscricoes_eventos">
+                                Inscrições em eventos
+                            </option>
+
+                            <option value="refeicoes">
+                                Refeições
+                            </option>
+
+                            <option value="transportes_passagens">
+                                Transportes e passagens
+                            </option>
+
+                            <option value="brindes_presentes">
+                                Brindes e presentes
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Data -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="data-1"
+                            class="form-label"
+                        >
+                            DATA
+                        </label>
+
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="data-1"
+                            name="data"
+                        >
+
+                    </div>
+
+
+                    <!-- Valor -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="valor-1"
+                            class="form-label"
+                        >
+                            VALOR (R$)
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="valor-1"
+                            name="valor"
+                            placeholder="0,00"
+                            min="0"
+                            step="0.01"
+                        >
+
+                    </div>
+
+
+                    <!-- Estado -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="estado-1"
+                            class="form-label"
+                        >
+                            ESTADO (UF)
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="estado-1"
+                            name="estado"
+                        >
+
+                            <option value="" selected>Selecione</option>
+                            <option value="AC">AC</option>
+                            <option value="AL">AL</option>
+                            <option value="AP">AP</option>
+                            <option value="AM">AM</option>
+                            <option value="BA">BA</option>
+                            <option value="CE">CE</option>
+                            <option value="DF">DF</option>
+                            <option value="ES">ES</option>
+                            <option value="GO">GO</option>
+                            <option value="MA">MA</option>
+                            <option value="MT">MT</option>
+                            <option value="MS">MS</option>
+                            <option value="MG">MG</option>
+                            <option value="PA">PA</option>
+                            <option value="PB">PB</option>
+                            <option value="PR">PR</option>
+                            <option value="PE">PE</option>
+                            <option value="PI">PI</option>
+                            <option value="RJ">RJ</option>
+                            <option value="RN">RN</option>
+                            <option value="RS">RS</option>
+                            <option value="RO">RO</option>
+                            <option value="RR">RR</option>
+                            <option value="SC">SC</option>
+                            <option value="SP">SP</option>
+                            <option value="SE">SE</option>
+                            <option value="TO">TO</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Cidade -->
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label
+                            for="cidade-1"
+                            class="form-label"
+                        >
+                            CIDADE / LOCAL
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cidade-1"
+                            name="cidade"
+                            placeholder="Cidade..."
+                            maxlength="100"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     LINHA 3
+                ================================================== -->
+
+                <div class="row g-3 linha-formulario">
+
+                    <!-- Tipo de Brinde -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="tipoBrinde-1"
+                            class="form-label"
+                        >
+                            TIPO DE BRINDE
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="tipoBrinde-1"
+                            name="tipoBrinde"
+                            placeholder="Tipo de brinde..."
+                            maxlength="100"
+                        >
+
+                    </div>
+
+
+                    <!-- Beneficiário -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <label
+                            for="beneficiario-1"
+                            class="form-label"
+                        >
+                            BENEFICIÁRIO
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="beneficiario-1"
+                            name="beneficiario"
+                            placeholder="Beneficiário..."
+                            maxlength="200"
+                        >
+
+                    </div>
+
+
+                    <!-- Função -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="funcao-1"
+                            class="form-label"
+                        >
+                            FUNÇÃO
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="funcao-1"
+                            name="funcao"
+                            placeholder="Função..."
+                            maxlength="150"
+                        >
+
+                    </div>
+
+
+                    <!-- Empresa -->
+
+                    <div class="col-xl-4 col-md-6">
+
+                        <label
+                            for="empresa-1"
+                            class="form-label"
+                        >
+                            EMPRESA
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="empresa-1"
+                            name="empresa"
+                            placeholder="Empresa..."
+                            maxlength="200"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     LINHA 4
+                ================================================== -->
+
+                <div class="row g-3 linha-formulario">
+
+                    <!-- Tipo participante -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="tipoParticipante-1"
+                            class="form-label"
+                        >
+                            TIPO DE PARTICIPANTE
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="tipoParticipante-1"
+                            name="tipoParticipante"
+                            placeholder="Participante..."
+                            maxlength="100"
+                        >
+
+                    </div>
+
+
+                    <!-- CNPJ -->
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label
+                            for="cnpj-1"
+                            class="form-label"
+                        >
+                            CNPJ (ALFANUMÉRICO)
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cnpj-1"
+                            name="cnpj"
+                            placeholder="CNPJ..."
+                            maxlength="20"
+                        >
+
+                    </div>
+
+
+                    <!-- Número do Conselho -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="numeroConselho-1"
+                            class="form-label"
+                        >
+                            NÚMERO DO CONSELHO
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="numeroConselho-1"
+                            name="numeroConselho"
+                            placeholder="Nº Conselho..."
+                            maxlength="30"
+                        >
+
+                    </div>
+
+
+                    <!-- Estado Conselho -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label
+                            for="estadoConselho-1"
+                            class="form-label"
+                        >
+                            ESTADO CONSELHO
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="estadoConselho-1"
+                            name="estadoConselho"
+                        >
+
+                            <option value="" selected>Selecione</option>
+                            <option value="AC">AC</option>
+                            <option value="AL">AL</option>
+                            <option value="AP">AP</option>
+                            <option value="AM">AM</option>
+                            <option value="BA">BA</option>
+                            <option value="CE">CE</option>
+                            <option value="DF">DF</option>
+                            <option value="ES">ES</option>
+                            <option value="GO">GO</option>
+                            <option value="MA">MA</option>
+                            <option value="MT">MT</option>
+                            <option value="MS">MS</option>
+                            <option value="MG">MG</option>
+                            <option value="PA">PA</option>
+                            <option value="PB">PB</option>
+                            <option value="PR">PR</option>
+                            <option value="PE">PE</option>
+                            <option value="PI">PI</option>
+                            <option value="RJ">RJ</option>
+                            <option value="RN">RN</option>
+                            <option value="RS">RS</option>
+                            <option value="RO">RO</option>
+                            <option value="RR">RR</option>
+                            <option value="SC">SC</option>
+                            <option value="SP">SP</option>
+                            <option value="SE">SE</option>
+                            <option value="TO">TO</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Comentário -->
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <label
+                            for="comentario-1"
+                            class="form-label"
+                        >
+                            COMENTÁRIO
+                        </label>
+
+                        <textarea
+                            class="form-control textarea-compacto"
+                            id="comentario-1"
+                            name="comentario"
+                            placeholder="Comentário..."
+                            maxlength="1000"
+                            rows="3"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
             </section>
 
-            <!-- =================================================
-                 CONTAINER DOS REGISTROS
-            ================================================== -->
-            <div id="containerAjustes">
-                <!-- =================================================
-                     REGISTRO #1
-                ================================================== -->
-                <section
-                    class="card-ajuste"
-                    data-registro="1"
-                >
-                    <div class="titulo-registro">
-                        <span class="numero-registro">
-                            #1
-                        </span>
-                        <strong class="texto-titulo-registro">
-                            REGISTRO DE AJUSTE #1
-                        </strong>
-                    </div>
+        </div>
 
-                    <hr>
 
-                    <!-- =================================================
-                         LINHA 1
-                    ================================================== -->
-                    <div class="row g-3">
-                        <!-- Código CONCUR -->
-                        <div class="col-xl-3 col-md-4">
-                            <label class="form-label">
-                                IDENTIFICAÇÃO (CÓDIGO CONCUR)
-                                <span class="obrigatorio">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="identificacao"
-                                placeholder="Ex.: KNK7YI-1.1"
-                                maxlength="20"
-                                required
-                            >
-                        </div>
+        <!-- =================================================
+             AÇÕES
+        ================================================== -->
 
-                        <!-- Justificativa -->
-                        <div class="col-xl-9 col-md-8">
-                            <label class="form-label">
-                                JUSTIFICATIVA DA CORREÇÃO
-                                <span class="obrigatorio">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="justificativa"
-                                placeholder="Informe a justificativa da correção..."
-                                required
-                            >
-                        </div>
-                    </div>
+        <div class="acoes">
 
-                    <!-- =================================================
-                         LINHA 2
-                    ================================================== -->
-                    <div class="row g-3 linha-formulario">
-                        <!-- Objeto -->
-                        <div class="col-xl-3 col-md-6">
-                            <label class="form-label">
-                                OBJETO
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="objeto"
-                                placeholder="Objeto..."
-                            >
-                        </div>
+            <button
+                type="button"
+                class="btn btn-adicionar"
+                id="btnAdicionar"
+            >
+                <span class="icone-adicionar">+</span>
+                Adicionar Linha de Ajuste
+            </button>
 
-                        <!-- Data -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                DATA
-                            </label>
-                            <input
-                                type="date"
-                                class="form-control"
-                                name="data"
-                            >
-                        </div>
+            <button
+                type="submit"
+                class="btn btn-enviar"
+                id="btnEnviar"
+            >
+                Enviar Lote (1 registro)
+            </button>
 
-                        <!-- Valor -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                VALOR (R$)
-                            </label>
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="valor"
-                                placeholder="0,00"
-                                min="0"
-                                step="0.01"
-                            >
-                        </div>
+        </div>
 
-                        <!-- Estado -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                ESTADO (UF)
-                            </label>
-                            <select
-                                class="form-select"
-                                name="estado"
-                            >
-                                <option value="" selected> Selecione </option>
-                                <option value="AC">AC</option>
-                                <option value="AL">AL</option>
-                                <option value="AP">AP</option>
-                                <option value="AM">AM</option>
-                                <option value="BA">BA</option>
-                                <option value="CE">CE</option>
-                                <option value="DF">DF</option>
-                                <option value="ES">ES</option>
-                                <option value="GO">GO</option>
-                                <option value="MA">MA</option>
-                                <option value="MT">MT</option>
-                                <option value="MS">MS</option>
-                                <option value="MG">MG</option>
-                                <option value="PA">PA</option>
-                                <option value="PB">PB</option>
-                                <option value="PR">PR</option>
-                                <option value="PE">PE</option>
-                                <option value="PI">PI</option>
-                                <option value="RJ">RJ</option>
-                                <option value="RN">RN</option>
-                                <option value="RS">RS</option>
-                                <option value="RO">RO</option>
-                                <option value="RR">RR</option>
-                                <option value="SC">SC</option>
-                                <option value="SP">SP</option>
-                                <option value="SE">SE</option>
-                                <option value="TO">TO</option>
-                            </select>
-                        </div>
+    </form>
 
-                        <!-- Cidade -->
-                        <div class="col-xl-3 col-md-6">
-                            <label class="form-label">
-                                CIDADE / LOCAL
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="cidade"
-                                placeholder="Cidade..."
-                            >
-                        </div>
-                    </div>
+</main>
 
-                    <!-- =================================================
-                         LINHA 3
-                    ================================================== -->
-                    <div class="row g-3 linha-formulario">
-                        <!-- Tipo de Brinde -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                TIPO DE BRINDE
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="tipoBrinde"
-                                placeholder="Tipo de brinde..."
-                            >
-                        </div>
 
-                        <!-- Beneficiário -->
-                        <div class="col-xl-4 col-md-6">
-                            <label class="form-label">
-                                BENEFICIÁRIO
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="beneficiario"
-                                placeholder="Beneficiário..."
-                            >
-                        </div>
+<!-- Bootstrap -->
 
-                        <!-- Função -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                FUNÇÃO
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="funcao"
-                                placeholder="Função..."
-                            >
-                        </div>
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+></script>
 
-                        <!-- Empresa -->
-                        <div class="col-xl-4 col-md-6">
-                            <label class="form-label">
-                                EMPRESA
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="empresa"
-                                placeholder="Empresa..."
-                            >
-                        </div>
-                    </div>
+<!-- Scripts da aplicação -->
 
-                    <!-- =================================================
-                         LINHA 4
-                    ================================================== -->
-                    <div class="row g-3 linha-formulario">
-
-                        <!-- Tipo participante -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                TIPO DE PARTICIPANTE
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="tipoParticipante"
-                                placeholder="Participante..."
-                            >
-                        </div>
-
-                        <!-- CNPJ -->
-                        <div class="col-xl-3 col-md-6">
-                            <label class="form-label">
-                                CNPJ (ALFANUMÉRICO)
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="cnpj"
-                                placeholder="CNPJ..."
-                            >
-                        </div>
-
-                        <!-- Número do Conselho -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                NÚMERO DO CONSELHO
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="numeroConselho"
-                                placeholder="Nº Conselho..."
-                            >
-                        </div>
-
-                        <!-- Estado Conselho -->
-                        <div class="col-xl-2 col-md-6">
-                            <label class="form-label">
-                                ESTADO CONSELHO
-                            </label>
-                            <select
-                                class="form-select"
-                                name="estadoConselho"
-                            >
-                                <option value="" selected>
-                                    Selecione
-                                </option>
-                                <option value="AC">AC</option>
-                                <option value="AL">AL</option>
-                                <option value="AP">AP</option>
-                                <option value="AM">AM</option>
-                                <option value="BA">BA</option>
-                                <option value="CE">CE</option>
-                                <option value="DF">DF</option>
-                                <option value="ES">ES</option>
-                                <option value="GO">GO</option>
-                                <option value="MA">MA</option>
-                                <option value="MT">MT</option>
-                                <option value="MS">MS</option>
-                                <option value="MG">MG</option>
-                                <option value="PA">PA</option>
-                                <option value="PB">PB</option>
-                                <option value="PR">PR</option>
-                                <option value="PE">PE</option>
-                                <option value="PI">PI</option>
-                                <option value="RJ">RJ</option>
-                                <option value="RN">RN</option>
-                                <option value="RS">RS</option>
-                                <option value="RO">RO</option>
-                                <option value="RR">RR</option>
-                                <option value="SC">SC</option>
-                                <option value="SP">SP</option>
-                                <option value="SE">SE</option>
-                                <option value="TO">TO</option>
-                            </select>
-                        </div>
-
-                        <!-- Comentário -->
-                        <div class="col-xl-3 col-md-6">
-                            <label class="form-label">
-                                COMENTÁRIO
-                            </label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="comentario"
-                                placeholder="Comentário..."
-                            >
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- =================================================
-                 AÇÕES
-            ================================================== -->
-            <div class="acoes">
-
-                <button
-                    type="button"
-                    class="btn btn-adicionar"
-                    id="btnAdicionar"
-                >
-                    <span class="icone-adicionar">+</span>
-                    Adicionar Linha de Ajuste
-                </button>
-
-                <button
-                    type="submit"
-                    class="btn btn-enviar"
-                    id="btnEnviar"
-                >
-                    Enviar Lote (1 registro)
-                </button>
-            </div>
-        </form>
-    </main>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-    ></script>
-    <script src="js/validacoes.js"></script>
-    <script src="js/formulario.js"></script>
+<script src="js/validacoes.js"></script>
+<script src="js/formulario.js"></script>
 
 </body>
 </html>

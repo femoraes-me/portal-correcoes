@@ -35,7 +35,7 @@ function inicializarFormulario() {
 
     preencherDataSolicitacao();
 
-    atualizarContadorRegistros();
+    renumerarRegistros();
 
 }
 
@@ -77,7 +77,7 @@ function preencherDataSolicitacao() {
 function atualizarContadorRegistros() {
 
     const registros =
-        document.querySelectorAll(".card-ajuste");
+        containerAjustes.querySelectorAll(".card-ajuste");
 
     const quantidade =
         registros.length;
@@ -110,38 +110,102 @@ function limparRegistro(card) {
     });
 }
 
+// ====================================================
+// ATUALIZAR IDENTIFICADORES DO REGISTRO
+// ====================================================
+function atualizarIdentificadoresRegistro(card, numeroRegistro) {
+
+    const campos = card.querySelectorAll(
+        "input[name], select[name], textarea[name]"
+    );
+
+    campos.forEach((campo) => {
+
+        const nomeCampo = campo.name;
+
+        if (!nomeCampo) {
+            return;
+        }
+
+        const novoId = `${nomeCampo}-${numeroRegistro}`;
+
+        campo.id = novoId;
+
+        const containerCampo = campo.closest(
+            '[class*="col-"]'
+        );
+
+        if (!containerCampo) {
+            return;
+        }
+
+        const label = containerCampo.querySelector(
+            "label"
+        );
+
+        if (label) {
+            label.setAttribute("for", novoId);
+        }
+    });
+}
+
+
+
+
 
 // ======================================================
 // RENUMERAR REGISTROS
 // ======================================================
 function renumerarRegistros() {
+
     const registros =
-        document.querySelectorAll(".card-ajuste");
+        containerAjustes.querySelectorAll(
+            ".card-ajuste"
+        );
 
     registros.forEach(
         (registro, indice) => {
+
             const numero =
                 indice + 1;
+
+            // Atualiza número lógico do registro
             registro.dataset.registro =
                 numero;
+
+            // Atualiza badge
             const badge =
                 registro.querySelector(
                     ".numero-registro"
                 );
+
+            // Atualiza título
             const titulo =
                 registro.querySelector(
                     ".texto-titulo-registro"
                 );
-            badge.textContent =
-                `#${numero}`;
-            titulo.textContent =
-                `REGISTRO DE AJUSTE #${numero}`;
+
+            if (badge) {
+                badge.textContent =
+                    `#${numero}`;
+            }
+
+            if (titulo) {
+                titulo.textContent =
+                    `REGISTRO DE AJUSTE #${numero}`;
+            }
+
+            // Atualiza IDs dos campos e labels
+            atualizarIdentificadoresRegistro(
+                registro,
+                numero
+            );
+
         }
     );
 
     atualizarContadorRegistros();
 }
-
 
 // ======================================================
 // ADICIONAR REGISTRO
