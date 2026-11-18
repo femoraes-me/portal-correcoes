@@ -66,6 +66,82 @@ function validarData(valor) {
     return !Number.isNaN(data.getTime());
 }
 
+// ======================================================
+// TIPO DE OBJETO
+// ======================================================
+function validarTipoObjeto(valor) {
+
+    const tiposPermitidos = [
+        "aulas_palestras_consultorias",
+        "brindes",
+        "educacao_continuada",
+        "hospedagens",
+        "inscricoes_eventos",
+        "refeicoes",
+        "transportes_passagens",
+        "brindes_presentes"
+    ];
+
+    // Objeto é opcional
+    if (!valor || valor.trim() === "") {
+        return true;
+    }
+
+    // Se preenchido, precisa ser uma opção válida
+    return tiposPermitidos.includes(valor.trim());
+}
+
+// ======================================================
+// ESTADO / UF
+// ======================================================
+function validarEstado(valor) {
+
+    // Campo vazio é permitido
+    if (!valor || valor.trim() === "") {
+        return true;
+    }
+
+    const ufsPermitidas = [
+        "AC", "AL", "AP", "AM", "BA", "CE", "DF",
+        "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+        "PB", "PR", "PE", "PI", "RJ", "RN", "RS",
+        "RO", "RR", "SC", "SP", "SE", "TO"
+    ];
+
+    const estado = valor.trim().toUpperCase();
+
+    return ufsPermitidas.includes(estado);
+}
+
+
+// ======================================================
+// CONSELHO PROFISSIONAL
+// ======================================================
+function validarConselho(numeroConselho, estadoConselho) {
+
+    const numero = (numeroConselho || "").trim();
+    const estado = (estadoConselho || "").trim();
+
+    // Os dois vazios são permitidos
+    if (numero === "" && estado === "") {
+        return true;
+    }
+
+    // Número informado sem UF
+    if (numero !== "" && estado === "") {
+        return false;
+    }
+
+    // UF informada sem número
+    if (numero === "" && estado !== "") {
+        return false;
+    }
+
+    // Os dois foram informados
+    return true;
+}
+
+
 
 // ======================================================
 // VALIDAÇÃO DE UM REGISTRO
@@ -75,6 +151,24 @@ function validarRegistro(dados) {
     if (!validarCodigoConcur(dados.identificacao)) {
         erros.push(
             "O Código CONCUR é obrigatório."
+        );
+    }
+    if (!validarTipoObjeto(dados.objeto)) {
+    erros.push(
+        "O Tipo de Objeto informado é inválido."
+        );
+    }
+    if (!validarEstado(dados.estado)) {
+    erros.push(
+        "O Estado/UF informado é inválido."
+        );
+    }
+    if (!validarConselho(
+        dados.numeroConselho,
+        dados.estadoConselho
+    )) {
+        erros.push(
+            "Número do Conselho e Estado do Conselho devem ser informados juntos."
         );
     }
     if (!validarJustificativa(dados.justificativa)) {

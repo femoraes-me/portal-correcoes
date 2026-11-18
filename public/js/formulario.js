@@ -419,17 +419,30 @@ function montarLote() {
 // ======================================================
 
 function tratarEnvioFormulario(event) {
-
     event.preventDefault();
 
     const lote =
         montarLote();
 
+    for (let i = 0; i < lote.ajustes.length; i++) {
+
+        const resultado =
+            validarRegistro(lote.ajustes[i]);
+
+        if (!resultado.valido) {
+
+            alert(
+                `Registro #${i + 1}\n\n${resultado.erros.join("\n")}`
+            );
+
+            return;
+        }
+    }
+
     console.log(
         "Lote:",
         lote
     );
-
 }
 
 
