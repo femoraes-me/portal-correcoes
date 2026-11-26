@@ -115,10 +115,87 @@
 
 
         <!-- =================================================
+                        TIPO DE ALTERAÇÃO
+        ================================================== -->
+        <section class="card-tipo-alteracao">
+            <div class="titulo-secao">
+                TIPO DE ALTERAÇÃO
+            </div>
+            <p class="descricao-secao">
+                Selecione o tipo de correção que deseja solicitar.
+            </p>
+            <div class="row g-3">
+                <!-- Correção de informações -->
+                <div class="col-xl-4 col-md-6">
+                    <label class="opcao-alteracao">
+                        <input
+                            type="radio"
+                            name="tipoAlteracao"
+                            value="correcao_informacoes"
+                            required
+                        >
+                        <span class="conteudo-opcao">
+                            <strong>
+                                Correção de informações
+                            </strong>
+                            <span>
+                                Corrigir uma informação específica de uma linha do lançamento.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Alteração de participantes -->
+                <div class="col-xl-4 col-md-6">
+                    <label class="opcao-alteracao">
+                        <input
+                            type="radio"
+                            name="tipoAlteracao"
+                            value="alteracao_participantes"
+                            required
+                        >
+                        <span class="conteudo-opcao">
+                            <strong>
+                                Alteração de participantes
+                            </strong>
+                            <span>
+                                Incluir, excluir ou substituir
+                                participantes de um lançamento.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Valores / Rateio -->
+                <div class="col-xl-4 col-md-6">
+                    <label class="opcao-alteracao">
+                        <input
+                            type="radio"
+                            name="tipoAlteracao"
+                            value="alteracao_rateio"
+                            required
+                        >
+                        <span class="conteudo-opcao">
+                            <strong>
+                                Valores / Rateio
+                            </strong>
+                            <span>
+                                Corrigir os valores atribuídos
+                                aos participantes do lançamento.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
              CONTAINER DOS REGISTROS
         ================================================== -->
 
-        <div id="containerAjustes">
+        <div id="containerAjustes" class="d-none">
 
             <!-- =================================================
                  REGISTRO #1
@@ -646,7 +723,7 @@
              AÇÕES
         ================================================== -->
 
-        <div class="acoes">
+        <div class="acoes d-none" id="acoesFormulario">
 
             <button
                 type="button"

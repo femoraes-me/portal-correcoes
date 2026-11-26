@@ -3,6 +3,21 @@
 // Portal de Correções
 // ======================================================
 
+// ======================================================
+// TIPO DE ALTERAÇÃO
+// ======================================================
+
+function exibirFormularioPorTipo() {
+
+    containerAjustes.classList.remove(
+        "d-none"
+    );
+
+    acoesFormulario.classList.remove(
+        "d-none"
+    );
+}
+
 
 // ======================================================
 // ELEMENTOS DO DOM
@@ -25,6 +40,16 @@ const btnAdicionar =
 
 const btnEnviar =
     document.getElementById("btnEnviar");
+
+const opcoesTipoAlteracao =
+    document.querySelectorAll(
+        'input[name="tipoAlteracao"]'
+    );
+
+const acoesFormulario =
+    document.getElementById(
+        "acoesFormulario"
+    );
 
 
 // ======================================================
@@ -449,6 +474,16 @@ function tratarEnvioFormulario(event) {
 // ======================================================
 // EVENTOS
 // ======================================================
+
+opcoesTipoAlteracao.forEach((opcao) => {
+
+    opcao.addEventListener(
+        "change",
+        exibirFormularioPorTipo
+    );
+
+});
+
 
 btnAdicionar.addEventListener(
     "click",
