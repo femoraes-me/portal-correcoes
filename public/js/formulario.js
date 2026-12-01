@@ -6,14 +6,47 @@
 // ======================================================
 // TIPO DE ALTERAÇÃO
 // ======================================================
+function exibirFormularioPorTipo(event) {
 
-function exibirFormularioPorTipo() {
+    const tipoSelecionado =
+        event.target.value;
 
+    // Exibe a área principal
     containerAjustes.classList.remove(
         "d-none"
     );
 
-    acoesFormulario.classList.remove(
+    // Esconde inicialmente os formulários
+    formCorrecaoInformacoes.classList.add(
+        "d-none"
+    );
+
+    formularioLegado.classList.add(
+        "d-none"
+    );
+
+    // --------------------------------------------------
+    // CORREÇÃO DE INFORMAÇÕES
+    // --------------------------------------------------
+
+    if (
+        tipoSelecionado ===
+        "correcao_informacoes"
+    ) {
+
+        formCorrecaoInformacoes.classList.remove(
+            "d-none"
+        );
+
+        acoesFormulario.classList.remove(
+            "d-none"
+        );
+
+        return;
+    }
+
+    // Outros tipos ainda não foram implementados
+    acoesFormulario.classList.add(
         "d-none"
     );
 }
@@ -51,6 +84,15 @@ const acoesFormulario =
         "acoesFormulario"
     );
 
+const formCorrecaoInformacoes =
+    document.getElementById(
+        "formCorrecaoInformacoes"
+    );
+
+const formularioLegado =
+    document.getElementById(
+        "formularioLegado"
+    );    
 
 // ======================================================
 // INICIALIZAÇÃO
@@ -523,6 +565,328 @@ containerAjustes.addEventListener(
         }
 
         removerRegistro(card);
+
+    }
+);
+
+
+// ======================================================
+// CAMPOS DINÂMICOS - CORREÇÃO DE INFORMAÇÕES
+// ======================================================
+
+const corrigirBeneficiario = document.getElementById(
+    "corrigirBeneficiario"
+);
+
+const campoNovoBeneficiario = document.getElementById(
+    "campoNovoBeneficiario"
+);
+
+corrigirBeneficiario.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoBeneficiario.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoBeneficiario.classList.add(
+                "d-none"
+            );
+
+            document.getElementById(
+                "novoBeneficiario"
+            ).value = "";
+
+        }
+
+    }
+);
+
+
+// ======================================================
+// CONSELHO DE CLASSE
+// ======================================================
+
+const corrigirConselho = document.getElementById(
+    "corrigirConselho"
+);
+
+const campoNovoConselho = document.getElementById(
+    "campoNovoConselho"
+);
+
+const novoNumeroConselho = document.getElementById(
+    "novoNumeroConselho"
+);
+
+const novoEstadoConselho = document.getElementById(
+    "novoEstadoConselho"
+);
+
+corrigirConselho.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoConselho.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoConselho.classList.add(
+                "d-none"
+            );
+
+            novoNumeroConselho.value = "";
+            novoEstadoConselho.value = "";
+
+        }
+
+    }
+);
+
+// ======================================================
+// CNPJ
+// ======================================================
+
+const corrigirCnpj = document.getElementById(
+    "corrigirCnpj"
+);
+
+const campoNovoCnpj = document.getElementById(
+    "campoNovoCnpj"
+);
+
+const novoCnpj = document.getElementById(
+    "novoCnpj"
+);
+
+corrigirCnpj.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoCnpj.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoCnpj.classList.add(
+                "d-none"
+            );
+
+            novoCnpj.value = "";
+
+        }
+
+    }
+);
+
+
+// ======================================================
+// UF
+// ======================================================
+
+const corrigirUf = document.getElementById(
+    "corrigirUf"
+);
+
+const campoNovaUf = document.getElementById(
+    "campoNovaUf"
+);
+
+const novaUf = document.getElementById(
+    "novaUf"
+);
+
+corrigirUf.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovaUf.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovaUf.classList.add(
+                "d-none"
+            );
+
+            novaUf.value = "";
+
+        }
+
+    }
+);
+
+
+
+// ======================================================
+// VALOR
+// ======================================================
+
+const corrigirValor = document.getElementById(
+    "corrigirValor"
+);
+
+const campoNovoValor = document.getElementById(
+    "campoNovoValor"
+);
+
+const novoValorCorrecao = document.getElementById(
+    "novoValorCorrecao"
+);
+
+corrigirValor.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoValor.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoValor.classList.add(
+                "d-none"
+            );
+
+            novoValorCorrecao.value = "";
+
+        }
+
+    }
+);
+
+// ======================================================
+// TIPO DE DESPESA
+// ======================================================
+
+const corrigirTipoDespesa = document.getElementById(
+    "corrigirTipoDespesa"
+);
+
+const campoNovoTipoDespesa = document.getElementById(
+    "campoNovoTipoDespesa"
+);
+
+const novoTipoDespesa = document.getElementById(
+    "novoTipoDespesa"
+);
+
+corrigirTipoDespesa.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoTipoDespesa.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoTipoDespesa.classList.add(
+                "d-none"
+            );
+
+            novoTipoDespesa.value = "";
+
+        }
+
+    }
+);
+
+
+// ======================================================
+// TIPO DE PARTICIPANTE
+// ======================================================
+
+const corrigirTipoParticipante = document.getElementById(
+    "corrigirTipoParticipante"
+);
+
+const campoNovoTipoParticipante = document.getElementById(
+    "campoNovoTipoParticipante"
+);
+
+const novoTipoParticipante = document.getElementById(
+    "novoTipoParticipante"
+);
+
+corrigirTipoParticipante.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovoTipoParticipante.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovoTipoParticipante.classList.add(
+                "d-none"
+            );
+
+            novoTipoParticipante.value = "";
+
+        }
+
+    }
+);
+
+
+// ======================================================
+// DATA
+// ======================================================
+
+const corrigirData = document.getElementById(
+    "corrigirData"
+);
+
+const campoNovaData = document.getElementById(
+    "campoNovaData"
+);
+
+const novaData = document.getElementById(
+    "novaData"
+);
+
+corrigirData.addEventListener(
+    "change",
+    function () {
+
+        if (this.checked) {
+
+            campoNovaData.classList.remove(
+                "d-none"
+            );
+
+        } else {
+
+            campoNovaData.classList.add(
+                "d-none"
+            );
+
+            novaData.value = "";
+
+        }
 
     }
 );
