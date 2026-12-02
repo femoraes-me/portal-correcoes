@@ -6,49 +6,29 @@
 // ======================================================
 // TIPO DE ALTERAÇÃO
 // ======================================================
+
 function exibirFormularioPorTipo(event) {
 
-    const tipoSelecionado =
-        event.target.value;
+    const tipoSelecionado = event.target.value;
 
     // Exibe a área principal
-    containerAjustes.classList.remove(
-        "d-none"
-    );
+    containerAjustes.classList.remove("d-none");
 
-    // Esconde inicialmente os formulários
-    formCorrecaoInformacoes.classList.add(
-        "d-none"
-    );
+    // Oculta inicialmente os formulários
+    formCorrecaoInformacoes.classList.add("d-none");
 
-    formularioLegado.classList.add(
-        "d-none"
-    );
+    // Correção de informações
+    if (tipoSelecionado === "correcao_informacoes") {
 
-    // --------------------------------------------------
-    // CORREÇÃO DE INFORMAÇÕES
-    // --------------------------------------------------
+        formCorrecaoInformacoes.classList.remove("d-none");
 
-    if (
-        tipoSelecionado ===
-        "correcao_informacoes"
-    ) {
-
-        formCorrecaoInformacoes.classList.remove(
-            "d-none"
-        );
-
-        acoesFormulario.classList.remove(
-            "d-none"
-        );
+        acoesFormulario.classList.remove("d-none");
 
         return;
     }
 
-    // Outros tipos ainda não foram implementados
-    acoesFormulario.classList.add(
-        "d-none"
-    );
+    // Outros tipos ainda não implementados
+    acoesFormulario.classList.add("d-none");
 }
 
 
@@ -275,29 +255,104 @@ function renumerarRegistros() {
 }
 
 // ======================================================
-// ADICIONAR REGISTRO
+// ADICIONAR LINHA DE CORREÇÃO
 // ======================================================
 
 function adicionarRegistro() {
 
-    const primeiroRegistro =
-        containerAjustes.querySelector(".card-ajuste");
+    const lista = document.getElementById(
+        "listaCorrecoesInformacoes"
+    );
 
-    const novoRegistro =
-        primeiroRegistro.cloneNode(true);
+    const formularioOriginal = document.getElementById(
+        "formCorrecaoInformacoes"
+    );
 
-    // Limpa todos os campos clonados
-    limparRegistro(novoRegistro);
+    // Conta quantas linhas existem
+    const quantidadeLinhas = lista.querySelectorAll(
+        ".card-ajuste"
+    ).length;
 
-    // Adiciona botão de remover
-    adicionarBotaoRemover(novoRegistro);
+    const numeroNovaLinha = quantidadeLinhas + 1;
 
-    // Adiciona o novo card ao container
-    containerAjustes.appendChild(novoRegistro);
+    // Clona o formulário original
+    const novaLinha = formularioOriginal.cloneNode(true);
+    novaLinha.classList.add("position-relative");
 
-    // Renumera todos os registros
-    renumerarRegistros();
+    // Remove o ID duplicado do formulário
+    novaLinha.removeAttribute("id");
 
+
+    // Identifica a nova linha
+    novaLinha.dataset.registro = numeroNovaLinha;
+
+    // Garante que fique visível
+    novaLinha.classList.remove("d-none");
+
+    // Limpa os campos da nova linha
+    novaLinha.querySelectorAll(
+        "input, select, textarea"
+    ).forEach((campo) => {
+
+        if (
+            campo.type === "checkbox" ||
+            campo.type === "radio"
+        ) {
+            campo.checked = false;
+        } else {
+            campo.value = "";
+        }
+
+    });
+
+    // Oculta os campos dinâmicos inicialmente
+    novaLinha.querySelectorAll(
+        '[id^="campoNovo"], #campoNovaData'
+    ).forEach((campo) => {
+
+        campo.classList.add("d-none");
+
+    });
+
+    // ======================================================
+    // BOTÃO REMOVER LINHA
+    // ======================================================
+
+    const containerBotao = document.createElement("div");
+    
+    containerBotao.className = "position-absolute";
+    containerBotao.style.top = "20px";
+    containerBotao.style.right = "20px";
+
+    const botaoRemover = document.createElement("button");
+
+    botaoRemover.type = "button";
+
+    botaoRemover.className =
+        "btn btn-outline-danger";
+
+    botaoRemover.textContent = "Remover Linha";
+
+    botaoRemover.addEventListener("click", function () {
+
+        novaLinha.remove();
+
+        atualizarContadorLinhas();
+
+    });
+
+    containerBotao.appendChild(botaoRemover);
+
+    // Insere o botão no início do card
+    novaLinha.prepend(containerBotao);
+
+
+    // Adiciona ao final da lista
+    lista.appendChild(novaLinha);
+
+    console.log(
+        `Linha ${numeroNovaLinha} adicionada.`
+    );
 }
 
 // ======================================================
@@ -486,15 +541,50 @@ function montarLote() {
 // ======================================================
 
 function tratarEnvioFormulario(event) {
+
     event.preventDefault();
 
-    const lote =
-        montarLote();
+    const tipoSelecionado = document.querySelector(
+        'input[name="tipoAlteracao"]:checked'
+    )?.value;
+
+    // --------------------------------------------------
+    // CORREÇÃO DE INFORMAÇÕES
+    // --------------------------------------------------
+
+    if (tipoSelecionado === "correcao_informacoes") {
+
+        const resultado = validarCorrecaoInformacoes();
+
+        if (!resultado.valido) {
+
+            alert(
+                resultado.erros.join("\n")
+            );
+
+            return;
+        }
+
+        console.log(
+             "Validação de Correção de Informações concluída."
+        );
+
+        // Ainda não executamos o envio do formulário novo.
+        return;
+    }
+
+
+    // --------------------------------------------------
+    // FORMULÁRIO LEGADO
+    // --------------------------------------------------
+
+    const lote = montarLote();
 
     for (let i = 0; i < lote.ajustes.length; i++) {
 
-        const resultado =
-            validarRegistro(lote.ajustes[i]);
+        const resultado = validarRegistro(
+            lote.ajustes[i]
+        );
 
         if (!resultado.valido) {
 

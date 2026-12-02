@@ -197,614 +197,408 @@
 
         <div id="containerAjustes" class="d-none">
 
-            <!-- =================================================
-                CORREÇÃO DE INFORMAÇÕES
-            ================================================== -->
-            <section
-                id="formCorrecaoInformacoes"
-                class="card-ajuste d-none"
-            >
 
-                <div class="titulo-secao">
-                    CORREÇÃO DE INFORMAÇÕES
-                </div>
 
-                <p class="descricao-secao">
-                    Identifique a linha e selecione as informações que precisam ser corrigidas.
-                </p>
 
-                <div class="row g-3">
+            <!-- ==========================================
+                LINHAS DE CORREÇÃO DE INFORMAÇÕES
+            ========================================== -->
 
-                    <!-- Código da linha -->
-                    <div class="col-md-4">
-
-                        <label
-                            for="codigoLinha"
-                            class="form-label"
-                        >
-                            Código da linha *
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="codigoLinha"
-                            placeholder="Ex.: KNK7YI-1.1"
-                        >
-
-                        <div class="form-text">
-                            Informe o código completo da linha.
-                        </div>
-
-                    </div>
-
-                    <!-- Campo a corrigir -->
-                    <div class="col-12">
-                        <label class="form-label">
-                            Informações a corrigir *
-                        </label>
-
-                        <div class="row g-2">
-                            <div class="col-md-3">
-                                <div class="form-check">
-                                    <input
-                                        class="form-check-input campo-correcao"
-                                        type="checkbox"
-                                        value="beneficiario"
-                                        id="corrigirBeneficiario"
-                                    >
-                                    <label
-                                        class="form-check-label"
-                                        for="corrigirBeneficiario"
-                                    >
-                                        Nome do Beneficiário
-                                    </label>
-                                </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="conselho"
-                                    id="corrigirConselho"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirConselho"
-                                >
-                                    Conselho de Classe
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="cnpj"
-                                    id="corrigirCnpj"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirCnpj"
-                                >
-                                    CNPJ
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="uf"
-                                    id="corrigirUf"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirUf"
-                                >
-                                    UF
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="valor"
-                                    id="corrigirValor"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirValor"
-                                >
-                                    Valor
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="tipoDespesa"
-                                    id="corrigirTipoDespesa"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirTipoDespesa"
-                                >
-                                    Tipo de Despesa
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="tipoParticipante"
-                                    id="corrigirTipoParticipante"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirTipoParticipante"
-                                >
-                                    Tipo de Participante
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <div class="form-check">
-                                <input
-                                    class="form-check-input campo-correcao"
-                                    type="checkbox"
-                                    value="data"
-                                    id="corrigirData"
-                                >
-                                <label
-                                    class="form-check-label"
-                                    for="corrigirData"
-                                >
-                                    Data
-                                </label>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
+            <div id="listaCorrecoesInformacoes">
 
                 <!-- =================================================
-                    CAMPOS DINÂMICOS DE CORREÇÃO
+                    CORREÇÃO DE INFORMAÇÕES
                 ================================================== -->
-                <div id="camposDinamicosCorrecao" class="row g-3 mt-2">
-
-                    <!-- Nome do Beneficiário -->
-                    <div
-                        id="campoNovoBeneficiario"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novoBeneficiario"
-                            class="form-label"
-                        >
-                            Novo Nome do Beneficiário *
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="novoBeneficiario"
-                            placeholder="Informe o nome correto"
-                        >
-                    </div>
-
-                    <!-- Conselho de Classe -->
-                    <div
-                        id="campoNovoConselho"
-                        class="col-6 d-none"
-                    >
-                        <div class="row g-2">
-
-                            <div class="col-6">
-                                <label
-                                    for="novoNumeroConselho"
-                                    class="form-label"
-                                >
-                                    Novo Número do Conselho *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="novoNumeroConselho"
-                                    placeholder="Informe o número do conselho"
-                                >
-                            </div>
-
-                            <div class="col-6">
-                                <label
-                                    for="novoEstadoConselho"
-                                    class="form-label"
-                                >
-                                    Nova UF do Conselho *
-                                </label>
-
-                                <select
-                                    class="form-select"
-                                    id="novoEstadoConselho"
-                                >
-                                    <option value="">Selecione...</option>
-                                    <option value="AC">AC</option>
-                                    <option value="AL">AL</option>
-                                    <option value="AP">AP</option>
-                                    <option value="AM">AM</option>
-                                    <option value="BA">BA</option>
-                                    <option value="CE">CE</option>
-                                    <option value="DF">DF</option>
-                                    <option value="ES">ES</option>
-                                    <option value="GO">GO</option>
-                                    <option value="MA">MA</option>
-                                    <option value="MT">MT</option>
-                                    <option value="MS">MS</option>
-                                    <option value="MG">MG</option>
-                                    <option value="PA">PA</option>
-                                    <option value="PB">PB</option>
-                                    <option value="PR">PR</option>
-                                    <option value="PE">PE</option>
-                                    <option value="PI">PI</option>
-                                    <option value="RJ">RJ</option>
-                                    <option value="RN">RN</option>
-                                    <option value="RS">RS</option>
-                                    <option value="RO">RO</option>
-                                    <option value="RR">RR</option>
-                                    <option value="SC">SC</option>
-                                    <option value="SP">SP</option>
-                                    <option value="SE">SE</option>
-                                    <option value="TO">TO</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- CNPJ -->
-                    <div
-                        id="campoNovoCnpj"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novoCnpj"
-                            class="form-label"
-                        >
-                            Novo CNPJ *
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="novoCnpj"
-                            placeholder="Informe o novo CNPJ"
-                        >
-                    </div>
-
-                    <!-- UF -->
-                    <div
-                        id="campoNovaUf"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novaUf"
-                            class="form-label"
-                        >
-                            Nova UF *
-                        </label>
-
-                        <select
-                            class="form-select"
-                            id="novaUf"
-                        >
-                            <option value="">Selecione...</option>
-
-                            <option value="AC">AC</option>
-                            <option value="AL">AL</option>
-                            <option value="AP">AP</option>
-                            <option value="AM">AM</option>
-                            <option value="BA">BA</option>
-                            <option value="CE">CE</option>
-                            <option value="DF">DF</option>
-                            <option value="ES">ES</option>
-                            <option value="GO">GO</option>
-                            <option value="MA">MA</option>
-                            <option value="MT">MT</option>
-                            <option value="MS">MS</option>
-                            <option value="MG">MG</option>
-                            <option value="PA">PA</option>
-                            <option value="PB">PB</option>
-                            <option value="PR">PR</option>
-                            <option value="PE">PE</option>
-                            <option value="PI">PI</option>
-                            <option value="RJ">RJ</option>
-                            <option value="RN">RN</option>
-                            <option value="RS">RS</option>
-                            <option value="RO">RO</option>
-                            <option value="RR">RR</option>
-                            <option value="SC">SC</option>
-                            <option value="SP">SP</option>
-                            <option value="SE">SE</option>
-                            <option value="TO">TO</option>
-
-                        </select>
-                    </div>
-
-                    <!-- Valor -->
-                    <div
-                        id="campoNovoValor"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novoValorCorrecao"
-                            class="form-label"
-                        >
-                            Novo Valor *
-                        </label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="novoValorCorrecao"
-                            placeholder="Informe o novo valor"
-                            min="0"
-                            step="0.01"
-                        >
-                    </div>
-
-                    <!-- Tipo de Despesa -->
-                    <div
-                        id="campoNovoTipoDespesa"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novoTipoDespesa"
-                            class="form-label"
-                        >
-                            Novo Tipo de Despesa *
-                        </label>
-
-                        <select
-                            class="form-select"
-                            id="novoTipoDespesa"
-                        >
-                            <option value="">Selecione...</option>
-
-                            <option value="aulas_palestras_consultorias">
-                                Aulas, Palestras e Consultorias
-                            </option>
-
-                            <option value="brindes">
-                                Brindes
-                            </option>
-
-                            <option value="educacao_continuada">
-                                Educação Continuada
-                            </option>
-
-                            <option value="hospedagens">
-                                Hospedagens
-                            </option>
-
-                            <option value="inscricoes_eventos">
-                                Inscrições em Eventos
-                            </option>
-
-                            <option value="refeicoes">
-                                Refeições
-                            </option>
-
-                            <option value="transportes_passagens">
-                                Transportes / Passagens
-                            </option>
-
-                            <option value="brindes_presentes">
-                                Brindes / Presentes
-                            </option>
-
-                        </select>
-                    </div>
-
-                    <!-- Tipo de Participante -->
-                    <div
-                        id="campoNovoTipoParticipante"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novoTipoParticipante"
-                            class="form-label"
-                        >
-                            Novo Tipo de Participante *
-                        </label>
-
-                        <select
-                            class="form-select"
-                            id="novoTipoParticipante"
-                        >
-                            <option value="">Selecione...</option>
-
-                            <option value="beneficiario">
-                                Beneficiário
-                            </option>
-
-                            <option value="empresa">
-                                Empresa
-                            </option>
-
-                        </select>
-                    </div>
-
-                    <!-- Data -->
-                    <div
-                        id="campoNovaData"
-                        class="col-md-6 d-none"
-                    >
-                        <label
-                            for="novaData"
-                            class="form-label"
-                        >
-                            Nova Data *
-                        </label>
-
-                        <input
-                            type="date"
-                            class="form-control"
-                            id="novaData"
-                        >
-                    </div>
-
-                </div>
-
-                <!-- Justificativa -->
-                <div class="col-12">
-
-                    <label
-                        for="justificativaCorrecao"
-                        class="form-label"
-                    >
-                        Justificativa *
-                    </label>
-
-                    <textarea
-                        class="form-control"
-                        id="justificativaCorrecao"
-                        rows="3"
-                        placeholder="Descreva o motivo da correção"
-                    ></textarea>
-
-                </div>
-                </div>
-
-            </section>
-
-            <!-- =================================================
-                 REGISTRO #1
-            ================================================== -->
-
-            <div id="formularioLegado" class="d-none">
                 <section
-                    class="card-ajuste"
-                    data-registro="1"
+                    id="formCorrecaoInformacoes"
+                    class="card-ajuste d-none"
                 >
 
-                    <div class="titulo-registro">
+                    <!-- Todos os campos atuais permanecem aqui -->
 
-                        <span class="numero-registro">
-                            #1
-                        </span>
-
-                        <strong class="texto-titulo-registro">
-                            REGISTRO DE AJUSTE #1
-                        </strong>
-
+                    <div class="titulo-secao">
+                        CORREÇÃO DE INFORMAÇÕES
                     </div>
 
-                    <hr>
-
-
-                    <!-- =================================================
-                        LINHA 1
-                    ================================================== -->
+                    <p class="descricao-secao">
+                        Identifique a linha e selecione as informações que precisam ser corrigidas.
+                    </p>
 
                     <div class="row g-3">
 
-                        <!-- Código CONCUR -->
-
-                        <div class="col-xl-3 col-md-4">
+                        <!-- Código da linha -->
+                        <div class="col-md-4">
 
                             <label
-                                for="identificacao-1"
+                                for="codigoLinha"
                                 class="form-label"
                             >
-                                IDENTIFICAÇÃO (CÓDIGO CONCUR)
-                                <span class="obrigatorio">*</span>
+                                Código da linha *
                             </label>
 
                             <input
                                 type="text"
                                 class="form-control"
-                                id="identificacao-1"
-                                name="identificacao"
+                                id="codigoLinha"
                                 placeholder="Ex.: KNK7YI-1.1"
-                                maxlength="20"
-                                required
                             >
+
+                            <div class="form-text">
+                                Informe o código completo da linha.
+                            </div>
 
                         </div>
 
-
-                        <!-- Justificativa -->
-
-                        <div class="col-xl-9 col-md-8">
-
-                            <label
-                                for="justificativa-1"
-                                class="form-label"
-                            >
-                                JUSTIFICATIVA DA CORREÇÃO
-                                <span class="obrigatorio">*</span>
+                        <!-- Campo a corrigir -->
+                        <div class="col-12">
+                            <label class="form-label">
+                                Informações a corrigir *
                             </label>
 
-                            <textarea
-                                class="form-control textarea-compacto"
-                                id="justificativa-1"
-                                name="justificativa"
-                                placeholder="Informe a justificativa da correção..."
-                                maxlength="1000"
-                                rows="3"
-                                required
-                            ></textarea>
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <div class="form-check">
+                                        <input
+                                            class="form-check-input campo-correcao"
+                                            type="checkbox"
+                                            value="beneficiario"
+                                            id="corrigirBeneficiario"
+                                        >
+                                        <label
+                                            class="form-check-label"
+                                            for="corrigirBeneficiario"
+                                        >
+                                            Nome do Beneficiário
+                                        </label>
+                                    </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="conselho"
+                                        id="corrigirConselho"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirConselho"
+                                    >
+                                        Conselho de Classe
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="cnpj"
+                                        id="corrigirCnpj"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirCnpj"
+                                    >
+                                        CNPJ
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="uf"
+                                        id="corrigirUf"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirUf"
+                                    >
+                                        UF
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="valor"
+                                        id="corrigirValor"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirValor"
+                                    >
+                                        Valor
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="tipoDespesa"
+                                        id="corrigirTipoDespesa"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirTipoDespesa"
+                                    >
+                                        Tipo de Despesa
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="tipoParticipante"
+                                        id="corrigirTipoParticipante"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirTipoParticipante"
+                                    >
+                                        Tipo de Participante
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input campo-correcao"
+                                        type="checkbox"
+                                        value="data"
+                                        id="corrigirData"
+                                    >
+                                    <label
+                                        class="form-check-label"
+                                        for="corrigirData"
+                                    >
+                                        Data
+                                    </label>
+                                </div>
+                            </div>
 
                         </div>
-
                     </div>
 
-
                     <!-- =================================================
-                        LINHA 2
+                        CAMPOS DINÂMICOS DE CORREÇÃO
                     ================================================== -->
+                    <div id="camposDinamicosCorrecao" class="row g-3 mt-2">
 
-                    <div class="row g-3 linha-formulario">
-
-                        <!-- Objeto -->
-
-                        <div class="col-xl-3 col-md-6">
-
+                        <!-- Nome do Beneficiário -->
+                        <div
+                            id="campoNovoBeneficiario"
+                            class="col-md-6 d-none"
+                        >
                             <label
-                                for="objeto-1"
+                                for="novoBeneficiario"
                                 class="form-label"
                             >
-                                OBJETO
+                                Novo Nome do Beneficiário *
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="novoBeneficiario"
+                                placeholder="Informe o nome correto"
+                            >
+                        </div>
+
+                        <!-- Conselho de Classe -->
+                        <div
+                            id="campoNovoConselho"
+                            class="col-6 d-none"
+                        >
+                            <div class="row g-2">
+
+                                <div class="col-6">
+                                    <label
+                                        for="novoNumeroConselho"
+                                        class="form-label"
+                                    >
+                                        Novo Número do Conselho *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="novoNumeroConselho"
+                                        placeholder="Informe o número do conselho"
+                                    >
+                                </div>
+
+                                <div class="col-6">
+                                    <label
+                                        for="novoEstadoConselho"
+                                        class="form-label"
+                                    >
+                                        Nova UF do Conselho *
+                                    </label>
+
+                                    <select
+                                        class="form-select"
+                                        id="novoEstadoConselho"
+                                    >
+                                        <option value="">Selecione...</option>
+                                        <option value="AC">AC</option>
+                                        <option value="AL">AL</option>
+                                        <option value="AP">AP</option>
+                                        <option value="AM">AM</option>
+                                        <option value="BA">BA</option>
+                                        <option value="CE">CE</option>
+                                        <option value="DF">DF</option>
+                                        <option value="ES">ES</option>
+                                        <option value="GO">GO</option>
+                                        <option value="MA">MA</option>
+                                        <option value="MT">MT</option>
+                                        <option value="MS">MS</option>
+                                        <option value="MG">MG</option>
+                                        <option value="PA">PA</option>
+                                        <option value="PB">PB</option>
+                                        <option value="PR">PR</option>
+                                        <option value="PE">PE</option>
+                                        <option value="PI">PI</option>
+                                        <option value="RJ">RJ</option>
+                                        <option value="RN">RN</option>
+                                        <option value="RS">RS</option>
+                                        <option value="RO">RO</option>
+                                        <option value="RR">RR</option>
+                                        <option value="SC">SC</option>
+                                        <option value="SP">SP</option>
+                                        <option value="SE">SE</option>
+                                        <option value="TO">TO</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CNPJ -->
+                        <div
+                            id="campoNovoCnpj"
+                            class="col-md-6 d-none"
+                        >
+                            <label
+                                for="novoCnpj"
+                                class="form-label"
+                            >
+                                Novo CNPJ *
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="novoCnpj"
+                                placeholder="Informe o novo CNPJ"
+                            >
+                        </div>
+
+                        <!-- UF -->
+                        <div
+                            id="campoNovaUf"
+                            class="col-md-6 d-none"
+                        >
+                            <label
+                                for="novaUf"
+                                class="form-label"
+                            >
+                                Nova UF *
                             </label>
 
                             <select
                                 class="form-select"
-                                id="objeto-1"
-                                name="objeto"
+                                id="novaUf"
                             >
+                                <option value="">Selecione...</option>
 
-                                <option value="" selected>
-                                    Selecione
-                                </option>
+                                <option value="AC">AC</option>
+                                <option value="AL">AL</option>
+                                <option value="AP">AP</option>
+                                <option value="AM">AM</option>
+                                <option value="BA">BA</option>
+                                <option value="CE">CE</option>
+                                <option value="DF">DF</option>
+                                <option value="ES">ES</option>
+                                <option value="GO">GO</option>
+                                <option value="MA">MA</option>
+                                <option value="MT">MT</option>
+                                <option value="MS">MS</option>
+                                <option value="MG">MG</option>
+                                <option value="PA">PA</option>
+                                <option value="PB">PB</option>
+                                <option value="PR">PR</option>
+                                <option value="PE">PE</option>
+                                <option value="PI">PI</option>
+                                <option value="RJ">RJ</option>
+                                <option value="RN">RN</option>
+                                <option value="RS">RS</option>
+                                <option value="RO">RO</option>
+                                <option value="RR">RR</option>
+                                <option value="SC">SC</option>
+                                <option value="SP">SP</option>
+                                <option value="SE">SE</option>
+                                <option value="TO">TO</option>
+
+                            </select>
+                        </div>
+
+                        <!-- Valor -->
+                        <div
+                            id="campoNovoValor"
+                            class="col-md-6 d-none"
+                        >
+                            <label
+                                for="novoValorCorrecao"
+                                class="form-label"
+                            >
+                                Novo Valor *
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="novoValorCorrecao"
+                                placeholder="Informe o novo valor"
+                                min="0"
+                                step="0.01"
+                            >
+                        </div>
+
+                        <!-- Tipo de Despesa -->
+                        <div
+                            id="campoNovoTipoDespesa"
+                            class="col-md-6 d-none"
+                        >
+                            <label
+                                for="novoTipoDespesa"
+                                class="form-label"
+                            >
+                                Novo Tipo de Despesa *
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="novoTipoDespesa"
+                            >
+                                <option value="">Selecione...</option>
 
                                 <option value="aulas_palestras_consultorias">
-                                    Aulas, palestras ou consultorias
+                                    Aulas, Palestras e Consultorias
                                 </option>
 
                                 <option value="brindes">
@@ -812,7 +606,7 @@
                                 </option>
 
                                 <option value="educacao_continuada">
-                                    Educação continuada e permanente
+                                    Educação Continuada
                                 </option>
 
                                 <option value="hospedagens">
@@ -820,7 +614,7 @@
                                 </option>
 
                                 <option value="inscricoes_eventos">
-                                    Inscrições em eventos
+                                    Inscrições em Eventos
                                 </option>
 
                                 <option value="refeicoes">
@@ -828,397 +622,92 @@
                                 </option>
 
                                 <option value="transportes_passagens">
-                                    Transportes e passagens
+                                    Transportes / Passagens
                                 </option>
 
                                 <option value="brindes_presentes">
-                                    Brindes e presentes
+                                    Brindes / Presentes
                                 </option>
 
                             </select>
-
                         </div>
 
-
-                        <!-- Data -->
-
-                        <div class="col-xl-2 col-md-6">
-
+                        <!-- Tipo de Participante -->
+                        <div
+                            id="campoNovoTipoParticipante"
+                            class="col-md-6 d-none"
+                        >
                             <label
-                                for="data-1"
+                                for="novoTipoParticipante"
                                 class="form-label"
                             >
-                                DATA
+                                Novo Tipo de Participante *
+                            </label>
+
+                            <select
+                                class="form-select"
+                                id="novoTipoParticipante"
+                            >
+                                <option value="">Selecione...</option>
+
+                                <option value="beneficiario">
+                                    Beneficiário
+                                </option>
+
+                                <option value="empresa">
+                                    Empresa
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <!-- Data -->
+                        <div
+                            id="campoNovaData"
+                            class="col-md-6 d-none"
+                        >
+                            <label
+                                for="novaData"
+                                class="form-label"
+                            >
+                                Nova Data *
                             </label>
 
                             <input
                                 type="date"
                                 class="form-control"
-                                id="data-1"
-                                name="data"
+                                id="novaData"
                             >
-
-                        </div>
-
-
-                        <!-- Valor -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="valor-1"
-                                class="form-label"
-                            >
-                                VALOR (R$)
-                            </label>
-
-                            <input
-                                type="number"
-                                class="form-control"
-                                id="valor-1"
-                                name="valor"
-                                placeholder="0,00"
-                                min="0"
-                                step="0.01"
-                            >
-
-                        </div>
-
-
-                        <!-- Estado -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="estado-1"
-                                class="form-label"
-                            >
-                                ESTADO (UF)
-                            </label>
-
-                            <select
-                                class="form-select"
-                                id="estado-1"
-                                name="estado"
-                            >
-
-                                <option value="" selected>Selecione</option>
-                                <option value="AC">AC</option>
-                                <option value="AL">AL</option>
-                                <option value="AP">AP</option>
-                                <option value="AM">AM</option>
-                                <option value="BA">BA</option>
-                                <option value="CE">CE</option>
-                                <option value="DF">DF</option>
-                                <option value="ES">ES</option>
-                                <option value="GO">GO</option>
-                                <option value="MA">MA</option>
-                                <option value="MT">MT</option>
-                                <option value="MS">MS</option>
-                                <option value="MG">MG</option>
-                                <option value="PA">PA</option>
-                                <option value="PB">PB</option>
-                                <option value="PR">PR</option>
-                                <option value="PE">PE</option>
-                                <option value="PI">PI</option>
-                                <option value="RJ">RJ</option>
-                                <option value="RN">RN</option>
-                                <option value="RS">RS</option>
-                                <option value="RO">RO</option>
-                                <option value="RR">RR</option>
-                                <option value="SC">SC</option>
-                                <option value="SP">SP</option>
-                                <option value="SE">SE</option>
-                                <option value="TO">TO</option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- Cidade -->
-
-                        <div class="col-xl-3 col-md-6">
-
-                            <label
-                                for="cidade-1"
-                                class="form-label"
-                            >
-                                CIDADE / LOCAL
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="cidade-1"
-                                name="cidade"
-                                placeholder="Cidade..."
-                                maxlength="100"
-                            >
-
                         </div>
 
                     </div>
 
+                    <!-- Justificativa -->
+                    <div class="col-12">
 
-                    <!-- =================================================
-                        LINHA 3
-                    ================================================== -->
+                        <label
+                            for="justificativaCorrecao"
+                            class="form-label"
+                        >
+                            Justificativa *
+                        </label>
 
-                    <div class="row g-3 linha-formulario">
-
-                        <!-- Tipo de Brinde -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="tipoBrinde-1"
-                                class="form-label"
-                            >
-                                TIPO DE BRINDE
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="tipoBrinde-1"
-                                name="tipoBrinde"
-                                placeholder="Tipo de brinde..."
-                                maxlength="100"
-                            >
-
-                        </div>
-
-
-                        <!-- Beneficiário -->
-
-                        <div class="col-xl-4 col-md-6">
-
-                            <label
-                                for="beneficiario-1"
-                                class="form-label"
-                            >
-                                BENEFICIÁRIO
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="beneficiario-1"
-                                name="beneficiario"
-                                placeholder="Beneficiário..."
-                                maxlength="200"
-                            >
-
-                        </div>
-
-
-                        <!-- Função -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="funcao-1"
-                                class="form-label"
-                            >
-                                FUNÇÃO
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="funcao-1"
-                                name="funcao"
-                                placeholder="Função..."
-                                maxlength="150"
-                            >
-
-                        </div>
-
-
-                        <!-- Empresa -->
-
-                        <div class="col-xl-4 col-md-6">
-
-                            <label
-                                for="empresa-1"
-                                class="form-label"
-                            >
-                                EMPRESA
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="empresa-1"
-                                name="empresa"
-                                placeholder="Empresa..."
-                                maxlength="200"
-                            >
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =================================================
-                        LINHA 4
-                    ================================================== -->
-
-                    <div class="row g-3 linha-formulario">
-
-                        <!-- Tipo participante -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="tipoParticipante-1"
-                                class="form-label"
-                            >
-                                TIPO DE PARTICIPANTE
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="tipoParticipante-1"
-                                name="tipoParticipante"
-                                placeholder="Participante..."
-                                maxlength="100"
-                            >
-
-                        </div>
-
-
-                        <!-- CNPJ -->
-
-                        <div class="col-xl-3 col-md-6">
-
-                            <label
-                                for="cnpj-1"
-                                class="form-label"
-                            >
-                                CNPJ (ALFANUMÉRICO)
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="cnpj-1"
-                                name="cnpj"
-                                placeholder="CNPJ..."
-                                maxlength="20"
-                            >
-
-                        </div>
-
-
-                        <!-- Número do Conselho -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="numeroConselho-1"
-                                class="form-label"
-                            >
-                                NÚMERO DO CONSELHO
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="numeroConselho-1"
-                                name="numeroConselho"
-                                placeholder="Nº Conselho..."
-                                maxlength="30"
-                            >
-
-                        </div>
-
-
-                        <!-- Estado Conselho -->
-
-                        <div class="col-xl-2 col-md-6">
-
-                            <label
-                                for="estadoConselho-1"
-                                class="form-label"
-                            >
-                                ESTADO CONSELHO
-                            </label>
-
-                            <select
-                                class="form-select"
-                                id="estadoConselho-1"
-                                name="estadoConselho"
-                            >
-
-                                <option value="" selected>Selecione</option>
-                                <option value="AC">AC</option>
-                                <option value="AL">AL</option>
-                                <option value="AP">AP</option>
-                                <option value="AM">AM</option>
-                                <option value="BA">BA</option>
-                                <option value="CE">CE</option>
-                                <option value="DF">DF</option>
-                                <option value="ES">ES</option>
-                                <option value="GO">GO</option>
-                                <option value="MA">MA</option>
-                                <option value="MT">MT</option>
-                                <option value="MS">MS</option>
-                                <option value="MG">MG</option>
-                                <option value="PA">PA</option>
-                                <option value="PB">PB</option>
-                                <option value="PR">PR</option>
-                                <option value="PE">PE</option>
-                                <option value="PI">PI</option>
-                                <option value="RJ">RJ</option>
-                                <option value="RN">RN</option>
-                                <option value="RS">RS</option>
-                                <option value="RO">RO</option>
-                                <option value="RR">RR</option>
-                                <option value="SC">SC</option>
-                                <option value="SP">SP</option>
-                                <option value="SE">SE</option>
-                                <option value="TO">TO</option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- Comentário -->
-
-                        <div class="col-xl-3 col-md-6">
-
-                            <label
-                                for="comentario-1"
-                                class="form-label"
-                            >
-                                COMENTÁRIO
-                            </label>
-
-                            <textarea
-                                class="form-control textarea-compacto"
-                                id="comentario-1"
-                                name="comentario"
-                                placeholder="Comentário..."
-                                maxlength="1000"
-                                rows="3"
-                            ></textarea>
-
-                        </div>
+                        <textarea
+                            class="form-control"
+                            id="justificativaCorrecao"
+                            rows="3"
+                            placeholder="Descreva o motivo da correção"
+                        ></textarea>
 
                     </div>
 
                 </section>
-            </div>
-
+            </div>  <!-- listaCorrecoesInformacoes -->  
         </div>
+
         <!-- =================================================
              AÇÕES
         ================================================== -->
-
         <div class="acoes d-none" id="acoesFormulario">
 
             <button

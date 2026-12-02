@@ -198,3 +198,40 @@ function validarRegistro(dados) {
         erros: erros
     };
 }
+
+
+// ======================================================
+// VALIDAÇÕES - CORREÇÃO DE INFORMAÇÕES
+// ======================================================
+
+// Verifica se pelo menos uma informação foi selecionada
+function validarCamposCorrecaoSelecionados() {
+
+    const camposSelecionados = document.querySelectorAll(
+        "#formCorrecaoInformacoes .campo-correcao:checked"
+    );
+
+    return camposSelecionados.length > 0;
+}
+
+// ======================================================
+// VALIDAR FORMULÁRIO DE CORREÇÃO DE INFORMAÇÕES
+// ======================================================
+
+function validarCorrecaoInformacoes() {
+
+    const erros = [];
+
+    if (!validarCamposCorrecaoSelecionados()) {
+
+        erros.push(
+            "Selecione pelo menos uma informação para corrigir."
+        );
+
+    }
+
+    return {
+        valido: erros.length === 0,
+        erros: erros
+    };
+}
