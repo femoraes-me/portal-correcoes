@@ -4,6 +4,9 @@
   "description": "Portal de Solicitações de Correções do Portal da Transparência",
   "main": "server.js",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check public/js/validacoes.js && node --check public/js/formulario.js",
+    "lint": "node --check server.js && node --check public/js/validacoes.js && node --check public/js/formulario.js",
     "start": "node server.js"
   },
   "keywords": [],

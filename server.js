@@ -14,6 +14,6 @@ app.use(express.json());
 // Disponibiliza os arquivos da pasta public
 app.use(express.static(path.join(__dirname, "public")));
 
-app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Servidor rodando em http://0.0.0.0:${PORT}`);
 });
