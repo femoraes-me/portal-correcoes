@@ -1,0 +1,7 @@
+@layer theme, base, components;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+@source "../../public/index.html";
+@source "../../public/js/**/*.js";

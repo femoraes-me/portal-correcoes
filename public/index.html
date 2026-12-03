@@ -13,29 +13,32 @@
         rel="stylesheet"
     >
 
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="css/tailwind.css">
+
     <!-- CSS da aplicação -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-<main class="container-fluid pagina">
+<main class="mx-auto my-0 w-full max-w-[1540px] px-[10px] pt-[15px] pb-[25px] md:px-[18px] md:pt-[24px] md:pb-[30px] min-[75rem]:px-[20px] min-[75rem]:pt-[28px] min-[75rem]:pb-[35px]">
 
     <!-- =====================================================
          CABEÇALHO
     ====================================================== -->
 
-    <section class="cabecalho">
+    <section class="mb-[18px] rounded-[16px] border-x-0 border-b-0 border-t-[5px] border-solid border-t-[#163bd7] bg-[#ffffff] p-[18px] shadow-[0_4px_14px_rgba(27,44,75,0.08)] md:p-[22px]">
 
-        <div class="badge-formulario">
+        <div class="inline-block rounded-[18px] border-[1px] border-solid border-[#cbd7ff] bg-[#eef3ff] px-[12px] py-[5px] text-[12px] font-bold text-[#163bd7]">
             Formulário de Auditoria e Correções
         </div>
 
-        <h1>
+        <h1 class="mt-[12px] mb-[5px] text-[21px] leading-[1.3] font-bold text-[#101b33] md:text-[25px]">
             Solicitação de Correções — Portal da Transparência
         </h1>
 
-        <p>
+        <p class="m-0 max-w-[900px] text-[13px] leading-[1.55] text-[#53647b] md:text-[14px]">
             Utilize este formulário para solicitar correções em informações
             publicadas no Portal da Transparência. Cada solicitação será
             analisada/auditada antes da atualização da base oficial do portal.
@@ -54,29 +57,29 @@
              DADOS GERAIS
         ================================================== -->
 
-        <section class="card-dados-gerais">
+        <section class="mb-[16px] rounded-[15px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] p-[16px] shadow-[0_2px_8px_rgba(27,44,75,0.05)] md:px-[22px] md:py-[20px]">
 
-            <div class="titulo-secao">
+            <div class="mb-[16px] text-[12px] font-bold tracking-[0.3px] text-[#385070]">
                 DADOS GERAIS DA SOLICITAÇÃO
             </div>
 
-            <div class="row g-3">
+            <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2">
 
                 <!-- Solicitante -->
 
-                <div class="col-xl-6 col-md-6">
+                <div>
 
                     <label
                         for="solicitante"
-                        class="form-label"
+                        class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                     >
                         SOLICITANTE
-                        <span class="obrigatorio">*</span>
+                        <span class="text-[#dc3545]">*</span>
                     </label>
 
                     <input
                         type="email"
-                        class="form-control campo-automatico"
+                        class="box-border block min-h-[42px] w-full cursor-default rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#eef3f8] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#50637c] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#cbd8e8] focus:bg-[#eef3f8] focus:shadow-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#163bd7]/40"
                         id="solicitante"
                         name="solicitante"
                         placeholder="nome@empresa.com.br"
@@ -89,19 +92,19 @@
 
                 <!-- Data da solicitação -->
 
-                <div class="col-xl-6 col-md-6">
+                <div>
 
                     <label
                         for="dataSolicitacao"
-                        class="form-label"
+                        class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                     >
                         DATA DA SOLICITAÇÃO
-                        <span class="obrigatorio">*</span>
+                        <span class="text-[#dc3545]">*</span>
                     </label>
 
                     <input
                         type="datetime-local"
-                        class="form-control campo-automatico"
+                        class="box-border block min-h-[42px] w-full cursor-default rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#eef3f8] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#50637c] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#cbd8e8] focus:bg-[#eef3f8] focus:shadow-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#163bd7]/40"
                         id="dataSolicitacao"
                         name="dataSolicitacao"
                         readonly
@@ -117,28 +120,29 @@
         <!-- =================================================
                         TIPO DE ALTERAÇÃO
         ================================================== -->
-        <section class="card-tipo-alteracao">
-            <div class="titulo-secao">
+        <section class="mb-[16px] rounded-[15px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] px-[22px] py-[20px] shadow-[0_2px_8px_rgba(27,44,75,0.05)]">
+            <div class="mb-[16px] text-[12px] font-bold tracking-[0.3px] text-[#385070]">
                 TIPO DE ALTERAÇÃO
             </div>
-            <p class="descricao-secao">
+            <p class="mx-0 mt-[-6px] mb-[16px] text-[13px] text-[#53647b]">
                 Selecione o tipo de correção que deseja solicitar.
             </p>
-            <div class="row g-3">
+            <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2 min-[75rem]:grid-cols-3">
                 <!-- Correção de informações -->
-                <div class="col-xl-4 col-md-6">
-                    <label class="opcao-alteracao">
+                <div>
+                    <label class="group relative block h-full cursor-pointer">
                         <input
                             type="radio"
                             name="tipoAlteracao"
                             value="correcao_informacoes"
+                            class="peer sr-only"
                             required
                         >
-                        <span class="conteudo-opcao">
-                            <strong>
+                        <span class="flex h-full min-h-[105px] flex-col rounded-[12px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#9fb1ee] group-hover:bg-[#fafbff] peer-checked:border-[#163bd7] peer-checked:bg-[#eef3ff] peer-checked:shadow-[0_0_0_2px_rgba(22,59,215,0.08)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#eef3ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.12)] peer-focus:shadow-[0_0_0_3px_rgba(22,59,215,0.12)]">
+                            <strong class="mb-[7px] text-[14px] font-bold text-[#14213d]">
                                 Correção de informações
                             </strong>
-                            <span>
+                            <span class="text-[13px] leading-[1.45] text-[#53647b]">
                                 Corrigir uma informação específica de uma linha do lançamento.
                             </span>
                         </span>
@@ -146,19 +150,20 @@
                 </div>
 
                 <!-- Alteração de participantes -->
-                <div class="col-xl-4 col-md-6">
-                    <label class="opcao-alteracao">
+                <div>
+                    <label class="group relative block h-full cursor-pointer">
                         <input
                             type="radio"
                             name="tipoAlteracao"
                             value="alteracao_participantes"
+                            class="peer sr-only"
                             required
                         >
-                        <span class="conteudo-opcao">
-                            <strong>
+                        <span class="flex h-full min-h-[105px] flex-col rounded-[12px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#9fb1ee] group-hover:bg-[#fafbff] peer-checked:border-[#163bd7] peer-checked:bg-[#eef3ff] peer-checked:shadow-[0_0_0_2px_rgba(22,59,215,0.08)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#eef3ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.12)] peer-focus:shadow-[0_0_0_3px_rgba(22,59,215,0.12)]">
+                            <strong class="mb-[7px] text-[14px] font-bold text-[#14213d]">
                                 Alteração de participantes
                             </strong>
-                            <span>
+                            <span class="text-[13px] leading-[1.45] text-[#53647b]">
                                 Incluir, excluir ou substituir
                                 participantes de um lançamento.
                             </span>
@@ -167,19 +172,20 @@
                 </div>
 
                 <!-- Valores / Rateio -->
-                <div class="col-xl-4 col-md-6">
-                    <label class="opcao-alteracao">
+                <div>
+                    <label class="group relative block h-full cursor-pointer">
                         <input
                             type="radio"
                             name="tipoAlteracao"
                             value="alteracao_rateio"
+                            class="peer sr-only"
                             required
                         >
-                        <span class="conteudo-opcao">
-                            <strong>
+                        <span class="flex h-full min-h-[105px] flex-col rounded-[12px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#9fb1ee] group-hover:bg-[#fafbff] peer-checked:border-[#163bd7] peer-checked:bg-[#eef3ff] peer-checked:shadow-[0_0_0_2px_rgba(22,59,215,0.08)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#eef3ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.12)] peer-focus:shadow-[0_0_0_3px_rgba(22,59,215,0.12)]">
+                            <strong class="mb-[7px] text-[14px] font-bold text-[#14213d]">
                                 Valores / Rateio
                             </strong>
-                            <span>
+                            <span class="text-[13px] leading-[1.45] text-[#53647b]">
                                 Corrigir os valores atribuídos
                                 aos participantes do lançamento.
                             </span>
@@ -195,7 +201,7 @@
              CONTAINER DOS REGISTROS
         ================================================== -->
 
-        <div id="containerAjustes" class="d-none">
+        <div id="containerAjustes" class="d-none w-full">
 
 
 
@@ -211,193 +217,183 @@
                 ================================================== -->
                 <section
                     id="formCorrecaoInformacoes"
-                    class="card-ajuste d-none"
+                    class="card-ajuste d-none mb-[16px] rounded-[15px] border-[1px] border-solid border-[#d6e0ec] bg-[#ffffff] p-[16px] shadow-[0_2px_8px_rgba(27,44,75,0.06)] md:px-[22px] md:py-[20px]"
                 >
 
                     <!-- Todos os campos atuais permanecem aqui -->
 
-                    <div class="titulo-secao">
+                    <div class="mb-[16px] text-[12px] font-bold tracking-[0.3px] text-[#385070]">
                         CORREÇÃO DE INFORMAÇÕES
                     </div>
 
-                    <p class="descricao-secao">
+                    <p class="mx-0 mt-[-6px] mb-[16px] text-[13px] text-[#53647b]">
                         Identifique a linha e selecione as informações que precisam ser corrigidas.
                     </p>
 
                     <div class="row g-3">
 
                         <!-- Código da linha -->
-                        <div class="col-md-4">
+                        <div class="w-full md:w-1/3">
 
                             <label
                                 for="codigoLinha"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Código da linha *
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control"
+                                class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="codigoLinha"
                                 placeholder="Ex.: KNK7YI-1.1"
                             >
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
 
-                            <div class="form-text">
+                            <div class="mt-[4px] text-[0.875em] text-[#212529]/75">
                                 Informe o código completo da linha.
                             </div>
 
                         </div>
 
                         <!-- Campo a corrigir -->
-                        <div class="col-12">
-                            <label class="form-label">
+                        <div class="w-full">
+                            <label class="mb-[6px] block text-[11px] font-bold text-[#385070]">
                                 Informações a corrigir *
                             </label>
 
-                            <div class="row g-2 grupo-campos-correcao">
-                                <div class="col-md-3">
-                                    <div class="form-check">
-                                        <input
-                                            class="form-check-input campo-correcao"
-                                            type="checkbox"
-                                            value="beneficiario"
-                                            id="corrigirBeneficiario"
-                                        >
-                                        <label
-                                            class="form-check-label"
-                                            for="corrigirBeneficiario"
-                                        >
-                                            Nome do Beneficiário
-                                        </label>
-                                    </div>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="form-check">
+                            <div class="grupo-campos-correcao peer grid grid-cols-1 gap-[8px] sm:grid-cols-2 md:grid-cols-4">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
+                                        type="checkbox"
+                                        value="beneficiario"
+                                        id="corrigirBeneficiario"
+                                    >
+                                    <label
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
+                                        for="corrigirBeneficiario"
+                                    >
+                                        Nome do Beneficiário
+                                    </label>
+                                </div>
+
+                                <div class="flex items-start gap-[8px]">
+                                    <input
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="conselho"
                                         id="corrigirConselho"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirConselho"
                                     >
                                         Conselho de Classe
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="cnpj"
                                         id="corrigirCnpj"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirCnpj"
                                     >
                                         CNPJ
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="uf"
                                         id="corrigirUf"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirUf"
                                     >
                                         UF
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="valor"
                                         id="corrigirValor"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirValor"
                                     >
                                         Valor
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="tipoDespesa"
                                         id="corrigirTipoDespesa"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirTipoDespesa"
                                     >
                                         Tipo de Despesa
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="tipoParticipante"
                                         id="corrigirTipoParticipante"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirTipoParticipante"
                                     >
                                         Tipo de Participante
                                     </label>
                                 </div>
-                            </div>
 
-                            <div class="col-md-3">
-                                <div class="form-check">
+                                <div class="flex items-start gap-[8px]">
                                     <input
-                                        class="form-check-input campo-correcao"
+                                        class="campo-correcao peer mt-[2px] h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1px] border-solid border-[#b8c7da] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#9fb1ee] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:border-[#163bd7] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         type="checkbox"
                                         value="data"
                                         id="corrigirData"
                                     >
                                     <label
-                                        class="form-check-label"
+                                        class="cursor-pointer select-none text-[14px] leading-[1.4] text-[#17253e] peer-checked:font-medium peer-checked:text-[#163bd7] peer-[.is-invalid]:text-[#dc3545]"
                                         for="corrigirData"
                                     >
                                         Data
                                     </label>
                                 </div>
+
                             </div>
 
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
-
-                        <div class="invalid-feedback"></div>
-                    </div>
 
                     <!-- =================================================
                         CAMPOS DINÂMICOS DE CORREÇÃO
@@ -408,63 +404,69 @@
                         <div
                             id="campoNovoBeneficiario"
                             data-campo="beneficiario"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novoBeneficiario"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Novo Nome do Beneficiário *
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control"
+                                class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novoBeneficiario"
                                 placeholder="Informe o nome correto"
                             >
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- Conselho de Classe -->
                         <div
                             id="campoNovoConselho"
                             data-campo="conselho"
-                            class="col-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
-                            <div class="row g-2 grupo-conselho">
+                            <div class="grupo-conselho grid grid-cols-1 gap-[8px] sm:grid-cols-2">
 
-                                <div class="col-6">
+                                <div class="min-w-0">
                                     <label
                                         for="novoNumeroConselho"
-                                        class="form-label"
+                                        class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                                     >
                                         Novo Número do Conselho *
                                     </label>
 
                                     <input
                                         type="text"
-                                        class="form-control"
+                                        class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         id="novoNumeroConselho"
                                         inputmode="numeric"
                                         maxlength="7"
                                         placeholder="Informe o número do conselho"
                                     >
 
-                                    <div class="invalid-feedback"></div>
+                                    <div
+                                        class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                        aria-live="polite"
+                                    ></div>
                                 </div>
 
-                                <div class="col-6">
+                                <div class="min-w-0">
                                     <label
                                         for="novoEstadoConselho"
-                                        class="form-label"
+                                        class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                                     >
                                         Nova UF do Conselho *
                                     </label>
 
                                     <select
-                                        class="form-select"
+                                        class="peer box-border block min-h-[42px] w-full appearance-none rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23343a40%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[9px] pl-[13px] pr-[35px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                         id="novoEstadoConselho"
                                     >
                                         <option value="">Selecione...</option>
@@ -497,7 +499,10 @@
                                         <option value="TO">TO</option>
                                     </select>
 
-                                    <div class="invalid-feedback"></div>
+                                    <div
+                                        class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                        aria-live="polite"
+                                    ></div>
                                 </div>
                             </div>
                         </div>
@@ -506,41 +511,44 @@
                         <div
                             id="campoNovoCnpj"
                             data-campo="cnpj"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novoCnpj"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Novo CNPJ *
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control"
+                                class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novoCnpj"
                                 maxlength="18"
                                 placeholder="Informe o novo CNPJ"
                             >
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- UF -->
                         <div
                             id="campoNovaUf"
                             data-campo="uf"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novaUf"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Nova UF *
                             </label>
 
                             <select
-                                class="form-select"
+                                class="peer box-border block min-h-[42px] w-full appearance-none rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23343a40%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[9px] pl-[13px] pr-[35px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novaUf"
                             >
                                 <option value="">Selecione uma UF</option>
@@ -575,48 +583,54 @@
 
                             </select>
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- Valor -->
                         <div
                             id="campoNovoValor"
                             data-campo="valor"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novoValorCorrecao"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Novo Valor *
                             </label>
 
                             <input
                                 type="text"
-                                class="form-control"
+                                class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novoValorCorrecao"
                                 inputmode="numeric"
                                 placeholder="Informe o novo valor"
                             >
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- Tipo de Despesa -->
                         <div
                             id="campoNovoTipoDespesa"
                             data-campo="tipoDespesa"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novoTipoDespesa"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Novo Tipo de Despesa *
                             </label>
 
                             <select
-                                class="form-select"
+                                class="peer box-border block min-h-[42px] w-full appearance-none rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23343a40%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[9px] pl-[13px] pr-[35px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novoTipoDespesa"
                             >
                                 <option value="">Selecione o tipo de despesa</option>
@@ -655,24 +669,27 @@
 
                             </select>
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- Tipo de Participante -->
                         <div
                             id="campoNovoTipoParticipante"
                             data-campo="tipoParticipante"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novoTipoParticipante"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Novo Tipo de Participante *
                             </label>
 
                             <select
-                                class="form-select"
+                                class="peer box-border block min-h-[42px] w-full appearance-none rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23343a40%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[9px] pl-[13px] pr-[35px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novoTipoParticipante"
                             >
                                 <option value="">Selecione o tipo de participante</option>
@@ -687,51 +704,60 @@
 
                             </select>
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                         <!-- Data -->
                         <div
                             id="campoNovaData"
                             data-campo="data"
-                            class="col-md-6 d-none"
+                            class="d-none w-full md:w-1/2"
                         >
                             <label
                                 for="novaData"
-                                class="form-label"
+                                class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                             >
                                 Nova Data *
                             </label>
 
                             <input
                                 type="date"
-                                class="form-control"
+                                class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                                 id="novaData"
                             >
 
-                            <div class="invalid-feedback"></div>
+                            <div
+                                class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                                aria-live="polite"
+                            ></div>
                         </div>
 
                     </div>
 
                     <!-- Justificativa -->
-                    <div class="col-12">
+                    <div class="w-full">
 
                         <label
                             for="justificativaCorrecao"
-                            class="form-label"
+                            class="mb-[6px] block text-[11px] font-bold text-[#385070]"
                         >
                             Justificativa *
                         </label>
 
                         <textarea
-                            class="form-control"
+                            class="peer box-border block min-h-[42px] w-full rounded-[11px] border-[1px] border-solid border-[#cbd8e8] bg-[#ffffff] px-[13px] py-[9px] text-[14px] leading-[1.5] text-[#17253e] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#8997aa] placeholder:opacity-100 focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.10)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)]"
                             id="justificativaCorrecao"
                             rows="3"
                             placeholder="Descreva o motivo da correção"
                         ></textarea>
 
-                        <div class="invalid-feedback"></div>
+                        <div
+                            class="invalid-feedback mt-[4px] hidden w-full text-[0.875em] leading-[1.5] text-[#dc3545] peer-[.is-invalid]:block"
+                            aria-live="polite"
+                        ></div>
 
                     </div>
 
@@ -742,20 +768,23 @@
         <!-- =================================================
              AÇÕES
         ================================================== -->
-        <div class="acoes d-none" id="acoesFormulario">
+        <div
+            class="d-none mt-[4px] flex flex-col items-stretch gap-[12px] md:flex-row md:items-center md:justify-between md:gap-[20px]"
+            id="acoesFormulario"
+        >
 
             <button
                 type="button"
-                class="btn btn-adicionar"
+                class="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-[11px] border-[1px] border-solid border-[#c5d2e2] bg-[#ffffff] px-[18px] py-[9px] text-center text-[16px] leading-[1.5] font-semibold text-[#142039] shadow-[0_1px_3px_rgba(0,0,0,0.04)] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#aabbd0] hover:bg-[#f7f9fc] hover:text-[#142039] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.08)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65 md:w-auto"
                 id="btnAdicionar"
             >
-                <span class="icone-adicionar">+</span>
+                <span class="mr-[6px] text-[20px] leading-[0] text-[#00b82b]">+</span>
                 Adicionar Linha de Ajuste
             </button>
 
             <button
                 type="submit"
-                class="btn btn-enviar"
+                class="inline-flex min-h-[46px] w-full min-w-0 cursor-pointer items-center justify-center rounded-[12px] border-0 bg-[#00c82b] px-[24px] py-[9px] text-center text-[16px] leading-[1.5] font-bold text-[#002b0a] shadow-[0_5px_14px_rgba(0,200,43,0.16)] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:bg-[#00b526] hover:text-[#001d07] focus:shadow-[0_0_0_3px_rgba(0,200,43,0.15)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65 md:w-auto md:min-w-[225px]"
                 id="btnEnviar"
             >
                 Enviar Lote (1 registro)

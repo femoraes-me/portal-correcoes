@@ -275,7 +275,7 @@ function adicionarRegistro() {
 
     // Clona o formulário original
     const novaLinha = formularioOriginal.cloneNode(true);
-    novaLinha.classList.add("position-relative");
+    novaLinha.classList.add("relative");
 
     // Remove o ID duplicado do formulário
     novaLinha.removeAttribute("id");
@@ -334,17 +334,15 @@ function adicionarRegistro() {
     // ======================================================
 
     const containerBotao = document.createElement("div");
-    
-    containerBotao.className = "position-absolute";
-    containerBotao.style.top = "20px";
-    containerBotao.style.right = "20px";
+
+    containerBotao.className = "absolute top-[20px] right-[20px]";
 
     const botaoRemover = document.createElement("button");
 
     botaoRemover.type = "button";
 
     botaoRemover.className =
-        "btn btn-outline-danger";
+        "inline-flex cursor-pointer items-center justify-center rounded-[6px] border-[1px] border-solid border-[#dc3545] bg-[transparent] px-[12px] py-[6px] text-center text-[16px] leading-[1.5] font-normal text-[#dc3545] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc3545] hover:bg-[#dc3545] hover:text-[#ffffff] focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc3545]/50 active:border-[#a52834] active:bg-[#b02a37] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65";
 
     botaoRemover.textContent = "Remover Linha";
 
