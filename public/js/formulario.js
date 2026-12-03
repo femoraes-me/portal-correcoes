@@ -15,11 +15,13 @@ function exibirFormularioPorTipo(event) {
     containerAjustes.classList.remove("d-none");
 
     // Oculta inicialmente os formulários
+    listaCorrecoesInformacoes.classList.add("d-none");
     formCorrecaoInformacoes.classList.add("d-none");
 
     // Correção de informações
     if (tipoSelecionado === "correcao_informacoes") {
 
+        listaCorrecoesInformacoes.classList.remove("d-none");
         formCorrecaoInformacoes.classList.remove("d-none");
 
         acoesFormulario.classList.remove("d-none");
@@ -301,6 +303,8 @@ function adicionarRegistro() {
             campo.value = "";
         }
 
+        delete campo.dataset.centavos;
+
     });
 
     // Limpa eventuais indicações de erro clonadas
@@ -551,6 +555,156 @@ function montarLote() {
 
 
 // ======================================================
+// MONTAR LOTE - CORREÇÃO DE INFORMAÇÕES
+// ======================================================
+
+function obterDadosLinhaCorrecaoInformacoes(linha, indice) {
+
+    const numeroRegistro =
+        Number(linha.dataset.registro) || (indice + 1);
+
+    const campoCodigo = linha.querySelector(
+        '[data-base-id="codigoLinha"], [id^="codigoLinha"]'
+    );
+
+    const campoJustificativa = linha.querySelector(
+        '[data-base-id="justificativaCorrecao"], [id^="justificativaCorrecao"]'
+    );
+
+    const correcoes = {};
+
+    const checkboxesSelecionados = linha.querySelectorAll(
+        ".campo-correcao:checked"
+    );
+
+    checkboxesSelecionados.forEach((checkbox) => {
+
+        const identificadorCampo = checkbox.value;
+
+        if (identificadorCampo === "beneficiario") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novoBeneficiario"], [id^="novoBeneficiario"]'
+            );
+
+            if (campo) {
+                correcoes.beneficiario = campo.value.trim();
+            }
+
+        } else if (identificadorCampo === "conselho") {
+
+            const campoNumero = linha.querySelector(
+                '[data-base-id="novoNumeroConselho"], [id^="novoNumeroConselho"]'
+            );
+
+            const campoEstado = linha.querySelector(
+                '[data-base-id="novoEstadoConselho"], [id^="novoEstadoConselho"]'
+            );
+
+            correcoes.conselho = {
+                numeroConselho: campoNumero
+                    ? campoNumero.value.trim()
+                    : "",
+                estadoConselho: campoEstado
+                    ? campoEstado.value.trim()
+                    : ""
+            };
+
+        } else if (identificadorCampo === "cnpj") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novoCnpj"], [id^="novoCnpj"]'
+            );
+
+            if (campo) {
+                correcoes.cnpj = campo.value
+                    .trim()
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, "");
+            }
+
+        } else if (identificadorCampo === "uf") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novaUf"], [id^="novaUf"]'
+            );
+
+            if (campo) {
+                correcoes.uf = campo.value.trim();
+            }
+
+        } else if (identificadorCampo === "valor") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novoValorCorrecao"], [id^="novoValorCorrecao"]'
+            );
+
+            if (campo) {
+                correcoes.valor = converterValorParaCentavos(campo.value);
+            }
+
+        } else if (identificadorCampo === "tipoDespesa") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novoTipoDespesa"], [id^="novoTipoDespesa"]'
+            );
+
+            if (campo) {
+                correcoes.tipoDespesa = campo.value.trim();
+            }
+
+        } else if (identificadorCampo === "tipoParticipante") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novoTipoParticipante"], [id^="novoTipoParticipante"]'
+            );
+
+            if (campo) {
+                correcoes.tipoParticipante = campo.value.trim();
+            }
+
+        } else if (identificadorCampo === "data") {
+
+            const campo = linha.querySelector(
+                '[data-base-id="novaData"], [id^="novaData"]'
+            );
+
+            if (campo) {
+                correcoes.data = campo.value;
+            }
+
+        }
+
+    });
+
+    return {
+        registro: numeroRegistro,
+        codigoConcur: campoCodigo ? campoCodigo.value.trim() : "",
+        correcoes: correcoes,
+        justificativa: campoJustificativa ? campoJustificativa.value.trim() : ""
+    };
+}
+
+function montarLoteCorrecaoInformacoes() {
+
+    const linhas = listaCorrecoesInformacoes.querySelectorAll(
+        ".card-ajuste"
+    );
+
+    const registros = Array.from(linhas).map(
+        obterDadosLinhaCorrecaoInformacoes
+    );
+
+    return {
+        solicitante: campoSolicitante ? campoSolicitante.value.trim() : "",
+        dataSolicitacao: campoDataSolicitacao ? campoDataSolicitacao.value : "",
+        tipoAlteracao: "correcao_informacoes",
+        registros: registros
+    };
+}
+
+
+// ======================================================
 // ENVIO
 // ======================================================
 
@@ -574,8 +728,19 @@ function tratarEnvioFormulario(event) {
             return;
         }
 
+        const lote = montarLoteCorrecaoInformacoes();
+        const jsonLote = JSON.stringify(lote, null, 2);
+
         console.log(
-             "Validação de Correção de Informações concluída."
+            "Validação de Correção de Informações concluída."
+        );
+        console.log(
+            "Objeto estruturado (Correção de informações):",
+            lote
+        );
+        console.log(
+            "JSON gerado (Correção de informações):",
+            jsonLote
         );
 
         // Ainda não executamos o envio do formulário novo.
@@ -685,6 +850,8 @@ function limparCamposDinamicos(containerCampo) {
         } else {
             campo.value = "";
         }
+
+        delete campo.dataset.centavos;
     });
 
     containerCampo.querySelectorAll(
@@ -783,6 +950,55 @@ listaCorrecoesInformacoes.addEventListener(
         }
 
         campoCnpj.value = formatarMascaraCnpj(campoCnpj.value);
+
+    }
+);
+
+// ======================================================
+// MÁSCARA MONETÁRIA - NOVO VALOR (BRL)
+// ======================================================
+
+function formatarMascaraValor(valor) {
+    const digitos = (valor || "").replace(/\D/g, "");
+
+    if (digitos === "" || (/^0+$/.test(digitos) && digitos.length === 2)) {
+        return "";
+    }
+
+    const semZeros = digitos.replace(/^0+/, "") || "0";
+    const textoCentavos = semZeros.padStart(3, "0");
+    const parteInteira = textoCentavos.slice(0, -2);
+    const parteDecimal = textoCentavos.slice(-2);
+
+    const parteInteiraFormatada = parteInteira.replace(
+        /\B(?=(\d{3})+(?!\d))/g,
+        "."
+    );
+
+    return `R$ ${parteInteiraFormatada},${parteDecimal}`;
+}
+
+listaCorrecoesInformacoes.addEventListener(
+    "input",
+    function (event) {
+
+        const campoValor = event.target.closest(
+            '[data-base-id="novoValorCorrecao"], [id^="novoValorCorrecao"]'
+        );
+
+        if (!campoValor) {
+            return;
+        }
+
+        const valorFormatado = formatarMascaraValor(campoValor.value);
+        campoValor.value = valorFormatado;
+
+        if (valorFormatado === "") {
+            delete campoValor.dataset.centavos;
+        } else {
+            const centavos = converterValorParaCentavos(valorFormatado);
+            campoValor.dataset.centavos = centavos !== null ? String(centavos) : "";
+        }
 
     }
 );

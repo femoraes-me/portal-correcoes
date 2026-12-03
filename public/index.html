@@ -592,13 +592,14 @@
                             </label>
 
                             <input
-                                type="number"
+                                type="text"
                                 class="form-control"
                                 id="novoValorCorrecao"
+                                inputmode="numeric"
                                 placeholder="Informe o novo valor"
-                                min="0"
-                                step="0.01"
                             >
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- Tipo de Despesa -->
@@ -618,7 +619,7 @@
                                 class="form-select"
                                 id="novoTipoDespesa"
                             >
-                                <option value="">Selecione...</option>
+                                <option value="">Selecione o tipo de despesa</option>
 
                                 <option value="aulas_palestras_consultorias">
                                     Aulas, Palestras e Consultorias
@@ -653,6 +654,8 @@
                                 </option>
 
                             </select>
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- Tipo de Participante -->
@@ -672,7 +675,7 @@
                                 class="form-select"
                                 id="novoTipoParticipante"
                             >
-                                <option value="">Selecione...</option>
+                                <option value="">Selecione o tipo de participante</option>
 
                                 <option value="beneficiario">
                                     Beneficiário
@@ -683,6 +686,8 @@
                                 </option>
 
                             </select>
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- Data -->
@@ -703,6 +708,8 @@
                                 class="form-control"
                                 id="novaData"
                             >
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                     </div>

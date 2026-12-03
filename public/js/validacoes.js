@@ -65,6 +65,62 @@ function validarValor(valor) {
     return !Number.isNaN(numero) && numero >= 0;
 }
 
+function converterValorParaCentavos(valor) {
+    const texto = String(valor || "").trim();
+
+    if (texto === "") {
+        return null;
+    }
+
+    if (texto.includes("-")) {
+        return -1;
+    }
+
+    const digitos = texto.replace(/\D/g, "");
+
+    if (digitos === "") {
+        return null;
+    }
+
+    return Number.parseInt(digitos, 10);
+}
+
+function avaliarNovoValor(valor) {
+    const texto = String(valor || "").trim();
+
+    if (texto === "") {
+        return {
+            valido: false,
+            centavos: null,
+            mensagem: "Informe o novo valor."
+        };
+    }
+
+    const centavos = converterValorParaCentavos(texto);
+
+    if (centavos === null || Number.isNaN(centavos)) {
+        return {
+            valido: false,
+            centavos: null,
+            mensagem: "Informe um valor válido."
+        };
+    }
+
+    if (centavos <= 0) {
+        return {
+            valido: false,
+            centavos: centavos,
+            mensagem: "O novo valor deve ser maior que zero."
+        };
+    }
+
+    return {
+        valido: true,
+        centavos: centavos,
+        mensagem: ""
+    };
+}
+
 
 // ======================================================
 // CNPJ
@@ -161,6 +217,80 @@ function validarData(valor) {
     return !Number.isNaN(data.getTime());
 }
 
+function validarDataReal(ano, mes, dia) {
+    if (
+        !Number.isInteger(ano) ||
+        !Number.isInteger(mes) ||
+        !Number.isInteger(dia)
+    ) {
+        return false;
+    }
+
+    if (ano < 1000 || ano > 9999 || mes < 1 || mes > 12 || dia < 1 || dia > 31) {
+        return false;
+    }
+
+    const data = new Date(ano, mes - 1, dia);
+
+    return (
+        data.getFullYear() === ano &&
+        data.getMonth() === mes - 1 &&
+        data.getDate() === dia
+    );
+}
+
+function avaliarNovaData(valor, badInput = false) {
+    if (badInput) {
+        return {
+            valido: false,
+            mensagem: "Informe uma data válida."
+        };
+    }
+
+    const texto = String(valor || "").trim();
+
+    if (texto === "") {
+        return {
+            valido: false,
+            mensagem: "Informe a nova data."
+        };
+    }
+
+    let ano;
+    let mes;
+    let dia;
+
+    const matchIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+    const matchBr = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+
+    if (matchIso) {
+        ano = Number(matchIso[1]);
+        mes = Number(matchIso[2]);
+        dia = Number(matchIso[3]);
+    } else if (matchBr) {
+        dia = Number(matchBr[1]);
+        mes = Number(matchBr[2]);
+        ano = Number(matchBr[3]);
+    } else {
+        return {
+            valido: false,
+            mensagem: "Informe uma data válida."
+        };
+    }
+
+    if (!validarDataReal(ano, mes, dia)) {
+        return {
+            valido: false,
+            mensagem: "Informe uma data válida."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
 // ======================================================
 // TIPO DE OBJETO
 // ======================================================
@@ -184,6 +314,57 @@ function validarTipoObjeto(valor) {
 
     // Se preenchido, precisa ser uma opção válida
     return tiposPermitidos.includes(valor.trim());
+}
+
+function avaliarNovoTipoDespesa(valor) {
+    const tipoDespesa = (valor || "").trim();
+
+    if (tipoDespesa === "") {
+        return {
+            valido: false,
+            mensagem: "Selecione o novo tipo de despesa."
+        };
+    }
+
+    if (!validarTipoObjeto(tipoDespesa)) {
+        return {
+            valido: false,
+            mensagem: "Selecione um tipo de despesa válido."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
+function avaliarNovoTipoParticipante(valor) {
+    const tiposPermitidos = [
+        "beneficiario",
+        "empresa"
+    ];
+
+    const tipoParticipante = (valor || "").trim();
+
+    if (tipoParticipante === "") {
+        return {
+            valido: false,
+            mensagem: "Selecione o novo tipo de participante."
+        };
+    }
+
+    if (!tiposPermitidos.includes(tipoParticipante)) {
+        return {
+            valido: false,
+            mensagem: "Selecione um tipo de participante válido."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
 }
 
 // ======================================================
@@ -751,6 +932,198 @@ function validarCorrecaoInformacoes() {
 
                 erros.push(
                     `Linha ${numeroLinha}: ${resultadoUf.mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxValor = linha.querySelector(
+            '.campo-correcao[value="valor"]'
+        );
+
+        const campoNovoValor = linha.querySelector(
+            '[data-base-id="novoValorCorrecao"], [id^="novoValorCorrecao"]'
+        );
+
+        const feedbackValor = campoNovoValor
+            ? campoNovoValor.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovoValor) {
+            campoNovoValor.classList.remove("is-invalid");
+        }
+
+        if (feedbackValor) {
+            feedbackValor.textContent = "";
+        }
+
+        if (checkboxValor && checkboxValor.checked) {
+
+            const valor = campoNovoValor
+                ? campoNovoValor.value
+                : "";
+
+            const resultadoValor = avaliarNovoValor(valor);
+
+            if (!resultadoValor.valido) {
+
+                if (campoNovoValor) {
+                    campoNovoValor.classList.add("is-invalid");
+                }
+
+                if (feedbackValor) {
+                    feedbackValor.textContent = resultadoValor.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoValor.mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxTipoDespesa = linha.querySelector(
+            '.campo-correcao[value="tipoDespesa"]'
+        );
+
+        const campoNovoTipoDespesa = linha.querySelector(
+            '[data-base-id="novoTipoDespesa"], [id^="novoTipoDespesa"]'
+        );
+
+        const feedbackTipoDespesa = campoNovoTipoDespesa
+            ? campoNovoTipoDespesa.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovoTipoDespesa) {
+            campoNovoTipoDespesa.classList.remove("is-invalid");
+        }
+
+        if (feedbackTipoDespesa) {
+            feedbackTipoDespesa.textContent = "";
+        }
+
+        if (checkboxTipoDespesa && checkboxTipoDespesa.checked) {
+
+            const tipoDespesa = campoNovoTipoDespesa
+                ? campoNovoTipoDespesa.value
+                : "";
+
+            const resultadoTipoDespesa = avaliarNovoTipoDespesa(tipoDespesa);
+
+            if (!resultadoTipoDespesa.valido) {
+
+                if (campoNovoTipoDespesa) {
+                    campoNovoTipoDespesa.classList.add("is-invalid");
+                }
+
+                if (feedbackTipoDespesa) {
+                    feedbackTipoDespesa.textContent = resultadoTipoDespesa.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoTipoDespesa.mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxTipoParticipante = linha.querySelector(
+            '.campo-correcao[value="tipoParticipante"]'
+        );
+
+        const campoNovoTipoParticipante = linha.querySelector(
+            '[data-base-id="novoTipoParticipante"], [id^="novoTipoParticipante"]'
+        );
+
+        const feedbackTipoParticipante = campoNovoTipoParticipante
+            ? campoNovoTipoParticipante.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovoTipoParticipante) {
+            campoNovoTipoParticipante.classList.remove("is-invalid");
+        }
+
+        if (feedbackTipoParticipante) {
+            feedbackTipoParticipante.textContent = "";
+        }
+
+        if (checkboxTipoParticipante && checkboxTipoParticipante.checked) {
+
+            const tipoParticipante = campoNovoTipoParticipante
+                ? campoNovoTipoParticipante.value
+                : "";
+
+            const resultadoTipoParticipante =
+                avaliarNovoTipoParticipante(tipoParticipante);
+
+            if (!resultadoTipoParticipante.valido) {
+
+                if (campoNovoTipoParticipante) {
+                    campoNovoTipoParticipante.classList.add("is-invalid");
+                }
+
+                if (feedbackTipoParticipante) {
+                    feedbackTipoParticipante.textContent =
+                        resultadoTipoParticipante.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoTipoParticipante.mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxData = linha.querySelector(
+            '.campo-correcao[value="data"]'
+        );
+
+        const campoNovaData = linha.querySelector(
+            '[data-base-id="novaData"], [id^="novaData"]'
+        );
+
+        const feedbackData = campoNovaData
+            ? campoNovaData.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovaData) {
+            campoNovaData.classList.remove("is-invalid");
+        }
+
+        if (feedbackData) {
+            feedbackData.textContent = "";
+        }
+
+        if (checkboxData && checkboxData.checked) {
+
+            const dataInformada = campoNovaData
+                ? campoNovaData.value
+                : "";
+
+            const badInput = Boolean(
+                campoNovaData &&
+                campoNovaData.validity &&
+                campoNovaData.validity.badInput
+            );
+
+            const resultadoData = avaliarNovaData(dataInformada, badInput);
+
+            if (!resultadoData.valido) {
+
+                if (campoNovaData) {
+                    campoNovaData.classList.add("is-invalid");
+                }
+
+                if (feedbackData) {
+                    feedbackData.textContent = resultadoData.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoData.mensagem}`
                 );
 
             }
