@@ -15,6 +15,12 @@ function validarCodigoConcur(valor) {
     return true;
 }
 
+function validarFormatoCodigoConcur(valor) {
+    const codigo = (valor || "").trim();
+    const padraoConcur = /^[A-Za-z0-9]{6}-\d+\.\d+$/;
+    return padraoConcur.test(codigo);
+}
+
 
 // ======================================================
 // JUSTIFICATIVA
@@ -25,6 +31,24 @@ function validarJustificativa(valor) {
     if (justificativa === "") {
         return false;
     }
+    return true;
+}
+
+function validarNomeBeneficiario(valor) {
+    const nome = (valor || "").trim();
+
+    if (nome === "") {
+        return false;
+    }
+
+    if (/\d/.test(nome)) {
+        return false;
+    }
+
+    if (!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(nome)) {
+        return false;
+    }
+
     return true;
 }
 
@@ -46,13 +70,84 @@ function validarValor(valor) {
 // CNPJ
 // ======================================================
 
+function validarDigitosCnpjAlfanumerico(cnpj) {
+    if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj)) {
+        return false;
+    }
+
+    if (/^([A-Z0-9])\1{13}$/.test(cnpj)) {
+        return false;
+    }
+
+    const calcularDigito = (base, pesos) => {
+        let soma = 0;
+
+        for (let i = 0; i < pesos.length; i++) {
+            const valorChar = base.charCodeAt(i) - 48;
+            soma += valorChar * pesos[i];
+        }
+
+        const resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+    };
+
+    const pesosPrimeiro = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const pesosSegundo = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+    const dv1 = calcularDigito(cnpj.slice(0, 12), pesosPrimeiro);
+    const dv2 = calcularDigito(cnpj.slice(0, 12) + dv1, pesosSegundo);
+
+    return (
+        Number(cnpj[12]) === dv1 &&
+        Number(cnpj[13]) === dv2
+    );
+}
+
+function avaliarCnpj(valor) {
+    const bruto = (valor || "").trim();
+
+    if (bruto === "") {
+        return {
+            valido: false,
+            mensagem: "Informe o novo CNPJ."
+        };
+    }
+
+    const cnpjLimpo = bruto.replace(/[.\-/]/g, "");
+
+    if (!/^[A-Z0-9]+$/.test(cnpjLimpo)) {
+        return {
+            valido: false,
+            mensagem: "O CNPJ contém caracteres inválidos."
+        };
+    }
+
+    if (cnpjLimpo.length !== 14) {
+        return {
+            valido: false,
+            mensagem: "O CNPJ deve conter 14 caracteres."
+        };
+    }
+
+    if (!validarDigitosCnpjAlfanumerico(cnpjLimpo)) {
+        return {
+            valido: false,
+            mensagem: "Informe um CNPJ válido."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
 function validarCnpj(valor) {
-    // Ainda não aplicaremos uma regra específica,
-    // pois o campo foi definido como alfanumérico.
-    if (valor.trim() === "") {
+    if (!valor || valor.trim() === "") {
         return true;
     }
-    return true;
+
+    return avaliarCnpj(valor).valido;
 }
 
 // ======================================================
@@ -113,6 +208,29 @@ function validarEstado(valor) {
     return ufsPermitidas.includes(estado);
 }
 
+function avaliarNovaUf(valor) {
+    const uf = (valor || "").trim();
+
+    if (uf === "") {
+        return {
+            valido: false,
+            mensagem: "Selecione a nova UF."
+        };
+    }
+
+    if (!validarEstado(uf)) {
+        return {
+            valido: false,
+            mensagem: "Selecione uma UF válida."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
 
 // ======================================================
 // CONSELHO PROFISSIONAL
@@ -139,6 +257,47 @@ function validarConselho(numeroConselho, estadoConselho) {
 
     // Os dois foram informados
     return true;
+}
+
+function validarNumeroConselho(valor) {
+    const numero = valor || "";
+
+    if (numero.trim() === "") {
+        return {
+            valido: false,
+            mensagem: "Informe o número do Conselho de Classe."
+        };
+    }
+
+    if (!/^\d+$/.test(numero)) {
+        return {
+            valido: false,
+            mensagem: "O número do Conselho deve conter apenas números."
+        };
+    }
+
+    if (numero.length < 5 || numero.length > 7) {
+        return {
+            valido: false,
+            mensagem: "O número do Conselho deve conter entre 5 e 7 dígitos."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
+function validarNovoConselho(numeroConselho, estadoConselho) {
+    const resultadoNumero = validarNumeroConselho(numeroConselho);
+    const estado = (estadoConselho || "").trim();
+
+    if (!resultadoNumero.valido || estado === "") {
+        return false;
+    }
+
+    return validarEstado(estado) && validarConselho(numeroConselho, estado);
 }
 
 
@@ -204,11 +363,17 @@ function validarRegistro(dados) {
 // VALIDAÇÕES - CORREÇÃO DE INFORMAÇÕES
 // ======================================================
 
-// Verifica se pelo menos uma informação foi selecionada
-function validarCamposCorrecaoSelecionados() {
+// Verifica se pelo menos uma informação foi selecionada em uma linha
+function validarCamposCorrecaoSelecionados(
+    linha = document.getElementById("formCorrecaoInformacoes")
+) {
 
-    const camposSelecionados = document.querySelectorAll(
-        "#formCorrecaoInformacoes .campo-correcao:checked"
+    if (!linha) {
+        return false;
+    }
+
+    const camposSelecionados = linha.querySelectorAll(
+        ".campo-correcao:checked"
     );
 
     return camposSelecionados.length > 0;
@@ -222,13 +387,377 @@ function validarCorrecaoInformacoes() {
 
     const erros = [];
 
-    if (!validarCamposCorrecaoSelecionados()) {
+    const linhas = document.querySelectorAll(
+        "#listaCorrecoesInformacoes .card-ajuste"
+    );
 
-        erros.push(
-            "Selecione pelo menos uma informação para corrigir."
+    linhas.forEach((linha, indice) => {
+
+        const numeroLinha =
+            linha.dataset.registro || (indice + 1);
+
+        const campoCodigo = linha.querySelector(
+            '[data-base-id="codigoLinha"], [id^="codigoLinha"]'
         );
 
-    }
+        const feedbackCodigo = campoCodigo
+            ? campoCodigo.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoCodigo) {
+            campoCodigo.classList.remove("is-invalid");
+        }
+
+        if (feedbackCodigo) {
+            feedbackCodigo.textContent = "";
+        }
+
+        const codigo = campoCodigo
+            ? campoCodigo.value
+            : "";
+
+        if (!validarCodigoConcur(codigo)) {
+
+            const mensagem = "O Código CONCUR é obrigatório.";
+
+            if (campoCodigo) {
+                campoCodigo.classList.add("is-invalid");
+            }
+
+            if (feedbackCodigo) {
+                feedbackCodigo.textContent = mensagem;
+            }
+
+            erros.push(
+                `Linha ${numeroLinha}: ${mensagem}`
+            );
+
+        } else if (!validarFormatoCodigoConcur(codigo)) {
+
+            const mensagem = "Código CONCUR inválido. Utilize o formato KNK7YI-1.1.";
+
+            if (campoCodigo) {
+                campoCodigo.classList.add("is-invalid");
+            }
+
+            if (feedbackCodigo) {
+                feedbackCodigo.textContent = mensagem;
+            }
+
+            erros.push(
+                `Linha ${numeroLinha}: ${mensagem}`
+            );
+
+        }
+
+        const grupoCampos = linha.querySelector(
+            ".grupo-campos-correcao"
+        );
+
+        const feedbackCampos = grupoCampos
+            ? grupoCampos.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        const checkboxes = linha.querySelectorAll(
+            ".campo-correcao"
+        );
+
+        if (grupoCampos) {
+            grupoCampos.classList.remove("is-invalid");
+        }
+
+        checkboxes.forEach((checkbox) => {
+            checkbox.classList.remove("is-invalid");
+        });
+
+        if (feedbackCampos) {
+            feedbackCampos.textContent = "";
+        }
+
+        if (!validarCamposCorrecaoSelecionados(linha)) {
+
+            const mensagem =
+                "Selecione pelo menos uma informação para corrigir.";
+
+            if (grupoCampos) {
+                grupoCampos.classList.add("is-invalid");
+            }
+
+            checkboxes.forEach((checkbox) => {
+                checkbox.classList.add("is-invalid");
+            });
+
+            if (feedbackCampos) {
+                feedbackCampos.textContent = mensagem;
+            }
+
+            erros.push(
+                `Linha ${numeroLinha}: ${mensagem}`
+            );
+
+        }
+
+        const campoJustificativa = linha.querySelector(
+            '[data-base-id="justificativaCorrecao"], [id^="justificativaCorrecao"]'
+        );
+
+        const feedbackJustificativa = campoJustificativa
+            ? campoJustificativa.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoJustificativa) {
+            campoJustificativa.classList.remove("is-invalid");
+        }
+
+        if (feedbackJustificativa) {
+            feedbackJustificativa.textContent = "";
+        }
+
+        const justificativa = campoJustificativa
+            ? campoJustificativa.value
+            : "";
+
+        if (!validarJustificativa(justificativa)) {
+
+            const mensagem = "Informe a justificativa da correção.";
+
+            if (campoJustificativa) {
+                campoJustificativa.classList.add("is-invalid");
+            }
+
+            if (feedbackJustificativa) {
+                feedbackJustificativa.textContent = mensagem;
+            }
+
+            erros.push(
+                `Linha ${numeroLinha}: ${mensagem}`
+            );
+
+        }
+
+        const checkboxBeneficiario = linha.querySelector(
+            '.campo-correcao[value="beneficiario"]'
+        );
+
+        const campoNovoBeneficiario = linha.querySelector(
+            '[data-base-id="novoBeneficiario"], [id^="novoBeneficiario"]'
+        );
+
+        const feedbackBeneficiario = campoNovoBeneficiario
+            ? campoNovoBeneficiario.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovoBeneficiario) {
+            campoNovoBeneficiario.classList.remove("is-invalid");
+        }
+
+        if (feedbackBeneficiario) {
+            feedbackBeneficiario.textContent = "";
+        }
+
+        if (checkboxBeneficiario && checkboxBeneficiario.checked) {
+
+            const nomeBeneficiario = campoNovoBeneficiario
+                ? campoNovoBeneficiario.value
+                : "";
+
+            if (!validarNomeBeneficiario(nomeBeneficiario)) {
+
+                const mensagem = "Informe o novo nome do beneficiário.";
+
+                if (campoNovoBeneficiario) {
+                    campoNovoBeneficiario.classList.add("is-invalid");
+                }
+
+                if (feedbackBeneficiario) {
+                    feedbackBeneficiario.textContent = mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxConselho = linha.querySelector(
+            '.campo-correcao[value="conselho"]'
+        );
+
+        const campoNumeroConselho = linha.querySelector(
+            '[data-base-id="novoNumeroConselho"], [id^="novoNumeroConselho"]'
+        );
+
+        const feedbackNumeroConselho = campoNumeroConselho
+            ? campoNumeroConselho.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        const campoEstadoConselho = linha.querySelector(
+            '[data-base-id="novoEstadoConselho"], [id^="novoEstadoConselho"]'
+        );
+
+        const feedbackEstadoConselho = campoEstadoConselho
+            ? campoEstadoConselho.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNumeroConselho) {
+            campoNumeroConselho.classList.remove("is-invalid");
+        }
+
+        if (feedbackNumeroConselho) {
+            feedbackNumeroConselho.textContent = "";
+        }
+
+        if (campoEstadoConselho) {
+            campoEstadoConselho.classList.remove("is-invalid");
+        }
+
+        if (feedbackEstadoConselho) {
+            feedbackEstadoConselho.textContent = "";
+        }
+
+        if (checkboxConselho && checkboxConselho.checked) {
+
+            const numeroConselho = campoNumeroConselho
+                ? campoNumeroConselho.value
+                : "";
+
+            const estadoConselho = campoEstadoConselho
+                ? campoEstadoConselho.value
+                : "";
+
+            const resultadoNumero = validarNumeroConselho(numeroConselho);
+
+            if (!resultadoNumero.valido) {
+
+                if (campoNumeroConselho) {
+                    campoNumeroConselho.classList.add("is-invalid");
+                }
+
+                if (feedbackNumeroConselho) {
+                    feedbackNumeroConselho.textContent = resultadoNumero.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoNumero.mensagem}`
+                );
+
+            }
+
+            if (estadoConselho.trim() === "" || !validarEstado(estadoConselho)) {
+
+                const mensagemEstado = "Informe o novo Conselho de Classe.";
+
+                if (campoEstadoConselho) {
+                    campoEstadoConselho.classList.add("is-invalid");
+                }
+
+                if (feedbackEstadoConselho) {
+                    feedbackEstadoConselho.textContent = mensagemEstado;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${mensagemEstado}`
+                );
+
+            }
+
+        }
+
+        const checkboxCnpj = linha.querySelector(
+            '.campo-correcao[value="cnpj"]'
+        );
+
+        const campoNovoCnpj = linha.querySelector(
+            '[data-base-id="novoCnpj"], [id^="novoCnpj"]'
+        );
+
+        const feedbackCnpj = campoNovoCnpj
+            ? campoNovoCnpj.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovoCnpj) {
+            campoNovoCnpj.classList.remove("is-invalid");
+        }
+
+        if (feedbackCnpj) {
+            feedbackCnpj.textContent = "";
+        }
+
+        if (checkboxCnpj && checkboxCnpj.checked) {
+
+            const cnpj = campoNovoCnpj
+                ? campoNovoCnpj.value
+                : "";
+
+            const resultadoCnpj = avaliarCnpj(cnpj);
+
+            if (!resultadoCnpj.valido) {
+
+                if (campoNovoCnpj) {
+                    campoNovoCnpj.classList.add("is-invalid");
+                }
+
+                if (feedbackCnpj) {
+                    feedbackCnpj.textContent = resultadoCnpj.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoCnpj.mensagem}`
+                );
+
+            }
+
+        }
+
+        const checkboxUf = linha.querySelector(
+            '.campo-correcao[value="uf"]'
+        );
+
+        const campoNovaUf = linha.querySelector(
+            '[data-base-id="novaUf"], [id^="novaUf"]'
+        );
+
+        const feedbackUf = campoNovaUf
+            ? campoNovaUf.parentElement.querySelector(".invalid-feedback")
+            : null;
+
+        if (campoNovaUf) {
+            campoNovaUf.classList.remove("is-invalid");
+        }
+
+        if (feedbackUf) {
+            feedbackUf.textContent = "";
+        }
+
+        if (checkboxUf && checkboxUf.checked) {
+
+            const uf = campoNovaUf
+                ? campoNovaUf.value
+                : "";
+
+            const resultadoUf = avaliarNovaUf(uf);
+
+            if (!resultadoUf.valido) {
+
+                if (campoNovaUf) {
+                    campoNovaUf.classList.add("is-invalid");
+                }
+
+                if (feedbackUf) {
+                    feedbackUf.textContent = resultadoUf.mensagem;
+                }
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoUf.mensagem}`
+                );
+
+            }
+
+        }
+
+    });
 
     return {
         valido: erros.length === 0,

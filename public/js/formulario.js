@@ -69,6 +69,11 @@ const formCorrecaoInformacoes =
         "formCorrecaoInformacoes"
     );
 
+const listaCorrecoesInformacoes =
+    document.getElementById(
+        "listaCorrecoesInformacoes"
+    );
+
 const formularioLegado =
     document.getElementById(
         "formularioLegado"
@@ -162,37 +167,28 @@ function limparRegistro(card) {
 // ====================================================
 function atualizarIdentificadoresRegistro(card, numeroRegistro) {
 
-    const campos = card.querySelectorAll(
-        "input[name], select[name], textarea[name]"
-    );
+    const elementosComId = card.querySelectorAll("[id]");
 
-    campos.forEach((campo) => {
-
-        const nomeCampo = campo.name;
-
-        if (!nomeCampo) {
-            return;
+    elementosComId.forEach((elemento) => {
+        if (!elemento.dataset.baseId) {
+            elemento.dataset.baseId = elemento.id.replace(/-\d+$/, "");
         }
 
-        const novoId = `${nomeCampo}-${numeroRegistro}`;
+        elemento.id = `${elemento.dataset.baseId}-${numeroRegistro}`;
+    });
 
-        campo.id = novoId;
+    const labels = card.querySelectorAll("label[for]");
 
-        const containerCampo = campo.closest(
-            '[class*="col-"]'
+    labels.forEach((label) => {
+        if (!label.dataset.baseFor) {
+            const forOriginal = label.getAttribute("for");
+            label.dataset.baseFor = forOriginal.replace(/-\d+$/, "");
+        }
+
+        label.setAttribute(
+            "for",
+            `${label.dataset.baseFor}-${numeroRegistro}`
         );
-
-        if (!containerCampo) {
-            return;
-        }
-
-        const label = containerCampo.querySelector(
-            "label"
-        );
-
-        if (label) {
-            label.setAttribute("for", novoId);
-        }
     });
 }
 
@@ -299,15 +295,30 @@ function adicionarRegistro() {
             campo.type === "radio"
         ) {
             campo.checked = false;
+        } else if (campo.tagName === "SELECT") {
+            campo.selectedIndex = 0;
         } else {
             campo.value = "";
         }
 
     });
 
+    // Limpa eventuais indicações de erro clonadas
+    novaLinha.querySelectorAll(
+        ".is-invalid"
+    ).forEach((campo) => {
+        campo.classList.remove("is-invalid");
+    });
+
+    novaLinha.querySelectorAll(
+        ".invalid-feedback"
+    ).forEach((feedback) => {
+        feedback.textContent = "";
+    });
+
     // Oculta os campos dinâmicos inicialmente
     novaLinha.querySelectorAll(
-        '[id^="campoNovo"], #campoNovaData'
+        "[data-campo]"
     ).forEach((campo) => {
 
         campo.classList.add("d-none");
@@ -337,7 +348,7 @@ function adicionarRegistro() {
 
         novaLinha.remove();
 
-        atualizarContadorLinhas();
+        renumerarRegistros();
 
     });
 
@@ -349,6 +360,9 @@ function adicionarRegistro() {
 
     // Adiciona ao final da lista
     lista.appendChild(novaLinha);
+
+    // Garante IDs únicos e atualiza o contador do lote
+    renumerarRegistros();
 
     console.log(
         `Linha ${numeroNovaLinha} adicionada.`
@@ -557,11 +571,6 @@ function tratarEnvioFormulario(event) {
         const resultado = validarCorrecaoInformacoes();
 
         if (!resultado.valido) {
-
-            alert(
-                resultado.erros.join("\n")
-            );
-
             return;
         }
 
@@ -664,319 +673,116 @@ containerAjustes.addEventListener(
 // CAMPOS DINÂMICOS - CORREÇÃO DE INFORMAÇÕES
 // ======================================================
 
-const corrigirBeneficiario = document.getElementById(
-    "corrigirBeneficiario"
-);
+function limparCamposDinamicos(containerCampo) {
 
-const campoNovoBeneficiario = document.getElementById(
-    "campoNovoBeneficiario"
-);
+    const campos = containerCampo.querySelectorAll(
+        "input, select, textarea"
+    );
 
-corrigirBeneficiario.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoBeneficiario.classList.remove(
-                "d-none"
-            );
-
+    campos.forEach((campo) => {
+        if (campo.tagName === "SELECT") {
+            campo.selectedIndex = 0;
         } else {
+            campo.value = "";
+        }
+    });
 
-            campoNovoBeneficiario.classList.add(
-                "d-none"
-            );
+    containerCampo.querySelectorAll(
+        ".is-invalid"
+    ).forEach((elemento) => {
+        elemento.classList.remove("is-invalid");
+    });
 
-            document.getElementById(
-                "novoBeneficiario"
-            ).value = "";
+    const feedbacks = containerCampo.querySelectorAll(
+        ".invalid-feedback"
+    );
 
+    feedbacks.forEach((feedback) => {
+        feedback.textContent = "";
+    });
+}
+
+listaCorrecoesInformacoes.addEventListener(
+    "change",
+    function (event) {
+
+        const checkbox = event.target.closest(".campo-correcao");
+
+        if (!checkbox) {
+            return;
         }
 
-    }
-);
+        const card = checkbox.closest(".card-ajuste");
 
+        if (!card) {
+            return;
+        }
 
-// ======================================================
-// CONSELHO DE CLASSE
-// ======================================================
+        const containerCampo = card.querySelector(
+            `[data-campo="${checkbox.value}"]`
+        );
 
-const corrigirConselho = document.getElementById(
-    "corrigirConselho"
-);
+        if (!containerCampo) {
+            return;
+        }
 
-const campoNovoConselho = document.getElementById(
-    "campoNovoConselho"
-);
-
-const novoNumeroConselho = document.getElementById(
-    "novoNumeroConselho"
-);
-
-const novoEstadoConselho = document.getElementById(
-    "novoEstadoConselho"
-);
-
-corrigirConselho.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoConselho.classList.remove(
-                "d-none"
-            );
-
+        if (checkbox.checked) {
+            containerCampo.classList.remove("d-none");
         } else {
-
-            campoNovoConselho.classList.add(
-                "d-none"
-            );
-
-            novoNumeroConselho.value = "";
-            novoEstadoConselho.value = "";
-
+            containerCampo.classList.add("d-none");
+            limparCamposDinamicos(containerCampo);
         }
 
     }
 );
 
 // ======================================================
-// CNPJ
+// MÁSCARA - NOVO CNPJ (NUMÉRICO E ALFANUMÉRICO)
 // ======================================================
 
-const corrigirCnpj = document.getElementById(
-    "corrigirCnpj"
-);
+function formatarMascaraCnpj(valor) {
+    const limpo = (valor || "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
 
-const campoNovoCnpj = document.getElementById(
-    "campoNovoCnpj"
-);
+    const raiz = limpo.slice(0, 12);
+    const dv = limpo.slice(12).replace(/\D/g, "").slice(0, 2);
+    const base = raiz + dv;
 
-const novoCnpj = document.getElementById(
-    "novoCnpj"
-);
+    let formatado = base.slice(0, 2);
 
-corrigirCnpj.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoCnpj.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovoCnpj.classList.add(
-                "d-none"
-            );
-
-            novoCnpj.value = "";
-
-        }
-
+    if (base.length > 2) {
+        formatado += "." + base.slice(2, 5);
     }
-);
 
-
-// ======================================================
-// UF
-// ======================================================
-
-const corrigirUf = document.getElementById(
-    "corrigirUf"
-);
-
-const campoNovaUf = document.getElementById(
-    "campoNovaUf"
-);
-
-const novaUf = document.getElementById(
-    "novaUf"
-);
-
-corrigirUf.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovaUf.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovaUf.classList.add(
-                "d-none"
-            );
-
-            novaUf.value = "";
-
-        }
-
+    if (base.length > 5) {
+        formatado += "." + base.slice(5, 8);
     }
-);
 
-
-
-// ======================================================
-// VALOR
-// ======================================================
-
-const corrigirValor = document.getElementById(
-    "corrigirValor"
-);
-
-const campoNovoValor = document.getElementById(
-    "campoNovoValor"
-);
-
-const novoValorCorrecao = document.getElementById(
-    "novoValorCorrecao"
-);
-
-corrigirValor.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoValor.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovoValor.classList.add(
-                "d-none"
-            );
-
-            novoValorCorrecao.value = "";
-
-        }
-
+    if (base.length > 8) {
+        formatado += "/" + base.slice(8, 12);
     }
-);
 
-// ======================================================
-// TIPO DE DESPESA
-// ======================================================
-
-const corrigirTipoDespesa = document.getElementById(
-    "corrigirTipoDespesa"
-);
-
-const campoNovoTipoDespesa = document.getElementById(
-    "campoNovoTipoDespesa"
-);
-
-const novoTipoDespesa = document.getElementById(
-    "novoTipoDespesa"
-);
-
-corrigirTipoDespesa.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoTipoDespesa.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovoTipoDespesa.classList.add(
-                "d-none"
-            );
-
-            novoTipoDespesa.value = "";
-
-        }
-
+    if (base.length > 12) {
+        formatado += "-" + base.slice(12, 14);
     }
-);
 
+    return formatado;
+}
 
-// ======================================================
-// TIPO DE PARTICIPANTE
-// ======================================================
+listaCorrecoesInformacoes.addEventListener(
+    "input",
+    function (event) {
 
-const corrigirTipoParticipante = document.getElementById(
-    "corrigirTipoParticipante"
-);
+        const campoCnpj = event.target.closest(
+            '[data-base-id="novoCnpj"], [id^="novoCnpj"]'
+        );
 
-const campoNovoTipoParticipante = document.getElementById(
-    "campoNovoTipoParticipante"
-);
-
-const novoTipoParticipante = document.getElementById(
-    "novoTipoParticipante"
-);
-
-corrigirTipoParticipante.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovoTipoParticipante.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovoTipoParticipante.classList.add(
-                "d-none"
-            );
-
-            novoTipoParticipante.value = "";
-
+        if (!campoCnpj) {
+            return;
         }
 
-    }
-);
-
-
-// ======================================================
-// DATA
-// ======================================================
-
-const corrigirData = document.getElementById(
-    "corrigirData"
-);
-
-const campoNovaData = document.getElementById(
-    "campoNovaData"
-);
-
-const novaData = document.getElementById(
-    "novaData"
-);
-
-corrigirData.addEventListener(
-    "change",
-    function () {
-
-        if (this.checked) {
-
-            campoNovaData.classList.remove(
-                "d-none"
-            );
-
-        } else {
-
-            campoNovaData.classList.add(
-                "d-none"
-            );
-
-            novaData.value = "";
-
-        }
+        campoCnpj.value = formatarMascaraCnpj(campoCnpj.value);
 
     }
 );

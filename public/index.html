@@ -243,6 +243,8 @@
                                 placeholder="Ex.: KNK7YI-1.1"
                             >
 
+                            <div class="invalid-feedback"></div>
+
                             <div class="form-text">
                                 Informe o código completo da linha.
                             </div>
@@ -255,7 +257,7 @@
                                 Informações a corrigir *
                             </label>
 
-                            <div class="row g-2">
+                            <div class="row g-2 grupo-campos-correcao">
                                 <div class="col-md-3">
                                     <div class="form-check">
                                         <input
@@ -393,6 +395,8 @@
                             </div>
 
                         </div>
+
+                        <div class="invalid-feedback"></div>
                     </div>
 
                     <!-- =================================================
@@ -403,6 +407,7 @@
                         <!-- Nome do Beneficiário -->
                         <div
                             id="campoNovoBeneficiario"
+                            data-campo="beneficiario"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -418,14 +423,17 @@
                                 id="novoBeneficiario"
                                 placeholder="Informe o nome correto"
                             >
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- Conselho de Classe -->
                         <div
                             id="campoNovoConselho"
+                            data-campo="conselho"
                             class="col-6 d-none"
                         >
-                            <div class="row g-2">
+                            <div class="row g-2 grupo-conselho">
 
                                 <div class="col-6">
                                     <label
@@ -439,8 +447,12 @@
                                         type="text"
                                         class="form-control"
                                         id="novoNumeroConselho"
+                                        inputmode="numeric"
+                                        maxlength="7"
                                         placeholder="Informe o número do conselho"
                                     >
+
+                                    <div class="invalid-feedback"></div>
                                 </div>
 
                                 <div class="col-6">
@@ -484,6 +496,8 @@
                                         <option value="SE">SE</option>
                                         <option value="TO">TO</option>
                                     </select>
+
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
                         </div>
@@ -491,6 +505,7 @@
                         <!-- CNPJ -->
                         <div
                             id="campoNovoCnpj"
+                            data-campo="cnpj"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -504,13 +519,17 @@
                                 type="text"
                                 class="form-control"
                                 id="novoCnpj"
+                                maxlength="18"
                                 placeholder="Informe o novo CNPJ"
                             >
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- UF -->
                         <div
                             id="campoNovaUf"
+                            data-campo="uf"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -524,7 +543,7 @@
                                 class="form-select"
                                 id="novaUf"
                             >
-                                <option value="">Selecione...</option>
+                                <option value="">Selecione uma UF</option>
 
                                 <option value="AC">AC</option>
                                 <option value="AL">AL</option>
@@ -555,11 +574,14 @@
                                 <option value="TO">TO</option>
 
                             </select>
+
+                            <div class="invalid-feedback"></div>
                         </div>
 
                         <!-- Valor -->
                         <div
                             id="campoNovoValor"
+                            data-campo="valor"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -582,6 +604,7 @@
                         <!-- Tipo de Despesa -->
                         <div
                             id="campoNovoTipoDespesa"
+                            data-campo="tipoDespesa"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -635,6 +658,7 @@
                         <!-- Tipo de Participante -->
                         <div
                             id="campoNovoTipoParticipante"
+                            data-campo="tipoParticipante"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -664,6 +688,7 @@
                         <!-- Data -->
                         <div
                             id="campoNovaData"
+                            data-campo="data"
                             class="col-md-6 d-none"
                         >
                             <label
@@ -698,6 +723,8 @@
                             rows="3"
                             placeholder="Descreva o motivo da correção"
                         ></textarea>
+
+                        <div class="invalid-feedback"></div>
 
                     </div>
 
