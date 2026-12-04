@@ -21,6 +21,33 @@ function validarFormatoCodigoConcur(valor) {
     return padraoConcur.test(codigo);
 }
 
+function validarFormatoCodigoConcurLancamento(valor) {
+    const codigo = (valor || "").trim();
+    const padraoLancamento = /^[A-Za-z0-9]{6}-\d+$/;
+    return padraoLancamento.test(codigo);
+}
+
+function avaliarCodigoConcurLancamento(valor) {
+    if (!validarCodigoConcur(valor || "")) {
+        return {
+            valido: false,
+            mensagem: "Informe o código CONCUR do lançamento."
+        };
+    }
+
+    if (!validarFormatoCodigoConcurLancamento(valor)) {
+        return {
+            valido: false,
+            mensagem: "Código CONCUR inválido. Utilize o formato do lançamento (ex.: KNK7YI-1)."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
 
 // ======================================================
 // JUSTIFICATIVA
@@ -85,14 +112,18 @@ function converterValorParaCentavos(valor) {
     return Number.parseInt(digitos, 10);
 }
 
-function avaliarNovoValor(valor) {
+function avaliarNovoValor(
+    valor,
+    mensagemVazio = "Informe o novo valor.",
+    mensagemZero = "O novo valor deve ser maior que zero."
+) {
     const texto = String(valor || "").trim();
 
     if (texto === "") {
         return {
             valido: false,
             centavos: null,
-            mensagem: "Informe o novo valor."
+            mensagem: mensagemVazio
         };
     }
 
@@ -110,7 +141,7 @@ function avaliarNovoValor(valor) {
         return {
             valido: false,
             centavos: centavos,
-            mensagem: "O novo valor deve ser maior que zero."
+            mensagem: mensagemZero
         };
     }
 
@@ -159,17 +190,17 @@ function validarDigitosCnpjAlfanumerico(cnpj) {
     );
 }
 
-function avaliarCnpj(valor) {
+function avaliarCnpj(valor, mensagemVazio = "Informe o novo CNPJ.") {
     const bruto = (valor || "").trim();
 
     if (bruto === "") {
         return {
             valido: false,
-            mensagem: "Informe o novo CNPJ."
+            mensagem: mensagemVazio
         };
     }
 
-    const cnpjLimpo = bruto.replace(/[.\-/]/g, "");
+    const cnpjLimpo = bruto.toUpperCase().replace(/[.\-/]/g, "");
 
     if (!/^[A-Z0-9]+$/.test(cnpjLimpo)) {
         return {
@@ -239,7 +270,11 @@ function validarDataReal(ano, mes, dia) {
     );
 }
 
-function avaliarNovaData(valor, badInput = false) {
+function avaliarNovaData(
+    valor,
+    badInput = false,
+    mensagemVazio = "Informe a nova data."
+) {
     if (badInput) {
         return {
             valido: false,
@@ -252,7 +287,7 @@ function avaliarNovaData(valor, badInput = false) {
     if (texto === "") {
         return {
             valido: false,
-            mensagem: "Informe a nova data."
+            mensagem: mensagemVazio
         };
     }
 
@@ -316,13 +351,16 @@ function validarTipoObjeto(valor) {
     return tiposPermitidos.includes(valor.trim());
 }
 
-function avaliarNovoTipoDespesa(valor) {
+function avaliarNovoTipoDespesa(
+    valor,
+    mensagemVazio = "Selecione o novo tipo de despesa."
+) {
     const tipoDespesa = (valor || "").trim();
 
     if (tipoDespesa === "") {
         return {
             valido: false,
-            mensagem: "Selecione o novo tipo de despesa."
+            mensagem: mensagemVazio
         };
     }
 
@@ -339,7 +377,10 @@ function avaliarNovoTipoDespesa(valor) {
     };
 }
 
-function avaliarNovoTipoParticipante(valor) {
+function avaliarNovoTipoParticipante(
+    valor,
+    mensagemVazio = "Selecione o novo tipo de participante."
+) {
     const tiposPermitidos = [
         "beneficiario",
         "empresa"
@@ -350,7 +391,7 @@ function avaliarNovoTipoParticipante(valor) {
     if (tipoParticipante === "") {
         return {
             valido: false,
-            mensagem: "Selecione o novo tipo de participante."
+            mensagem: mensagemVazio
         };
     }
 
@@ -389,20 +430,24 @@ function validarEstado(valor) {
     return ufsPermitidas.includes(estado);
 }
 
-function avaliarNovaUf(valor) {
+function avaliarNovaUf(
+    valor,
+    mensagemVazio = "Selecione a nova UF.",
+    mensagemInvalida = "Selecione uma UF válida."
+) {
     const uf = (valor || "").trim();
 
     if (uf === "") {
         return {
             valido: false,
-            mensagem: "Selecione a nova UF."
+            mensagem: mensagemVazio
         };
     }
 
     if (!validarEstado(uf)) {
         return {
             valido: false,
-            mensagem: "Selecione uma UF válida."
+            mensagem: mensagemInvalida
         };
     }
 
@@ -441,9 +486,9 @@ function validarConselho(numeroConselho, estadoConselho) {
 }
 
 function validarNumeroConselho(valor) {
-    const numero = valor || "";
+    const numero = String(valor || "").trim();
 
-    if (numero.trim() === "") {
+    if (numero === "") {
         return {
             valido: false,
             mensagem: "Informe o número do Conselho de Classe."
@@ -1135,5 +1180,519 @@ function validarCorrecaoInformacoes() {
     return {
         valido: erros.length === 0,
         erros: erros
+    };
+}
+
+
+// ======================================================
+// VALIDAÇÕES - ALTERAÇÃO DE PARTICIPANTES
+// ======================================================
+
+function avaliarQuantidadeParticipantes(valorBruto) {
+    const texto = String(valorBruto || "").trim();
+
+    if (texto === "") {
+        return {
+            vazio: true,
+            valido: false,
+            valor: null,
+            mensagem: "Informe a quantidade total de participantes."
+        };
+    }
+
+    if (!/^\d+$/.test(texto)) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "Informe um número inteiro maior que zero."
+        };
+    }
+
+    const numero = Number.parseInt(texto, 10);
+
+    if (!Number.isInteger(numero) || numero <= 0) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "Informe um número inteiro maior que zero."
+        };
+    }
+
+    return {
+        vazio: false,
+        valido: true,
+        valor: numero,
+        mensagem: ""
+    };
+}
+
+function calcularRateioParticipantesCentavos(valorTotalCentavos, quantidade) {
+    if (
+        !Number.isInteger(valorTotalCentavos) ||
+        valorTotalCentavos <= 0 ||
+        !Number.isInteger(quantidade) ||
+        quantidade <= 0
+    ) {
+        return {
+            valido: false,
+            valoresCentavos: [],
+            mensagem: "Informe um Valor Total e uma quantidade válidos."
+        };
+    }
+
+    if (valorTotalCentavos < quantidade) {
+        return {
+            valido: false,
+            valoresCentavos: [],
+            mensagem: "O Valor Total é insuficiente para atribuir pelo menos R$ 0,01 a cada participante."
+        };
+    }
+
+    const baseCentavos = Math.floor(valorTotalCentavos / quantidade);
+    const restoCentavos = valorTotalCentavos % quantidade;
+    const valoresCentavos = [];
+
+    for (let i = 0; i < quantidade; i += 1) {
+        valoresCentavos.push(baseCentavos + (i < restoCentavos ? 1 : 0));
+    }
+
+    return {
+        valido: true,
+        valoresCentavos: valoresCentavos,
+        mensagem: ""
+    };
+}
+
+function validarAlteracaoParticipantes() {
+    const erros = [];
+    let primeiroCampoInvalido = null;
+
+    const form = document.getElementById("formAlteracaoParticipantes");
+    const campoCodigoConcur = document.getElementById(
+        "codigoConcurParticipantes"
+    );
+    const campoValorTotal = document.getElementById(
+        "valorTotalParticipantes"
+    );
+    const campoQuantidade = document.getElementById(
+        "quantidadeParticipantes"
+    );
+    const listaParticipantes = document.getElementById(
+        "listaParticipantesAlteracao"
+    );
+    const campoJustificativa = document.getElementById(
+        "justificativaParticipantes"
+    );
+
+    if (!form) {
+        return {
+            valido: false,
+            erros: ["Formulário Alteração de participantes não encontrado."],
+            primeiroCampoInvalido: null
+        };
+    }
+
+    function limparEstadoCampo(campo) {
+        if (!campo) {
+            return;
+        }
+
+        campo.classList.remove("is-invalid");
+
+        const feedback =
+            campo.parentElement?.querySelector(".invalid-feedback");
+
+        if (feedback) {
+            feedback.textContent = "";
+        }
+    }
+
+    function registrarErroCampo(campo, mensagemFeedback, mensagemLista) {
+        if (campo) {
+            campo.classList.add("is-invalid");
+
+            const feedback =
+                campo.parentElement?.querySelector(".invalid-feedback");
+
+            if (feedback) {
+                feedback.textContent = mensagemFeedback;
+            }
+
+            if (!primeiroCampoInvalido) {
+                primeiroCampoInvalido = campo;
+            }
+        }
+
+        erros.push(mensagemLista || mensagemFeedback);
+    }
+
+    // 1. Código CONCUR do lançamento (XXXXXX-N)
+    limparEstadoCampo(campoCodigoConcur);
+
+    const resultadoCodigo = avaliarCodigoConcurLancamento(
+        campoCodigoConcur ? campoCodigoConcur.value : ""
+    );
+
+    if (!resultadoCodigo.valido) {
+        registrarErroCampo(
+            campoCodigoConcur,
+            resultadoCodigo.mensagem,
+            resultadoCodigo.mensagem
+        );
+    }
+
+    // 2. Valor Total do Lançamento (> 0)
+    limparEstadoCampo(campoValorTotal);
+
+    const resultadoValorTotal = avaliarNovoValor(
+        campoValorTotal ? campoValorTotal.value : "",
+        "Informe o valor total do lançamento.",
+        "O valor total do lançamento deve ser maior que zero."
+    );
+
+    if (!resultadoValorTotal.valido) {
+        if (campoValorTotal) {
+            delete campoValorTotal.dataset.centavos;
+        }
+
+        registrarErroCampo(
+            campoValorTotal,
+            resultadoValorTotal.mensagem,
+            resultadoValorTotal.mensagem
+        );
+    } else if (campoValorTotal) {
+        campoValorTotal.dataset.centavos = String(resultadoValorTotal.centavos);
+    }
+
+    // 3. Quantidade total de participantes (> 0 e correspondente aos blocos)
+    limparEstadoCampo(campoQuantidade);
+
+    const resultadoQuantidade = avaliarQuantidadeParticipantes(
+        campoQuantidade ? campoQuantidade.value : ""
+    );
+
+    const blocos = listaParticipantes
+        ? Array.from(
+            listaParticipantes.querySelectorAll(
+                "[data-participante-bloco]"
+            )
+        )
+        : [];
+
+    if (!resultadoQuantidade.valido) {
+        registrarErroCampo(
+            campoQuantidade,
+            resultadoQuantidade.mensagem,
+            resultadoQuantidade.mensagem
+        );
+    } else if (blocos.length !== resultadoQuantidade.valor) {
+        const mensagemDivergencia =
+            "A quantidade de participantes deve corresponder exatamente aos blocos exibidos.";
+
+        registrarErroCampo(
+            campoQuantidade,
+            mensagemDivergencia,
+            mensagemDivergencia
+        );
+    }
+
+    // 4. Suficiência mínima do Valor Total (pelo menos R$ 0,01 por participante)
+    const quantidadeBlocosConsistente =
+        resultadoQuantidade.valido &&
+        blocos.length === resultadoQuantidade.valor;
+
+    const rateioPossivel =
+        resultadoValorTotal.valido &&
+        quantidadeBlocosConsistente &&
+        resultadoValorTotal.centavos >= resultadoQuantidade.valor;
+
+    if (
+        resultadoValorTotal.valido &&
+        resultadoQuantidade.valido &&
+        resultadoValorTotal.centavos < resultadoQuantidade.valor
+    ) {
+        const mensagemInsuficiente =
+            "O Valor Total é insuficiente para atribuir pelo menos R$ 0,01 a cada participante.";
+
+        registrarErroCampo(
+            campoValorTotal,
+            mensagemInsuficiente,
+            mensagemInsuficiente
+        );
+    }
+
+    // 5. Validação individual de cada participante e soma dos valores readonly
+    let somaCentavosParticipantes = 0;
+    let todosValoresIndividuaisValidos = true;
+
+    blocos.forEach((bloco, indice) => {
+        const numeroParticipante =
+            Number(bloco.dataset.participanteIndice) || (indice + 1);
+        const prefixoErro = `Participante ${numeroParticipante}: `;
+        let blocoComErro = false;
+
+        function registrarErroParticipante(campo, mensagem) {
+            blocoComErro = true;
+            registrarErroCampo(
+                campo,
+                mensagem,
+                `${prefixoErro}${mensagem}`
+            );
+        }
+
+        const campoBeneficiario = bloco.querySelector(
+            '[data-campo-participante="beneficiario"]'
+        );
+        const campoTipoParticipante = bloco.querySelector(
+            '[data-campo-participante="tipoParticipante"]'
+        );
+        const campoNumeroConselho = bloco.querySelector(
+            '[data-campo-participante="numeroConselho"]'
+        );
+        const campoEstadoConselho = bloco.querySelector(
+            '[data-campo-participante="estadoConselho"]'
+        );
+        const campoCnpj = bloco.querySelector(
+            '[data-campo-participante="cnpj"]'
+        );
+        const campoUf = bloco.querySelector(
+            '[data-campo-participante="uf"]'
+        );
+        const campoValor = bloco.querySelector(
+            '[data-campo-participante="valor"]'
+        );
+        const campoTipoDespesa = bloco.querySelector(
+            '[data-campo-participante="tipoDespesa"]'
+        );
+        const campoData = bloco.querySelector(
+            '[data-campo-participante="data"]'
+        );
+
+        [
+            campoBeneficiario,
+            campoTipoParticipante,
+            campoNumeroConselho,
+            campoEstadoConselho,
+            campoCnpj,
+            campoUf,
+            campoValor,
+            campoTipoDespesa,
+            campoData
+        ].forEach(limparEstadoCampo);
+
+        // Nome do Beneficiário (obrigatoriedade definida no formulário)
+        if (!campoBeneficiario || campoBeneficiario.value.trim() === "") {
+            registrarErroParticipante(
+                campoBeneficiario,
+                "Informe o nome do beneficiário."
+            );
+        }
+
+        // Tipo de Participante
+        const tipoParticipante = campoTipoParticipante
+            ? campoTipoParticipante.value.trim()
+            : "";
+
+        const resultadoTipoParticipante = avaliarNovoTipoParticipante(
+            tipoParticipante,
+            "Selecione o tipo de participante."
+        );
+
+        if (!resultadoTipoParticipante.valido) {
+            registrarErroParticipante(
+                campoTipoParticipante,
+                resultadoTipoParticipante.mensagem
+            );
+        }
+
+        // Campos condicionais (não exigir campos ocultos)
+        if (tipoParticipante === "beneficiario") {
+            const numeroConselho = campoNumeroConselho
+                ? campoNumeroConselho.value
+                : "";
+            const estadoConselho = campoEstadoConselho
+                ? campoEstadoConselho.value
+                : "";
+
+            const resultadoNumeroConselho =
+                validarNumeroConselho(numeroConselho);
+
+            if (!resultadoNumeroConselho.valido) {
+                registrarErroParticipante(
+                    campoNumeroConselho,
+                    resultadoNumeroConselho.mensagem
+                );
+            }
+
+            const resultadoEstadoConselho = avaliarNovaUf(
+                estadoConselho,
+                "Selecione a UF do conselho.",
+                "Selecione uma UF do conselho válida."
+            );
+
+            if (!resultadoEstadoConselho.valido) {
+                registrarErroParticipante(
+                    campoEstadoConselho,
+                    resultadoEstadoConselho.mensagem
+                );
+            }
+        } else if (tipoParticipante === "empresa") {
+            const cnpj = campoCnpj ? campoCnpj.value : "";
+            const resultadoCnpj = avaliarCnpj(cnpj, "Informe o CNPJ.");
+
+            if (!resultadoCnpj.valido) {
+                registrarErroParticipante(
+                    campoCnpj,
+                    resultadoCnpj.mensagem
+                );
+            }
+        }
+
+        // Campos comuns (UF, Valor readonly calculado, Tipo de Despesa e Data)
+        const resultadoUf = avaliarNovaUf(
+            campoUf ? campoUf.value : "",
+            "Selecione a UF.",
+            "Selecione uma UF válida."
+        );
+
+        if (!resultadoUf.valido) {
+            registrarErroParticipante(campoUf, resultadoUf.mensagem);
+        }
+
+        const resultadoValor = avaliarNovoValor(
+            campoValor ? campoValor.value : "",
+            "Valor individual não calculado.",
+            "O valor individual deve ser maior que zero."
+        );
+
+        if (!resultadoValor.valido) {
+            todosValoresIndividuaisValidos = false;
+
+            if (campoValor) {
+                delete campoValor.dataset.centavos;
+            }
+
+            if (rateioPossivel) {
+                registrarErroParticipante(
+                    campoValor,
+                    resultadoValor.mensagem
+                );
+            }
+        } else {
+            const centavosDataset = campoValor?.dataset.centavos;
+            if (
+                centavosDataset !== undefined &&
+                centavosDataset !== "" &&
+                Number.parseInt(centavosDataset, 10) !== resultadoValor.centavos
+            ) {
+                todosValoresIndividuaisValidos = false;
+                registrarErroParticipante(
+                    campoValor,
+                    "O valor individual está divergente do rateio calculado."
+                );
+            } else {
+                if (campoValor) {
+                    campoValor.dataset.centavos = String(resultadoValor.centavos);
+                }
+                somaCentavosParticipantes += resultadoValor.centavos;
+            }
+        }
+
+        const resultadoTipoDespesa = avaliarNovoTipoDespesa(
+            campoTipoDespesa ? campoTipoDespesa.value : "",
+            "Selecione o tipo de despesa."
+        );
+
+        if (!resultadoTipoDespesa.valido) {
+            registrarErroParticipante(
+                campoTipoDespesa,
+                resultadoTipoDespesa.mensagem
+            );
+        }
+
+        const badInputData = Boolean(
+            campoData &&
+            campoData.validity &&
+            campoData.validity.badInput
+        );
+
+        const resultadoData = avaliarNovaData(
+            campoData ? campoData.value : "",
+            badInputData,
+            "Informe a data."
+        );
+
+        if (!resultadoData.valido) {
+            registrarErroParticipante(
+                campoData,
+                resultadoData.mensagem
+            );
+        }
+
+        // Identificação visual do participante com erro
+        bloco.classList.toggle("is-invalid", blocoComErro);
+
+        const badgeErroBloco = bloco.querySelector(
+            "[data-participante-erro]"
+        );
+
+        if (badgeErroBloco) {
+            if (blocoComErro) {
+                badgeErroBloco.textContent =
+                    `Participante ${numeroParticipante} com erro de preenchimento`;
+                badgeErroBloco.classList.remove("hidden");
+            } else {
+                badgeErroBloco.textContent = "";
+                badgeErroBloco.classList.add("hidden");
+            }
+        }
+    });
+
+    // 6. Verificação da soma exata do rateio em centavos inteiros
+    if (
+        rateioPossivel &&
+        (
+            !todosValoresIndividuaisValidos ||
+            somaCentavosParticipantes !== resultadoValorTotal.centavos
+        )
+    ) {
+        const mensagemSoma =
+            "A soma dos valores individuais não corresponde exatamente ao Valor Total do Lançamento.";
+
+        registrarErroCampo(
+            campoValorTotal,
+            mensagemSoma,
+            mensagemSoma
+        );
+    }
+
+    // 7. Justificativa da alteração
+    limparEstadoCampo(campoJustificativa);
+
+    const justificativa = campoJustificativa
+        ? campoJustificativa.value
+        : "";
+
+    if (!validarJustificativa(justificativa)) {
+        const mensagemJustificativa =
+            "Informe a justificativa da alteração.";
+
+        registrarErroCampo(
+            campoJustificativa,
+            mensagemJustificativa,
+            mensagemJustificativa
+        );
+    }
+
+    if (primeiroCampoInvalido) {
+        primeiroCampoInvalido.focus();
+    }
+
+    return {
+        valido: erros.length === 0,
+        erros: erros,
+        primeiroCampoInvalido: primeiroCampoInvalido
     };
 }
