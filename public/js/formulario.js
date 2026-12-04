@@ -778,6 +778,173 @@ function montarLoteCorrecaoInformacoes() {
 
 
 // ======================================================
+// MONTAR SOLICITAÇÃO - ALTERAÇÃO DE PARTICIPANTES
+// ======================================================
+
+function obterDadosParticipanteAlteracao(bloco, indice, valorCalculadoCentavos) {
+    const numeroSequencial =
+        Number(bloco.dataset.participanteIndice) || (indice + 1);
+
+    const nomeBeneficiario = bloco
+        .querySelector('[data-campo-participante="beneficiario"]')
+        ?.value.trim() || "";
+
+    const tipoParticipante = bloco
+        .querySelector('[data-campo-participante="tipoParticipante"]')
+        ?.value.trim() || "";
+
+    const uf = bloco
+        .querySelector('[data-campo-participante="uf"]')
+        ?.value.trim() || "";
+
+    const tipoDespesa = bloco
+        .querySelector('[data-campo-participante="tipoDespesa"]')
+        ?.value.trim() || "";
+
+    const data = bloco
+        .querySelector('[data-campo-participante="data"]')
+        ?.value || "";
+
+    const participante = {
+        numero: numeroSequencial,
+        nomeBeneficiario: nomeBeneficiario,
+        tipoParticipante: tipoParticipante,
+        uf: uf,
+        valor: valorCalculadoCentavos,
+        tipoDespesa: tipoDespesa,
+        data: data
+    };
+
+    if (tipoParticipante === "beneficiario") {
+        participante.numeroConselho = bloco
+            .querySelector('[data-campo-participante="numeroConselho"]')
+            ?.value.trim() || "";
+
+        participante.estadoConselho = bloco
+            .querySelector('[data-campo-participante="estadoConselho"]')
+            ?.value.trim() || "";
+    } else if (tipoParticipante === "empresa") {
+        const cnpjBruto = bloco
+            .querySelector('[data-campo-participante="cnpj"]')
+            ?.value || "";
+
+        participante.cnpj = cnpjBruto
+            .trim()
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, "");
+    }
+
+    return participante;
+}
+
+function montarSolicitacaoAlteracaoParticipantes() {
+    if (!listaParticipantesAlteracao || !valorTotalParticipantes || !quantidadeParticipantes) {
+        return null;
+    }
+
+    const blocos = Array.from(
+        listaParticipantesAlteracao.querySelectorAll(
+            "[data-participante-bloco]"
+        )
+    );
+
+    const analiseQuantidade = avaliarQuantidadeParticipantes(
+        quantidadeParticipantes.value
+    );
+
+    const valorTotalCentavos = converterValorParaCentavos(
+        valorTotalParticipantes.value
+    );
+
+    if (
+        !analiseQuantidade.valido ||
+        analiseQuantidade.valor !== blocos.length ||
+        valorTotalCentavos === null ||
+        valorTotalCentavos <= 0
+    ) {
+        return null;
+    }
+
+    const rateio = calcularRateioParticipantesCentavos(
+        valorTotalCentavos,
+        analiseQuantidade.valor
+    );
+
+    if (!rateio.valido || rateio.valoresCentavos.length !== blocos.length) {
+        return null;
+    }
+
+    const participantes = blocos.map((bloco, indice) =>
+        obterDadosParticipanteAlteracao(
+            bloco,
+            indice,
+            rateio.valoresCentavos[indice]
+        )
+    );
+
+    const somaValores = participantes.reduce(
+        (acumulado, participante) => acumulado + participante.valor,
+        0
+    );
+
+    const todosCompletos = participantes.every((participante) => {
+        const camposBaseCompletos =
+            participante.nomeBeneficiario !== "" &&
+            participante.uf !== "" &&
+            Number.isInteger(participante.valor) &&
+            participante.valor > 0 &&
+            participante.tipoDespesa !== "" &&
+            participante.data !== "";
+
+        if (!camposBaseCompletos) {
+            return false;
+        }
+
+        if (participante.tipoParticipante === "beneficiario") {
+            return (
+                Boolean(participante.numeroConselho) &&
+                Boolean(participante.estadoConselho) &&
+                !("cnpj" in participante)
+            );
+        }
+
+        if (participante.tipoParticipante === "empresa") {
+            return (
+                Boolean(participante.cnpj) &&
+                !("numeroConselho" in participante) &&
+                !("estadoConselho" in participante)
+            );
+        }
+
+        return false;
+    });
+
+    if (
+        !todosCompletos ||
+        participantes.length !== analiseQuantidade.valor ||
+        somaValores !== valorTotalCentavos
+    ) {
+        return null;
+    }
+
+    return {
+        solicitante: campoSolicitante ? campoSolicitante.value.trim() : "",
+        dataSolicitacao: campoDataSolicitacao ? campoDataSolicitacao.value : "",
+        tipoAlteracao: "alteracao_participantes",
+        codigoConcur: codigoConcurParticipantes
+            ? codigoConcurParticipantes.value.trim()
+            : "",
+        valorTotal: valorTotalCentavos,
+        quantidadeParticipantes: analiseQuantidade.valor,
+        participantes: participantes,
+        justificativa: justificativaParticipantes
+            ? justificativaParticipantes.value.trim()
+            : ""
+    };
+}
+
+
+// ======================================================
 // ENVIO
 // ======================================================
 
@@ -837,10 +1004,27 @@ function tratarEnvioFormulario(event) {
             return;
         }
 
+        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
+
+        if (!solicitacao) {
+            return;
+        }
+
+        const jsonSolicitacao = JSON.stringify(solicitacao, null, 2);
+
         console.log(
             "Validação de Alteração de Participantes concluída."
         );
+        console.log(
+            "Objeto estruturado (Alteração de participantes):",
+            solicitacao
+        );
+        console.log(
+            "JSON gerado (Alteração de participantes):",
+            jsonSolicitacao
+        );
 
+        // Ainda não executamos o envio para o backend.
         return;
     }
 
