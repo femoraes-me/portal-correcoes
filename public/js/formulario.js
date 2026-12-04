@@ -12,25 +12,25 @@ function exibirFormularioPorTipo(event) {
     const tipoSelecionado = event.target.value;
 
     // Exibe a área principal
-    containerAjustes.classList.remove("d-none");
+    containerAjustes.classList.remove("hidden");
 
     // Oculta inicialmente os formulários
-    listaCorrecoesInformacoes.classList.add("d-none");
-    formCorrecaoInformacoes.classList.add("d-none");
+    listaCorrecoesInformacoes.classList.add("hidden");
+    formCorrecaoInformacoes.classList.add("hidden");
 
     // Correção de informações
     if (tipoSelecionado === "correcao_informacoes") {
 
-        listaCorrecoesInformacoes.classList.remove("d-none");
-        formCorrecaoInformacoes.classList.remove("d-none");
+        listaCorrecoesInformacoes.classList.remove("hidden");
+        formCorrecaoInformacoes.classList.remove("hidden");
 
-        acoesFormulario.classList.remove("d-none");
+        acoesFormulario.classList.remove("hidden");
 
         return;
     }
 
     // Outros tipos ainda não implementados
-    acoesFormulario.classList.add("d-none");
+    acoesFormulario.classList.add("hidden");
 }
 
 
@@ -285,7 +285,7 @@ function adicionarRegistro() {
     novaLinha.dataset.registro = numeroNovaLinha;
 
     // Garante que fique visível
-    novaLinha.classList.remove("d-none");
+    novaLinha.classList.remove("hidden");
 
     // Limpa os campos da nova linha
     novaLinha.querySelectorAll(
@@ -325,7 +325,7 @@ function adicionarRegistro() {
         "[data-campo]"
     ).forEach((campo) => {
 
-        campo.classList.add("d-none");
+        campo.classList.add("hidden");
 
     });
 
@@ -335,14 +335,14 @@ function adicionarRegistro() {
 
     const containerBotao = document.createElement("div");
 
-    containerBotao.className = "absolute top-[20px] right-[20px]";
+    containerBotao.className = "absolute top-[18px] right-[18px] md:top-[24px] md:right-[28px]";
 
     const botaoRemover = document.createElement("button");
 
     botaoRemover.type = "button";
 
     botaoRemover.className =
-        "inline-flex cursor-pointer items-center justify-center rounded-[6px] border-[1px] border-solid border-[#dc3545] bg-[transparent] px-[12px] py-[6px] text-center text-[16px] leading-[1.5] font-normal text-[#dc3545] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc3545] hover:bg-[#dc3545] hover:text-[#ffffff] focus:shadow-[0_0_0_0.25rem_rgba(220,53,69,0.25)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc3545]/50 active:border-[#a52834] active:bg-[#b02a37] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65";
+        "inline-flex min-h-[46px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] border-[1px] border-solid border-[#dc2626] bg-[#ffffff] px-[14px] py-[10px] text-center text-[13.5px] leading-[1.4] font-semibold text-[#dc2626] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc2626] hover:bg-[#dc2626] hover:text-[#ffffff] focus:shadow-[0_0_0_3px_rgba(220,38,38,0.18)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]/50 active:border-[#b91c1c] active:bg-[#b91c1c] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65";
 
     botaoRemover.textContent = "Remover Linha";
 
@@ -892,9 +892,9 @@ listaCorrecoesInformacoes.addEventListener(
         }
 
         if (checkbox.checked) {
-            containerCampo.classList.remove("d-none");
+            containerCampo.classList.remove("hidden");
         } else {
-            containerCampo.classList.add("d-none");
+            containerCampo.classList.add("hidden");
             limparCamposDinamicos(containerCampo);
         }
 
