@@ -53,70 +53,278 @@
 
     </section>
 
+    <!-- =====================================================
+         INDICADOR DE PROGRESSO (STEPPER)
+    ====================================================== -->
+
+    <nav
+        aria-label="Etapas da solicitação"
+        class="mb-[20px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[14px] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.06)] md:p-[16px] lg:px-[24px] lg:py-[20px]"
+    >
+        <ol class="m-0 grid list-none grid-cols-1 gap-[10px] p-0 md:grid-cols-3 md:gap-[12px] lg:gap-[16px]">
+            <!-- Etapa 1: Identificação (Ativa inicial) -->
+            <li
+                data-step="1"
+                data-step-state="active"
+                aria-current="step"
+                class="portal-step-item"
+            >
+                <span
+                    class="portal-step-icon"
+                    aria-hidden="true"
+                >
+                    <svg
+                        data-step-icon-default
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.85"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <path d="M9 12h6" />
+                        <path d="M9 16h4" />
+                    </svg>
+                    <svg
+                        data-step-icon-done
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                </span>
+
+                <div class="min-w-0 flex-1">
+                    <div class="mb-[2px] flex flex-wrap items-center gap-x-[6px] gap-y-[2px]">
+                        <span class="portal-step-label">
+                            Etapa 1
+                        </span>
+                        <span data-step-dot aria-hidden="true" class="text-[11.5px] leading-[1.3] font-bold text-[#94a3b8]">·</span>
+                        <span data-step-status class="text-[11.5px] leading-[1.3] font-bold text-[#007519]">
+                            Atual
+                        </span>
+                    </div>
+                    <span class="portal-step-title">
+                        1. Identificação
+                    </span>
+                    <span class="mt-[3px] block text-[12.5px] leading-[1.4] text-[#475569] lg:text-[13px]">
+                        Dados gerais e tipo de alteração
+                    </span>
+                    <span data-step-sr class="sr-only">(etapa atual)</span>
+                </div>
+
+                <span
+                    data-step-bar
+                    aria-hidden="true"
+                    class="pointer-events-none absolute right-0 bottom-0 left-0 h-[3px] bg-gradient-to-r from-[#163bd7] to-[#00c82b]"
+                ></span>
+            </li>
+
+            <!-- Etapa 2: Preenchimento -->
+            <li
+                data-step="2"
+                data-step-state="pending"
+                class="portal-step-item"
+            >
+                <span
+                    class="portal-step-icon"
+                    aria-hidden="true"
+                >
+                    <svg
+                        data-step-icon-default
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z" />
+                    </svg>
+                    <svg
+                        data-step-icon-done
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                </span>
+
+                <div class="min-w-0 flex-1">
+                    <div class="mb-[2px] flex flex-wrap items-center gap-x-[6px] gap-y-[2px]">
+                        <span class="portal-step-label">
+                            Etapa 2
+                        </span>
+                        <span data-step-dot aria-hidden="true" class="text-[11.5px] leading-[1.3] font-bold text-[#94a3b8]">·</span>
+                        <span data-step-status class="text-[11.5px] leading-[1.3] font-bold text-[#007519]"></span>
+                    </div>
+                    <span class="portal-step-title">
+                        2. Preenchimento
+                    </span>
+                    <span class="mt-[3px] block text-[12.5px] leading-[1.4] text-[#475569] lg:text-[13px]">
+                        Informações e participantes
+                    </span>
+                    <span data-step-sr class="sr-only">(próxima etapa)</span>
+                </div>
+
+                <span
+                    data-step-bar
+                    aria-hidden="true"
+                    class="pointer-events-none absolute right-0 bottom-0 left-0 h-[3px] bg-gradient-to-r from-[#163bd7] to-[#00c82b]"
+                ></span>
+            </li>
+
+            <!-- Etapa 3: Revisão -->
+            <li
+                data-step="3"
+                data-step-state="pending"
+                class="portal-step-item"
+            >
+                <span
+                    class="portal-step-icon"
+                    aria-hidden="true"
+                >
+                    <svg
+                        data-step-icon-default
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <path d="m9 11 3 3L22 4" />
+                    </svg>
+                    <svg
+                        data-step-icon-done
+                        class="h-[20px] w-[20px]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                </span>
+
+                <div class="min-w-0 flex-1">
+                    <div class="mb-[2px] flex flex-wrap items-center gap-x-[6px] gap-y-[2px]">
+                        <span class="portal-step-label">
+                            Etapa 3
+                        </span>
+                        <span data-step-dot aria-hidden="true" class="text-[11.5px] leading-[1.3] font-bold text-[#94a3b8]">·</span>
+                        <span data-step-status class="text-[11.5px] leading-[1.3] font-bold text-[#007519]"></span>
+                    </div>
+                    <span class="portal-step-title">
+                        3. Revisão
+                    </span>
+                    <span class="mt-[3px] block text-[12.5px] leading-[1.4] text-[#475569] lg:text-[13px]">
+                        Conferência e justificativa
+                    </span>
+                    <span data-step-sr class="sr-only">(etapa final)</span>
+                </div>
+
+                <span
+                    data-step-bar
+                    aria-hidden="true"
+                    class="pointer-events-none absolute right-0 bottom-0 left-0 h-[3px] bg-gradient-to-r from-[#163bd7] to-[#00c82b]"
+                ></span>
+            </li>
+        </ol>
+    </nav>
+
 
     <!-- =====================================================
          FORMULÁRIO
     ====================================================== -->
 
-    <form id="formSolicitacao">
+    <form id="formSolicitacao" novalidate>
+
+        <!-- =================================================
+             ETAPA 1: IDENTIFICAÇÃO
+        ================================================== -->
+        <div id="etapaIdentificacao" class="[&.hidden]:hidden">
 
         <!-- =================================================
              DADOS GERAIS
         ================================================== -->
 
-        <section class="mb-[20px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.06)] md:px-[28px] md:py-[24px]">
+        <section class="portal-card">
 
-            <div class="mb-[18px] flex items-center gap-[8px] border-0 border-b-[1px] border-solid border-[#e2e8f0] pb-[12px] text-[12px] leading-[1.4] font-bold tracking-[0.04em] text-[#334155]">
-                <svg
-                    class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.75"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                    <path d="M14 2v6h6" />
-                    <path d="M16 13H8" />
-                    <path d="M16 17H8" />
-                </svg>
-                <span>DADOS GERAIS DA SOLICITAÇÃO</span>
+            <div class="portal-card-header">
+                <div class="portal-section-title">
+                    <svg
+                        class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                        <path d="M14 2v6h6" />
+                        <path d="M16 13H8" />
+                        <path d="M16 17H8" />
+                    </svg>
+                    <span>DADOS GERAIS DA SOLICITAÇÃO</span>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2 md:gap-[20px]">
 
                 <!-- Solicitante -->
-
-                <div>
+                <div class="w-full min-w-0">
 
                     <label
                         for="solicitante"
-                        class="mb-[6px] flex items-center gap-[6px] text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                        class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
                     >
                         <span>
                             SOLICITANTE
                             <span class="text-[#dc3545]">*</span>
                         </span>
-                        <svg
-                            class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.75"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
+                        <span class="inline-flex items-center gap-[4px] text-[11.5px] font-medium text-[#475569]">
+                            <svg
+                                class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            Automático
+                        </span>
                     </label>
 
                     <input
                         type="email"
-                        class="box-border block min-h-[44px] w-full cursor-default rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#f1f5f9] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#475569] transition-[border-color,box-shadow] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 focus:border-[#cbd5e1] focus:bg-[#f1f5f9] focus:shadow-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/40"
+                        class="portal-input-readonly"
                         id="solicitante"
                         name="solicitante"
                         placeholder="nome@empresa.com.br"
@@ -126,37 +334,38 @@
 
                 </div>
 
-
                 <!-- Data da solicitação -->
-
-                <div>
+                <div class="w-full min-w-0">
 
                     <label
                         for="dataSolicitacao"
-                        class="mb-[6px] flex items-center gap-[6px] text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                        class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
                     >
                         <span>
                             DATA DA SOLICITAÇÃO
                             <span class="text-[#dc3545]">*</span>
                         </span>
-                        <svg
-                            class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.75"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
+                        <span class="inline-flex items-center gap-[4px] text-[11.5px] font-medium text-[#475569]">
+                            <svg
+                                class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            Automático
+                        </span>
                     </label>
 
                     <input
                         type="datetime-local"
-                        class="box-border block min-h-[44px] w-full cursor-default rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#f1f5f9] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#475569] tabular-nums transition-[border-color,box-shadow] duration-150 ease-in-out focus:border-[#cbd5e1] focus:bg-[#f1f5f9] focus:shadow-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/40"
+                        class="portal-input-readonly"
                         id="dataSolicitacao"
                         name="dataSolicitacao"
                         readonly
@@ -172,9 +381,9 @@
         <!-- =================================================
                         TIPO DE ALTERAÇÃO
         ================================================== -->
-        <section class="mb-[20px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.06)] md:px-[28px] md:py-[24px]">
-            <div class="mb-[18px] border-0 border-b-[1px] border-solid border-[#e2e8f0] pb-[12px]">
-                <div class="flex items-center gap-[8px] text-[12px] leading-[1.4] font-bold tracking-[0.04em] text-[#334155]">
+        <section class="portal-card">
+            <div class="portal-card-header">
+                <div class="portal-section-title">
                     <svg
                         class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
                         viewBox="0 0 24 24"
@@ -197,7 +406,7 @@
                     </svg>
                     <span>TIPO DE ALTERAÇÃO</span>
                 </div>
-                <p class="m-0 mt-[5px] text-[13.5px] leading-[1.5] text-[#475569]">
+                <p class="m-0 mt-[5px] text-[14px] leading-[1.5] text-[#475569]">
                     Selecione o tipo de correção que deseja solicitar.
                 </p>
             </div>
@@ -212,10 +421,10 @@
                             class="peer sr-only"
                             required
                         >
-                        <span class="flex h-full min-h-[124px] flex-col rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#93aefc] group-hover:bg-[#f8faff] peer-checked:border-[#163bd7] peer-checked:bg-[#f5f8ff] peer-checked:shadow-[0_0_0_1px_#163bd7,0_6px_16px_-4px_rgba(22,59,215,0.16)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#f5f8ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.2)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#163bd7]/50 peer-checked:[&_.icone-tipo]:border-[#c7d6ff] peer-checked:[&_.icone-tipo]:bg-[#e8efff] peer-checked:[&_.icone-tipo]:text-[#163bd7]">
-                            <span class="icone-tipo mb-[12px] inline-flex h-[36px] w-[36px] items-center justify-center rounded-[9px] border-[1px] border-solid border-[#e2e8f0] bg-[#f8fafc] text-[#475569] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#c7d6ff] group-hover:text-[#163bd7]">
+                        <span class="portal-tipo-surface">
+                            <span class="icone-tipo">
                                 <svg
-                                    class="h-[18px] w-[18px]"
+                                    class="h-[20px] w-[20px]"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -228,19 +437,16 @@
                                     <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z" />
                                 </svg>
                             </span>
-                            <strong class="mb-[6px] pr-[28px] text-[15px] leading-[1.35] font-bold text-[#0f172a]">
+                            <strong class="mb-[6px] pr-[30px] text-[15.5px] leading-[1.35] font-bold text-[#0f172a]">
                                 Correção de informações
                             </strong>
-                            <span class="text-[13px] leading-[1.5] text-[#475569]">
+                            <span class="text-[13.5px] leading-[1.5] text-[#475569]">
                                 Corrigir uma informação específica de uma linha do lançamento.
                             </span>
                         </span>
-                        <span
-                            aria-hidden="true"
-                            class="pointer-events-none absolute top-[18px] right-[18px] flex h-[20px] w-[20px] items-center justify-center rounded-full border-[1.5px] border-solid border-[#cbd5e1] bg-[#ffffff] text-[transparent] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#93aefc] peer-checked:border-[#163bd7] peer-checked:bg-[#163bd7] peer-checked:text-[#ffffff]"
-                        >
+                        <span aria-hidden="true" class="portal-tipo-check">
                             <svg
-                                class="h-[12px] w-[12px]"
+                                class="h-[13px] w-[13px]"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -264,10 +470,10 @@
                             class="peer sr-only"
                             required
                         >
-                        <span class="flex h-full min-h-[124px] flex-col rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#93aefc] group-hover:bg-[#f8faff] peer-checked:border-[#163bd7] peer-checked:bg-[#f5f8ff] peer-checked:shadow-[0_0_0_1px_#163bd7,0_6px_16px_-4px_rgba(22,59,215,0.16)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#f5f8ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.2)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#163bd7]/50 peer-checked:[&_.icone-tipo]:border-[#c7d6ff] peer-checked:[&_.icone-tipo]:bg-[#e8efff] peer-checked:[&_.icone-tipo]:text-[#163bd7]">
-                            <span class="icone-tipo mb-[12px] inline-flex h-[36px] w-[36px] items-center justify-center rounded-[9px] border-[1px] border-solid border-[#e2e8f0] bg-[#f8fafc] text-[#475569] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#c7d6ff] group-hover:text-[#163bd7]">
+                        <span class="portal-tipo-surface">
+                            <span class="icone-tipo">
                                 <svg
-                                    class="h-[18px] w-[18px]"
+                                    class="h-[20px] w-[20px]"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -282,20 +488,16 @@
                                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                                 </svg>
                             </span>
-                            <strong class="mb-[6px] pr-[28px] text-[15px] leading-[1.35] font-bold text-[#0f172a]">
+                            <strong class="mb-[6px] pr-[30px] text-[15.5px] leading-[1.35] font-bold text-[#0f172a]">
                                 Alteração de participantes
                             </strong>
-                            <span class="text-[13px] leading-[1.5] text-[#475569]">
-                                Incluir, excluir ou substituir
-                                participantes de um lançamento.
+                            <span class="text-[13.5px] leading-[1.5] text-[#475569]">
+                                Incluir, excluir ou substituir participantes de um lançamento.
                             </span>
                         </span>
-                        <span
-                            aria-hidden="true"
-                            class="pointer-events-none absolute top-[18px] right-[18px] flex h-[20px] w-[20px] items-center justify-center rounded-full border-[1.5px] border-solid border-[#cbd5e1] bg-[#ffffff] text-[transparent] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#93aefc] peer-checked:border-[#163bd7] peer-checked:bg-[#163bd7] peer-checked:text-[#ffffff]"
-                        >
+                        <span aria-hidden="true" class="portal-tipo-check">
                             <svg
-                                class="h-[12px] w-[12px]"
+                                class="h-[13px] w-[13px]"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -319,10 +521,10 @@
                             class="peer sr-only"
                             required
                         >
-                        <span class="flex h-full min-h-[124px] flex-col rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] transition-[border-color,background-color,box-shadow] duration-150 ease-in-out group-hover:border-[#93aefc] group-hover:bg-[#f8faff] peer-checked:border-[#163bd7] peer-checked:bg-[#f5f8ff] peer-checked:shadow-[0_0_0_1px_#163bd7,0_6px_16px_-4px_rgba(22,59,215,0.16)] peer-checked:group-hover:border-[#163bd7] peer-checked:group-hover:bg-[#f5f8ff] peer-focus-visible:shadow-[0_0_0_3px_rgba(22,59,215,0.2)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#163bd7]/50 peer-checked:[&_.icone-tipo]:border-[#c7d6ff] peer-checked:[&_.icone-tipo]:bg-[#e8efff] peer-checked:[&_.icone-tipo]:text-[#163bd7]">
-                            <span class="icone-tipo mb-[12px] inline-flex h-[36px] w-[36px] items-center justify-center rounded-[9px] border-[1px] border-solid border-[#e2e8f0] bg-[#f8fafc] text-[#475569] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#c7d6ff] group-hover:text-[#163bd7]">
+                        <span class="portal-tipo-surface">
+                            <span class="icone-tipo">
                                 <svg
-                                    class="h-[18px] w-[18px]"
+                                    class="h-[20px] w-[20px]"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -336,20 +538,16 @@
                                     <path d="M12 6.5v11" />
                                 </svg>
                             </span>
-                            <strong class="mb-[6px] pr-[28px] text-[15px] leading-[1.35] font-bold text-[#0f172a]">
+                            <strong class="mb-[6px] pr-[30px] text-[15.5px] leading-[1.35] font-bold text-[#0f172a]">
                                 Valores / Rateio
                             </strong>
-                            <span class="text-[13px] leading-[1.5] text-[#475569]">
-                                Corrigir os valores atribuídos
-                                aos participantes do lançamento.
+                            <span class="text-[13.5px] leading-[1.5] text-[#475569]">
+                                Corrigir os valores atribuídos aos participantes do lançamento.
                             </span>
                         </span>
-                        <span
-                            aria-hidden="true"
-                            class="pointer-events-none absolute top-[18px] right-[18px] flex h-[20px] w-[20px] items-center justify-center rounded-full border-[1.5px] border-solid border-[#cbd5e1] bg-[#ffffff] text-[transparent] transition-[background-color,border-color,color] duration-150 ease-in-out group-hover:border-[#93aefc] peer-checked:border-[#163bd7] peer-checked:bg-[#163bd7] peer-checked:text-[#ffffff]"
-                        >
+                        <span aria-hidden="true" class="portal-tipo-check">
                             <svg
-                                class="h-[12px] w-[12px]"
+                                class="h-[13px] w-[13px]"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -364,8 +562,65 @@
                 </div>
             </div>
 
+            <div
+                id="erroTipoAlteracao"
+                class="hidden [&.hidden]:hidden portal-alert-error"
+                role="alert"
+                aria-live="polite"
+            >
+                <svg
+                    class="mt-[1px] h-[18px] w-[18px] shrink-0 text-[#dc2626]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4" />
+                    <path d="M12 16h.01" />
+                </svg>
+                <span data-erro-tipo-texto></span>
+            </div>
+
         </section>
 
+        <!-- Ações da Etapa 1 -->
+        <div
+            id="acoesEtapaIdentificacao"
+            class="mt-[8px] flex flex-col items-stretch gap-[12px] pt-[6px] pb-[12px] md:flex-row md:items-center md:justify-end"
+        >
+            <button
+                type="button"
+                id="btnAvancarEtapa1"
+                class="portal-btn-primary w-full md:w-auto md:min-w-[200px]"
+            >
+                <span>Avançar</span>
+                <svg
+                    class="h-[18px] w-[18px] shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                </svg>
+            </button>
+        </div>
+
+        </div> <!-- #etapaIdentificacao -->
+
+
+        <!-- =================================================
+             ETAPA 2: PREENCHIMENTO
+        ================================================== -->
+        <div id="etapaPreenchimento" class="hidden [&.hidden]:hidden">
 
         <!-- =================================================
              CONTAINER DOS REGISTROS
@@ -387,13 +642,13 @@
                 ================================================== -->
                 <section
                     id="formCorrecaoInformacoes"
-                    class="card-ajuste hidden mb-[20px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.06)] md:px-[28px] md:py-[24px]"
+                    class="card-ajuste hidden portal-card"
                 >
 
                     <!-- Todos os campos atuais permanecem aqui -->
 
-                    <div class="mb-[20px] border-0 border-b-[1px] border-solid border-[#e2e8f0] pb-[14px] [.card-ajuste.relative_&]:pt-[58px] sm:[.card-ajuste.relative_&]:pt-0 sm:[.card-ajuste.relative_&]:pr-[168px]">
-                        <div class="flex items-center gap-[8px] text-[12px] leading-[1.4] font-bold tracking-[0.04em] text-[#334155]">
+                    <div class="portal-card-header mb-[20px] pb-[14px] [.card-ajuste.relative_&]:pt-[62px] sm:[.card-ajuste.relative_&]:pt-0 sm:[.card-ajuste.relative_&]:pr-[176px]">
+                        <div class="portal-section-title">
                             <svg
                                 class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
                                 viewBox="0 0 24 24"
@@ -409,19 +664,19 @@
                             </svg>
                             <span>CORREÇÃO DE INFORMAÇÕES</span>
                         </div>
-                        <p class="m-0 mt-[5px] text-[13.5px] leading-[1.5] text-[#475569]">
+                        <p class="m-0 mt-[5px] text-[14px] leading-[1.5] text-[#475569]">
                             Identifique a linha e selecione as informações que precisam ser corrigidas.
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12">
+                    <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12 md:gap-[20px]">
 
                         <!-- Código da linha -->
-                        <div class="w-full min-w-0 md:col-span-4">
+                        <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
 
                             <label
                                 for="codigoLinha"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Código da linha
                                 <span class="text-[#dc3545]">*</span>
@@ -429,17 +684,17 @@
 
                             <input
                                 type="text"
-                                class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-input"
                                 id="codigoLinha"
                                 placeholder="Ex.: KNK7YI-1.1"
                             >
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
 
-                            <div class="mt-[5px] text-[12.5px] leading-[1.45] text-[#64748b]">
+                            <div class="portal-help">
                                 Informe o código completo da linha.
                             </div>
 
@@ -447,128 +702,128 @@
 
                         <!-- Campo a corrigir -->
                         <fieldset class="m-0 w-full min-w-0 border-0 p-0 md:col-span-12">
-                            <legend class="mb-[8px] block p-0 text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]">
+                            <legend class="portal-label mb-[8px] p-0">
                                 Informações a corrigir
                                 <span class="text-[#dc3545]">*</span>
                             </legend>
 
-                            <div class="grupo-campos-correcao peer grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:grid-cols-4">
+                            <div class="grupo-campos-correcao peer grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:gap-[12px] lg:grid-cols-4">
                                 <label
                                     for="corrigirBeneficiario"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="beneficiario"
                                         id="corrigirBeneficiario"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Nome do Beneficiário
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirConselho"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="conselho"
                                         id="corrigirConselho"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Conselho de Classe
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirCnpj"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="cnpj"
                                         id="corrigirCnpj"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         CNPJ
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirUf"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="uf"
                                         id="corrigirUf"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         UF
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirValor"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="valor"
                                         id="corrigirValor"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Valor
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirTipoDespesa"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="tipoDespesa"
                                         id="corrigirTipoDespesa"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Tipo de Despesa
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirTipoParticipante"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="tipoParticipante"
                                         id="corrigirTipoParticipante"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Tipo de Participante
                                     </span>
                                 </label>
 
                                 <label
                                     for="corrigirData"
-                                    class="group relative flex min-h-[44px] cursor-pointer items-center gap-[10px] rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[12px] py-[10px] select-none transition-[background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#93aefc] hover:bg-[#f8faff] has-[:checked]:border-[#163bd7] has-[:checked]:bg-[#eef3ff] has-[:checked]:shadow-[0_0_0_1px_rgba(22,59,215,0.18)] has-[:focus-visible]:shadow-[0_0_0_3px_rgba(22,59,215,0.15)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#163bd7]/50 has-[.is-invalid:not(:checked)]:border-[#dc3545] has-[.is-invalid:not(:checked)]:bg-[#fef2f2]/50"
+                                    class="portal-tile"
                                 >
                                     <input
-                                        class="campo-correcao peer h-[16px] w-[16px] shrink-0 cursor-pointer appearance-none rounded-[4px] border-[1.5px] border-solid border-[#94a3b8] bg-[#ffffff] bg-center bg-no-repeat transition-[background-color,border-color,box-shadow] duration-150 ease-in-out group-hover:border-[#64748b] checked:border-[#163bd7] checked:bg-[#163bd7] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23ffffff%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27m6%2010%203%203%206-6%27/%3E%3C/svg%3E')] focus:outline-none [&.is-invalid:not(:checked)]:border-[#dc3545]"
+                                        class="campo-correcao portal-tile-input"
                                         type="checkbox"
                                         value="data"
                                         id="corrigirData"
                                     >
-                                    <span class="text-[13.5px] leading-[1.35] font-medium text-[#0f172a] peer-checked:font-semibold peer-checked:text-[#163bd7] peer-[.is-invalid:not(:checked)]:text-[#dc3545]">
+                                    <span class="portal-tile-text">
                                         Data
                                     </span>
                                 </label>
@@ -576,7 +831,7 @@
                             </div>
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </fieldset>
@@ -584,7 +839,7 @@
                     <!-- =================================================
                         CAMPOS DINÂMICOS DE CORREÇÃO
                     ================================================== -->
-                    <div id="camposDinamicosCorrecao" class="grid w-full min-w-0 grid-cols-1 gap-[16px] md:col-span-12 md:grid-cols-2">
+                    <div id="camposDinamicosCorrecao" class="grid w-full min-w-0 grid-cols-1 gap-[18px] md:col-span-12 md:grid-cols-2 md:gap-[20px]">
 
                         <!-- Nome do Beneficiário -->
                         <div
@@ -594,7 +849,7 @@
                         >
                             <label
                                 for="novoBeneficiario"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Novo Nome do Beneficiário
                                 <span class="text-[#dc3545]">*</span>
@@ -602,13 +857,13 @@
 
                             <input
                                 type="text"
-                                class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-input"
                                 id="novoBeneficiario"
                                 placeholder="Informe o nome correto"
                             >
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -619,12 +874,12 @@
                             data-campo="conselho"
                             class="hidden w-full min-w-0 @container"
                         >
-                            <div class="grupo-conselho grid grid-cols-1 items-start gap-[12px] @min-[480px]:grid-cols-2">
+                            <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] @min-[480px]:grid-cols-2">
 
                                 <div class="w-full min-w-0">
                                     <label
                                         for="novoNumeroConselho"
-                                        class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                        class="portal-label"
                                     >
                                         Novo Número do Conselho
                                         <span class="text-[#dc3545]">*</span>
@@ -632,7 +887,7 @@
 
                                     <input
                                         type="text"
-                                        class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                        class="peer portal-input"
                                         id="novoNumeroConselho"
                                         inputmode="numeric"
                                         maxlength="7"
@@ -640,7 +895,7 @@
                                     >
 
                                     <div
-                                        class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                        class="invalid-feedback portal-feedback"
                                         aria-live="polite"
                                     ></div>
                                 </div>
@@ -648,14 +903,14 @@
                                 <div class="w-full min-w-0">
                                     <label
                                         for="novoEstadoConselho"
-                                        class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                        class="portal-label"
                                     >
                                         Nova UF do Conselho
                                         <span class="text-[#dc3545]">*</span>
                                     </label>
 
                                     <select
-                                        class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                        class="peer portal-select"
                                         id="novoEstadoConselho"
                                     >
                                         <option value="">Selecione...</option>
@@ -689,7 +944,7 @@
                                     </select>
 
                                     <div
-                                        class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                        class="invalid-feedback portal-feedback"
                                         aria-live="polite"
                                     ></div>
                                 </div>
@@ -704,7 +959,7 @@
                         >
                             <label
                                 for="novoCnpj"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Novo CNPJ
                                 <span class="text-[#dc3545]">*</span>
@@ -712,14 +967,15 @@
 
                             <input
                                 type="text"
-                                class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                inputmode="numeric"
+                                class="peer portal-input"
                                 id="novoCnpj"
                                 maxlength="18"
                                 placeholder="Informe o novo CNPJ"
                             >
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -732,14 +988,14 @@
                         >
                             <label
                                 for="novaUf"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Nova UF
                                 <span class="text-[#dc3545]">*</span>
                             </label>
 
                             <select
-                                class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-select"
                                 id="novaUf"
                             >
                                 <option value="">Selecione uma UF</option>
@@ -775,7 +1031,7 @@
                             </select>
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -788,7 +1044,7 @@
                         >
                             <label
                                 for="novoValorCorrecao"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Novo Valor
                                 <span class="text-[#dc3545]">*</span>
@@ -796,14 +1052,14 @@
 
                             <input
                                 type="text"
-                                class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-input tabular-nums"
                                 id="novoValorCorrecao"
                                 inputmode="numeric"
                                 placeholder="Informe o novo valor"
                             >
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -816,14 +1072,14 @@
                         >
                             <label
                                 for="novoTipoDespesa"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Novo Tipo de Despesa
                                 <span class="text-[#dc3545]">*</span>
                             </label>
 
                             <select
-                                class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-select"
                                 id="novoTipoDespesa"
                             >
                                 <option value="">Selecione o tipo de despesa</option>
@@ -863,7 +1119,7 @@
                             </select>
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -876,14 +1132,14 @@
                         >
                             <label
                                 for="novoTipoParticipante"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Novo Tipo de Participante
                                 <span class="text-[#dc3545]">*</span>
                             </label>
 
                             <select
-                                class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-select"
                                 id="novoTipoParticipante"
                             >
                                 <option value="">Selecione o tipo de participante</option>
@@ -899,7 +1155,7 @@
                             </select>
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -912,7 +1168,7 @@
                         >
                             <label
                                 for="novaData"
-                                class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                class="portal-label"
                             >
                                 Nova Data
                                 <span class="text-[#dc3545]">*</span>
@@ -920,12 +1176,12 @@
 
                             <input
                                 type="date"
-                                class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                class="peer portal-input"
                                 id="novaData"
                             >
 
                             <div
-                                class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
                         </div>
@@ -937,21 +1193,21 @@
 
                         <label
                             for="justificativaCorrecao"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Justificativa
                             <span class="text-[#dc3545]">*</span>
                         </label>
 
                         <textarea
-                            class="peer box-border block min-h-[96px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-textarea"
                             id="justificativaCorrecao"
                             rows="3"
                             placeholder="Descreva o motivo da correção"
                         ></textarea>
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
 
@@ -967,10 +1223,10 @@
             ========================================== -->
             <section
                 id="formAlteracaoParticipantes"
-                class="hidden mb-[20px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[18px] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_8px_20px_-4px_rgba(15,23,42,0.06)] md:px-[28px] md:py-[24px]"
+                class="hidden portal-card"
             >
-                <div class="mb-[20px] border-0 border-b-[1px] border-solid border-[#e2e8f0] pb-[14px]">
-                    <div class="flex items-center gap-[8px] text-[12px] leading-[1.4] font-bold tracking-[0.04em] text-[#334155]">
+                <div class="portal-card-header mb-[20px] pb-[14px]">
+                    <div class="portal-section-title">
                         <svg
                             class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
                             viewBox="0 0 24 24"
@@ -988,18 +1244,18 @@
                         </svg>
                         <span>ALTERAÇÃO DE PARTICIPANTES</span>
                     </div>
-                    <p class="m-0 mt-[5px] text-[13.5px] leading-[1.5] text-[#475569]">
+                    <p class="m-0 mt-[5px] text-[14px] leading-[1.5] text-[#475569]">
                         Informe o código do lançamento e a quantidade total final de participantes para montar a composição completa após a alteração.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12">
+                <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12 md:gap-[20px]">
 
                     <!-- Código CONCUR do lançamento -->
-                    <div class="w-full min-w-0 md:col-span-4">
+                    <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
                         <label
                             for="codigoConcurParticipantes"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Código CONCUR do lançamento
                             <span class="text-[#dc3545]">*</span>
@@ -1007,54 +1263,59 @@
 
                         <input
                             type="text"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input"
                             id="codigoConcurParticipantes"
                             placeholder="Ex.: KNK7YI-1"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
 
-                        <div class="mt-[5px] text-[12.5px] leading-[1.45] text-[#64748b]">
+                        <div class="portal-help">
                             Informe apenas o código do lançamento (sem identificador individual da linha).
                         </div>
                     </div>
 
                     <!-- Valor Total do Lançamento -->
-                    <div class="w-full min-w-0 md:col-span-4">
+                    <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
                         <label
                             for="valorTotalParticipantes"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
                         >
-                            Valor Total do Lançamento
-                            <span class="text-[#dc3545]">*</span>
+                            <span>
+                                Valor Total do Lançamento
+                                <span class="text-[#dc3545]">*</span>
+                            </span>
+                            <span class="text-[11.5px] font-semibold text-[#163bd7]">
+                                Rateio automático
+                            </span>
                         </label>
 
                         <input
                             type="text"
                             inputmode="numeric"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] tabular-nums transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input portal-input-destaque"
                             id="valorTotalParticipantes"
                             placeholder="R$ 0,00"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
 
-                        <div class="mt-[5px] text-[12.5px] leading-[1.45] text-[#64748b]">
+                        <div class="portal-help">
                             Dividido automaticamente em partes iguais entre os participantes.
                         </div>
                     </div>
 
                     <!-- Quantidade total de participantes -->
-                    <div class="w-full min-w-0 md:col-span-4">
+                    <div class="w-full min-w-0 md:col-span-12 lg:col-span-4">
                         <label
                             for="quantidadeParticipantes"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Quantidade total de participantes
                             <span class="text-[#dc3545]">*</span>
@@ -1064,17 +1325,17 @@
                             type="text"
                             inputmode="numeric"
                             maxlength="2"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] tabular-nums transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input tabular-nums"
                             id="quantidadeParticipantes"
                             placeholder="Ex.: 2"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
 
-                        <div class="mt-[5px] text-[12.5px] leading-[1.45] text-[#64748b]">
+                        <div class="portal-help">
                             Composição final completa após a alteração (mínimo 1).
                         </div>
                     </div>
@@ -1082,28 +1343,28 @@
                     <!-- Lista dinâmica de participantes -->
                     <div
                         id="listaParticipantesAlteracao"
-                        class="hidden [&.hidden]:hidden flex w-full min-w-0 flex-col gap-[16px] md:col-span-12"
+                        class="hidden [&.hidden]:hidden flex w-full min-w-0 flex-col gap-[18px] md:col-span-12"
                     ></div>
 
                     <!-- Justificativa da alteração -->
                     <div class="w-full min-w-0 md:col-span-12">
                         <label
                             for="justificativaParticipantes"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Justificativa da alteração
                             <span class="text-[#dc3545]">*</span>
                         </label>
 
                         <textarea
-                            class="peer box-border block min-h-[96px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-textarea"
                             id="justificativaParticipantes"
                             rows="3"
                             placeholder="Descreva o motivo da alteração de participantes"
                         ></textarea>
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1116,38 +1377,38 @@
         <template id="templateParticipanteAlteracao">
             <div
                 data-participante-bloco
-                class="rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#f8fafc]/70 p-[16px] transition-[border-color,background-color] duration-150 ease-in-out md:p-[20px] [&.is-invalid]:border-[#dc3545]/60 [&.is-invalid]:bg-[#fef2f2]/25"
+                class="portal-participante-bloco"
             >
-                <div class="mb-[16px] flex flex-wrap items-center justify-between gap-[8px] border-0 border-b-[1px] border-solid border-[#e2e8f0] pb-[12px]">
+                <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[10px] border-0 border-b-[1px] border-solid border-[#dbe3ef] pb-[12px]">
                     <div class="flex flex-wrap items-center gap-[10px]">
                         <span
                             data-participante-numero
-                            class="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[8px] border-[1px] border-solid border-[#c7d6ff] bg-[#eef3ff] text-[12.5px] font-bold text-[#163bd7]"
+                            class="inline-flex h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-[9px] bg-[#163bd7] px-[8px] text-[14px] font-bold text-[#ffffff] tabular-nums shadow-[0_2px_6px_rgba(22,59,215,0.22)]"
                         >1</span>
                         <h3
                             data-participante-titulo
-                            class="m-0 text-[14.5px] leading-[1.35] font-bold text-[#0f172a]"
+                            class="m-0 text-[15.5px] leading-[1.35] font-bold text-[#0f172a] md:text-[16px]"
                         >
                             Participante 1
                         </h3>
                         <span
                             data-participante-erro
-                            class="hidden [&.hidden]:hidden text-[12px] leading-[1.4] font-semibold text-[#dc2626]"
+                            class="hidden [&.hidden]:hidden text-[12.5px] leading-[1.4] font-semibold text-[#dc2626]"
                             aria-live="polite"
                         ></span>
                     </div>
-                    <span class="text-[12px] font-medium text-[#64748b]">
+                    <span class="text-[12.5px] font-medium text-[#475569]">
                         Composição final do lançamento
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2 md:gap-[18px]">
 
                     <!-- Nome do Beneficiário -->
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="beneficiario"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Nome do Beneficiário
                             <span class="text-[#dc3545]">*</span>
@@ -1156,12 +1417,12 @@
                         <input
                             type="text"
                             data-campo-participante="beneficiario"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input"
                             placeholder="Informe o nome do beneficiário"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1170,7 +1431,7 @@
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="tipoParticipante"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Tipo de Participante
                             <span class="text-[#dc3545]">*</span>
@@ -1178,7 +1439,7 @@
 
                         <select
                             data-campo-participante="tipoParticipante"
-                            class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-select"
                         >
                             <option value="">Selecione o tipo de participante</option>
                             <option value="beneficiario">Beneficiário</option>
@@ -1186,7 +1447,7 @@
                         </select>
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1196,11 +1457,11 @@
                         data-grupo-conselho
                         class="hidden w-full min-w-0 @container md:col-span-2"
                     >
-                        <div class="grupo-conselho grid grid-cols-1 items-start gap-[12px] @min-[480px]:grid-cols-2">
+                        <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] @min-[480px]:grid-cols-2">
                             <div class="w-full min-w-0">
                                 <label
                                     data-label-para="numeroConselho"
-                                    class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                    class="portal-label"
                                 >
                                     Número do Conselho de Classe
                                     <span class="text-[#dc3545]">*</span>
@@ -1211,12 +1472,12 @@
                                     data-campo-participante="numeroConselho"
                                     inputmode="numeric"
                                     maxlength="7"
-                                    class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                    class="peer portal-input"
                                     placeholder="Informe o número do conselho"
                                 >
 
                                 <div
-                                    class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                    class="invalid-feedback portal-feedback"
                                     aria-live="polite"
                                 ></div>
                             </div>
@@ -1224,7 +1485,7 @@
                             <div class="w-full min-w-0">
                                 <label
                                     data-label-para="estadoConselho"
-                                    class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                                    class="portal-label"
                                 >
                                     UF do Conselho
                                     <span class="text-[#dc3545]">*</span>
@@ -1232,7 +1493,7 @@
 
                                 <select
                                     data-campo-participante="estadoConselho"
-                                    class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                                    class="peer portal-select"
                                 >
                                     <option value="">Selecione...</option>
                                     <option value="AC">AC</option>
@@ -1265,7 +1526,7 @@
                                 </select>
 
                                 <div
-                                    class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                                    class="invalid-feedback portal-feedback"
                                     aria-live="polite"
                                 ></div>
                             </div>
@@ -1279,7 +1540,7 @@
                     >
                         <label
                             data-label-para="cnpj"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             CNPJ
                             <span class="text-[#dc3545]">*</span>
@@ -1287,14 +1548,15 @@
 
                         <input
                             type="text"
+                            inputmode="numeric"
                             data-campo-participante="cnpj"
                             maxlength="18"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input"
                             placeholder="Informe o CNPJ"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1303,7 +1565,7 @@
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="uf"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             UF
                             <span class="text-[#dc3545]">*</span>
@@ -1311,7 +1573,7 @@
 
                         <select
                             data-campo-participante="uf"
-                            class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-select"
                         >
                             <option value="">Selecione uma UF</option>
                             <option value="AC">AC</option>
@@ -1344,7 +1606,7 @@
                         </select>
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1353,15 +1615,15 @@
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="valor"
-                            class="mb-[6px] flex items-center justify-between gap-[6px] text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
                         >
                             <span>
                                 Valor
                                 <span class="text-[#dc3545]">*</span>
                             </span>
-                            <span class="inline-flex items-center gap-[4px] text-[11px] font-medium text-[#64748b]">
+                            <span class="inline-flex items-center gap-[4px] text-[11.5px] font-semibold text-[#475569]">
                                 <svg
-                                    class="h-[12px] w-[12px] shrink-0 text-[#64748b]"
+                                    class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -1373,20 +1635,20 @@
                                     <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                                 </svg>
-                                Calculado
+                                Calculado automaticamente
                             </span>
                         </label>
 
                         <input
                             type="text"
                             data-campo-participante="valor"
-                            class="peer box-border block min-h-[44px] w-full cursor-default rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#f1f5f9] px-[14px] py-[10px] text-[14px] leading-[1.5] font-medium text-[#475569] tabular-nums transition-[border-color,box-shadow,background-color] duration-150 ease-in-out placeholder:text-[#94a3b8] placeholder:opacity-100 focus:border-[#cbd5e1] focus:bg-[#f1f5f9] focus:shadow-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/40 [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input-readonly font-semibold"
                             placeholder="R$ 0,00"
                             readonly
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1395,7 +1657,7 @@
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="tipoDespesa"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Tipo de Despesa
                             <span class="text-[#dc3545]">*</span>
@@ -1403,7 +1665,7 @@
 
                         <select
                             data-campo-participante="tipoDespesa"
-                            class="peer box-border block min-h-[44px] w-full cursor-pointer appearance-none rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Cpath%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%272%27%20d=%27m2%205%206%206%206-6%27/%3E%3C/svg%3E')] bg-[length:16px_12px] bg-[position:right_12px_center] bg-no-repeat py-[10px] pl-[14px] pr-[36px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-select"
                         >
                             <option value="">Selecione o tipo de despesa</option>
                             <option value="aulas_palestras_consultorias">Aulas, Palestras e Consultorias</option>
@@ -1417,7 +1679,7 @@
                         </select>
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1426,7 +1688,7 @@
                     <div class="w-full min-w-0">
                         <label
                             data-label-para="data"
-                            class="mb-[6px] block text-[12px] leading-[1.4] font-semibold tracking-[0.02em] text-[#334155]"
+                            class="portal-label"
                         >
                             Data
                             <span class="text-[#dc3545]">*</span>
@@ -1435,11 +1697,11 @@
                         <input
                             type="date"
                             data-campo-participante="data"
-                            class="peer box-border block min-h-[44px] w-full rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#0f172a] transition-[border-color,box-shadow,background-color] duration-150 ease-in-out hover:border-[#94a3b8] focus:border-[#163bd7] focus:bg-[#ffffff] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.14)] focus:outline-none [&.is-invalid]:border-[#dc3545] [&.is-invalid]:bg-[#fef2f2]/40 [&.is-invalid]:focus:border-[#dc3545] [&.is-invalid]:focus:shadow-[0_0_0_3px_rgba(220,53,69,0.2)]"
+                            class="peer portal-input"
                         >
 
                         <div
-                            class="invalid-feedback relative mt-[6px] hidden w-full pl-[19px] text-[12.5px] leading-[1.45] font-medium text-[#dc2626] before:absolute before:top-[2px] before:left-0 before:h-[14px] before:w-[14px] before:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27none%27%20stroke=%27%23dc2626%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Ccircle%20cx=%2710%27%20cy=%2710%27%20r=%278%27/%3E%3Cpath%20d=%27M10%206.5v4%27/%3E%3Ccircle%20cx=%2710%27%20cy=%2713.5%27%20r=%270.6%27%20fill=%27%23dc2626%27/%3E%3C/svg%3E')] before:bg-contain before:bg-center before:bg-no-repeat before:content-[''] peer-[.is-invalid]:block"
+                            class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
                     </div>
@@ -1449,20 +1711,65 @@
         </template>
 
         <!-- =================================================
-             AÇÕES
+             AÇÕES DA ETAPA 2
         ================================================== -->
         <div
-            class="hidden [&.hidden]:hidden mt-[8px] flex flex-col items-stretch gap-[12px] pt-[4px] md:flex-row md:items-center md:justify-between md:gap-[16px]"
+            class="hidden [&.hidden]:hidden mt-[8px] flex flex-col items-stretch gap-[12px] pt-[6px] pb-[12px] md:flex-row md:items-center md:justify-between md:gap-[16px]"
             id="acoesFormulario"
         >
 
+            <div class="flex flex-col items-stretch gap-[12px] sm:flex-row sm:flex-wrap sm:items-center">
+                <button
+                    type="button"
+                    id="btnVoltarIdentificacao"
+                    class="portal-btn-secondary w-full sm:w-auto"
+                >
+                    <svg
+                        class="h-[18px] w-[18px] shrink-0 text-[#475569]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                    </svg>
+                    <span>Voltar</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="[&.hidden]:hidden portal-btn-secondary w-full sm:w-auto"
+                    id="btnAdicionar"
+                >
+                    <svg
+                        class="h-[18px] w-[18px] shrink-0 text-[#00a824]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.25"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 5v14" />
+                        <path d="M5 12h14" />
+                    </svg>
+                    <span>Adicionar Linha de Ajuste</span>
+                </button>
+            </div>
+
             <button
                 type="button"
-                class="[&.hidden]:hidden inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[18px] py-[10px] text-center text-[14.5px] leading-[1.4] font-semibold text-[#0f172a] shadow-[0_1px_2px_rgba(15,23,42,0.04)] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#94a3b8] hover:bg-[#f8fafc] hover:text-[#0f172a] focus:shadow-[0_0_0_3px_rgba(22,59,215,0.12)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/50 active:bg-[#f1f5f9] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65 md:w-auto"
-                id="btnAdicionar"
+                class="portal-btn-primary w-full min-w-0 md:ml-auto md:w-auto md:min-w-[245px]"
+                id="btnRevisarSolicitacao"
             >
+                <span>Revisar solicitação</span>
                 <svg
-                    class="h-[16px] w-[16px] shrink-0 text-[#00a824]"
+                    class="h-[18px] w-[18px] shrink-0"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -1471,35 +1778,124 @@
                     stroke-linejoin="round"
                     aria-hidden="true"
                 >
-                    <path d="M12 5v14" />
                     <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
                 </svg>
-                <span>Adicionar Linha de Ajuste</span>
             </button>
 
             <button
                 type="submit"
-                class="inline-flex min-h-[46px] w-full min-w-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#00c82b] px-[24px] py-[10px] text-center text-[14.5px] leading-[1.4] font-bold text-[#022c0c] shadow-[0_2px_6px_rgba(0,200,43,0.18),0_6px_16px_-4px_rgba(0,200,43,0.22)] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:bg-[#00b326] hover:text-[#022c0c] focus:shadow-[0_0_0_3px_rgba(0,200,43,0.25)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/50 active:bg-[#009e22] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65 md:ml-auto md:w-auto md:min-w-[235px]"
+                class="hidden [&.hidden]:hidden portal-btn-primary w-full min-w-0 md:ml-auto md:w-auto md:min-w-[245px]"
                 id="btnEnviar"
+                disabled
+                aria-hidden="true"
             >
                 Enviar Lote (1 registro)
             </button>
 
         </div>
 
+        </div> <!-- #etapaPreenchimento -->
+
+        <!-- =================================================
+             ETAPA 3: REVISÃO
+        ================================================== -->
+        <section
+            id="etapaRevisao"
+            class="hidden [&.hidden]:hidden portal-card"
+            aria-labelledby="tituloEtapaRevisao"
+        >
+            <div class="portal-card-header mb-[20px] pb-[14px]">
+                <div class="portal-section-title">
+                    <svg
+                        class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <path d="m9 11 3 3L22 4" />
+                    </svg>
+                    <span>CONFERÊNCIA FINAL</span>
+                </div>
+                <h2
+                    id="tituloEtapaRevisao"
+                    class="m-0 mt-[8px] text-[20px] leading-[1.3] font-bold tracking-[-0.01em] text-[#0f172a] md:text-[22px]"
+                >
+                    Revisão da solicitação
+                </h2>
+            </div>
+
+            <div class="rounded-[12px] border-[1px] border-solid border-[#c7d6ff] bg-[#f5f8ff] p-[18px] md:p-[22px]">
+                <div class="flex items-start gap-[12px]">
+                    <span class="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] border-[1px] border-solid border-[#c7d6ff] bg-[#ffffff] text-[#163bd7]">
+                        <svg
+                            class="h-[20px] w-[20px]"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.85"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4" />
+                            <path d="M12 8h.01" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="m-0 text-[15.5px] leading-[1.45] font-bold text-[#0f172a]">
+                            Resumo detalhado em preparação
+                        </p>
+                        <p class="m-0 mt-[6px] text-[14.5px] leading-[1.6] text-[#334155]">
+                            O resumo detalhado da solicitação será implementado na próxima etapa. Os dados preenchidos permanecem preservados enquanto você navega entre as etapas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-[22px] flex flex-col items-stretch gap-[12px] border-0 border-t-[1px] border-solid border-[#e2e8f0] pt-[18px] md:flex-row md:items-center md:justify-between">
+                <button
+                    type="button"
+                    id="btnVoltarPreenchimento"
+                    class="portal-btn-secondary w-full md:w-auto"
+                >
+                    <svg
+                        class="h-[18px] w-[18px] shrink-0 text-[#475569]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                    </svg>
+                    <span>Voltar para preenchimento</span>
+                </button>
+            </div>
+        </section>
+
     </form>
 
     <!-- Modal de confirmação ao reduzir quantidade de participantes com dados preenchidos -->
     <div
         id="modalConfirmarDescarteParticipantes"
-        class="hidden [&.hidden]:hidden fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/50 p-[16px]"
+        class="hidden [&.hidden]:hidden fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/50 p-[16px] md:p-[24px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="tituloModalDescarteParticipantes"
     >
-        <div class="w-full max-w-[440px] rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[20px] shadow-[0_20px_40px_-12px_rgba(15,23,42,0.28)] md:p-[24px]">
-            <div class="mb-[10px] flex items-center gap-[10px]">
-                <span class="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-[8px] border-[1px] border-solid border-[#fecaca] bg-[#fef2f2] text-[#dc2626]">
+        <div class="max-h-[90dvh] w-full max-w-[460px] overflow-y-auto rounded-[14px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] p-[20px] shadow-[0_20px_40px_-12px_rgba(15,23,42,0.28)] md:p-[24px]">
+            <div class="mb-[12px] flex items-center gap-[12px]">
+                <span class="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[9px] border-[1px] border-solid border-[#fecaca] bg-[#fef2f2] text-[#dc2626]">
                     <svg
                         class="h-[18px] w-[18px]"
                         viewBox="0 0 24 24"
@@ -1517,7 +1913,7 @@
                 </span>
                 <h2
                     id="tituloModalDescarteParticipantes"
-                    class="m-0 text-[16px] leading-[1.35] font-bold text-[#0f172a]"
+                    class="m-0 text-[16.5px] leading-[1.35] font-bold text-[#0f172a]"
                 >
                     Descartar participantes preenchidos?
                 </h2>
@@ -1525,23 +1921,23 @@
 
             <p
                 id="mensagemModalDescarteParticipantes"
-                class="m-0 mb-[18px] text-[13.5px] leading-[1.55] text-[#475569]"
+                class="m-0 mb-[20px] text-[14px] leading-[1.55] text-[#475569]"
             >
                 Existem dados preenchidos nos participantes que serão removidos. Deseja descartar esses dados?
             </p>
 
-            <div class="flex flex-col-reverse gap-[10px] sm:flex-row sm:justify-end">
+            <div class="flex flex-col-reverse gap-[12px] sm:flex-row sm:justify-end">
                 <button
                     type="button"
                     id="btnCancelarDescarteParticipantes"
-                    class="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-[10px] border-[1px] border-solid border-[#cbd5e1] bg-[#ffffff] px-[16px] py-[8px] text-[13.5px] font-semibold text-[#0f172a] transition-[background-color,border-color] duration-150 ease-in-out hover:border-[#94a3b8] hover:bg-[#f8fafc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163bd7]/50"
+                    class="portal-btn-secondary w-full sm:w-auto"
                 >
                     Cancelar
                 </button>
                 <button
                     type="button"
                     id="btnConfirmarDescarteParticipantes"
-                    class="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-[10px] border-0 bg-[#dc2626] px-[16px] py-[8px] text-[13.5px] font-semibold text-[#ffffff] transition-[background-color] duration-150 ease-in-out hover:bg-[#b91c1c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]/50"
+                    class="portal-btn-danger w-full sm:w-auto"
                 >
                     Descartar e atualizar
                 </button>

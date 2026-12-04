@@ -4,14 +4,23 @@
 // ======================================================
 
 // ======================================================
-// TIPO DE ALTERAÇÃO
+// NAVEGAÇÃO ENTRE ETAPAS E TIPO DE ALTERAÇÃO
 // ======================================================
 
-function exibirFormularioPorTipo(event) {
+let etapaAtual = 1;
+const TIPOS_ALTERACAO_DISPONIVEIS = [
+    "correcao_informacoes",
+    "alteracao_participantes"
+];
 
-    const tipoSelecionado = event.target.value;
+function exibirFormularioPorTipo(eventoOuTipo) {
 
-    // Exibe a área principal
+    const tipoSelecionado =
+        typeof eventoOuTipo === "string"
+            ? eventoOuTipo
+            : eventoOuTipo?.target?.value;
+
+    // Exibe a área principal da Etapa 2
     containerAjustes.classList.remove("hidden");
 
     // Oculta inicialmente os formulários
@@ -43,7 +52,6 @@ function exibirFormularioPorTipo(event) {
 
         btnAdicionar.classList.add("hidden");
         acoesFormulario.classList.remove("hidden");
-        btnEnviar.textContent = "Enviar Solicitação";
 
         return;
     }
@@ -53,10 +61,277 @@ function exibirFormularioPorTipo(event) {
     acoesFormulario.classList.add("hidden");
 }
 
+function definirErroTipoAlteracao(mensagem) {
+    if (!erroTipoAlteracao) {
+        return;
+    }
+
+    if (textoErroTipoAlteracao) {
+        textoErroTipoAlteracao.textContent = mensagem;
+    }
+
+    erroTipoAlteracao.classList.remove("hidden");
+}
+
+function limparErroTipoAlteracao() {
+    if (!erroTipoAlteracao) {
+        return;
+    }
+
+    if (textoErroTipoAlteracao) {
+        textoErroTipoAlteracao.textContent = "";
+    }
+
+    erroTipoAlteracao.classList.add("hidden");
+}
+
+function tratarMudancaTipoAlteracao(event) {
+    const tipoSelecionado = event?.target?.value || "";
+
+    if (tipoSelecionado === "alteracao_rateio") {
+        definirErroTipoAlteracao(
+            "A opção Valores / Rateio ainda não está implementada. Selecione Correção de informações ou Alteração de participantes para continuar."
+        );
+        return;
+    }
+
+    limparErroTipoAlteracao();
+}
+
+function atualizarStepper(etapa) {
+    if (!itensStepper || itensStepper.length === 0) {
+        return;
+    }
+
+    itensStepper.forEach((item) => {
+        const numeroEtapa = Number(item.dataset.step);
+        const textoStatus = item.querySelector("[data-step-status]");
+        const textoSr = item.querySelector("[data-step-sr]");
+
+        let estado = "pending";
+
+        if (numeroEtapa < etapa) {
+            estado = "completed";
+            item.removeAttribute("aria-current");
+            if (textoStatus) {
+                textoStatus.textContent = "Concluída";
+            }
+            if (textoSr) {
+                textoSr.textContent = "(etapa concluída)";
+            }
+        } else if (numeroEtapa === etapa) {
+            estado = "active";
+            item.setAttribute("aria-current", "step");
+            if (textoStatus) {
+                textoStatus.textContent = "Atual";
+            }
+            if (textoSr) {
+                textoSr.textContent = "(etapa atual)";
+            }
+        } else {
+            item.removeAttribute("aria-current");
+            if (textoStatus) {
+                textoStatus.textContent = "";
+            }
+            if (textoSr) {
+                textoSr.textContent =
+                    numeroEtapa === 3
+                        ? "(etapa final)"
+                        : "(próxima etapa)";
+            }
+        }
+
+        item.dataset.stepState = estado;
+    });
+}
+
+function irParaEtapa(etapa, opcoes = {}) {
+    const { rolar = true } = opcoes;
+
+    etapaAtual = etapa;
+
+    if (etapaIdentificacao) {
+        etapaIdentificacao.classList.toggle("hidden", etapa !== 1);
+    }
+
+    if (etapaPreenchimento) {
+        etapaPreenchimento.classList.toggle("hidden", etapa !== 2);
+    }
+
+    if (etapaRevisao) {
+        etapaRevisao.classList.toggle("hidden", etapa !== 3);
+    }
+
+    atualizarStepper(etapa);
+
+    if (rolar && stepperSolicitacao) {
+        stepperSolicitacao.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+function avancarParaPreenchimento() {
+    const opcaoSelecionada = document.querySelector(
+        'input[name="tipoAlteracao"]:checked'
+    );
+    const tipoSelecionado = opcaoSelecionada ? opcaoSelecionada.value : "";
+
+    if (!tipoSelecionado) {
+        definirErroTipoAlteracao(
+            "Selecione um tipo de alteração para continuar."
+        );
+        if (opcoesTipoAlteracao && opcoesTipoAlteracao[0]) {
+            opcoesTipoAlteracao[0].focus();
+        }
+        erroTipoAlteracao?.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+        return false;
+    }
+
+    if (
+        tipoSelecionado === "alteracao_rateio" ||
+        !TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)
+    ) {
+        definirErroTipoAlteracao(
+            "A opção Valores / Rateio ainda não está implementada. Selecione Correção de informações ou Alteração de participantes para continuar."
+        );
+        opcaoSelecionada?.focus();
+        erroTipoAlteracao?.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+        return false;
+    }
+
+    limparErroTipoAlteracao();
+    exibirFormularioPorTipo(tipoSelecionado);
+    irParaEtapa(2);
+    return true;
+}
+
+function voltarParaIdentificacao() {
+    irParaEtapa(1);
+}
+
+function obterPrimeiroCampoInvalidoCorrecao() {
+    if (!listaCorrecoesInformacoes) {
+        return null;
+    }
+
+    return listaCorrecoesInformacoes.querySelector(
+        ".card-ajuste input.is-invalid, .card-ajuste select.is-invalid, .card-ajuste textarea.is-invalid"
+    );
+}
+
+function avancarParaRevisao() {
+    const tipoSelecionado = document.querySelector(
+        'input[name="tipoAlteracao"]:checked'
+    )?.value || "";
+
+    if (!TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)) {
+        irParaEtapa(1);
+        avancarParaPreenchimento();
+        return false;
+    }
+
+    if (tipoSelecionado === "correcao_informacoes") {
+        const resultado = validarCorrecaoInformacoes();
+
+        if (!resultado.valido) {
+            const primeiroInvalido = obterPrimeiroCampoInvalidoCorrecao();
+
+            if (primeiroInvalido) {
+                primeiroInvalido.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+                primeiroInvalido.focus();
+            }
+
+            return false;
+        }
+
+        irParaEtapa(3);
+        return true;
+    }
+
+    if (tipoSelecionado === "alteracao_participantes") {
+        if (!sincronizarQuantidadeParticipantesAntesEnvio()) {
+            return false;
+        }
+
+        const resultado = validarAlteracaoParticipantes();
+
+        if (!resultado.valido) {
+            if (resultado.primeiroCampoInvalido) {
+                resultado.primeiroCampoInvalido.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+                resultado.primeiroCampoInvalido.focus();
+            }
+
+            return false;
+        }
+
+        irParaEtapa(3);
+        return true;
+    }
+
+    return false;
+}
+
+function voltarParaPreenchimento() {
+    irParaEtapa(2);
+}
+
 
 // ======================================================
 // ELEMENTOS DO DOM
 // ======================================================
+
+const stepperSolicitacao =
+    document.querySelector(
+        'nav[aria-label="Etapas da solicitação"]'
+    );
+
+const itensStepper =
+    document.querySelectorAll(
+        'nav[aria-label="Etapas da solicitação"] [data-step]'
+    );
+
+const etapaIdentificacao =
+    document.getElementById("etapaIdentificacao");
+
+const etapaPreenchimento =
+    document.getElementById("etapaPreenchimento");
+
+const etapaRevisao =
+    document.getElementById("etapaRevisao");
+
+const erroTipoAlteracao =
+    document.getElementById("erroTipoAlteracao");
+
+const textoErroTipoAlteracao =
+    erroTipoAlteracao
+        ? erroTipoAlteracao.querySelector("[data-erro-tipo-texto]")
+        : null;
+
+const btnAvancarEtapa1 =
+    document.getElementById("btnAvancarEtapa1");
+
+const btnVoltarIdentificacao =
+    document.getElementById("btnVoltarIdentificacao");
+
+const btnRevisarSolicitacao =
+    document.getElementById("btnRevisarSolicitacao");
+
+const btnVoltarPreenchimento =
+    document.getElementById("btnVoltarPreenchimento");
 
 const formSolicitacao =
     document.getElementById("formSolicitacao");
@@ -165,6 +440,8 @@ function inicializarFormulario() {
     preencherDataSolicitacao();
 
     renumerarRegistros();
+
+    irParaEtapa(1, { rolar: false });
 
 }
 
@@ -952,109 +1229,19 @@ function tratarEnvioFormulario(event) {
 
     event.preventDefault();
 
-    const tipoSelecionado = document.querySelector(
-        'input[name="tipoAlteracao"]:checked'
-    )?.value;
-
-    // --------------------------------------------------
-    // CORREÇÃO DE INFORMAÇÕES
-    // --------------------------------------------------
-
-    if (tipoSelecionado === "correcao_informacoes") {
-
-        const resultado = validarCorrecaoInformacoes();
-
-        if (!resultado.valido) {
-            return;
-        }
-
-        const lote = montarLoteCorrecaoInformacoes();
-        const jsonLote = JSON.stringify(lote, null, 2);
-
-        console.log(
-            "Validação de Correção de Informações concluída."
-        );
-        console.log(
-            "Objeto estruturado (Correção de informações):",
-            lote
-        );
-        console.log(
-            "JSON gerado (Correção de informações):",
-            jsonLote
-        );
-
-        // Ainda não executamos o envio do formulário novo.
+    // Enquanto a tela de revisão (Etapa 4) não estiver completa,
+    // nenhum envio ou geração direta de JSON deve ocorrer no submit.
+    if (etapaAtual === 1) {
+        avancarParaPreenchimento();
         return;
     }
 
-
-    // --------------------------------------------------
-    // ALTERAÇÃO DE PARTICIPANTES
-    // --------------------------------------------------
-
-    if (tipoSelecionado === "alteracao_participantes") {
-
-        if (!sincronizarQuantidadeParticipantesAntesEnvio()) {
-            return;
-        }
-
-        const resultado = validarAlteracaoParticipantes();
-
-        if (!resultado.valido) {
-            return;
-        }
-
-        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
-
-        if (!solicitacao) {
-            return;
-        }
-
-        const jsonSolicitacao = JSON.stringify(solicitacao, null, 2);
-
-        console.log(
-            "Validação de Alteração de Participantes concluída."
-        );
-        console.log(
-            "Objeto estruturado (Alteração de participantes):",
-            solicitacao
-        );
-        console.log(
-            "JSON gerado (Alteração de participantes):",
-            jsonSolicitacao
-        );
-
-        // Ainda não executamos o envio para o backend.
+    if (etapaAtual === 2) {
+        avancarParaRevisao();
         return;
     }
 
-
-    // --------------------------------------------------
-    // FORMULÁRIO LEGADO
-    // --------------------------------------------------
-
-    const lote = montarLote();
-
-    for (let i = 0; i < lote.ajustes.length; i++) {
-
-        const resultado = validarRegistro(
-            lote.ajustes[i]
-        );
-
-        if (!resultado.valido) {
-
-            alert(
-                `Registro #${i + 1}\n\n${resultado.erros.join("\n")}`
-            );
-
-            return;
-        }
-    }
-
-    console.log(
-        "Lote:",
-        lote
-    );
+    return;
 }
 
 
@@ -1066,10 +1253,38 @@ opcoesTipoAlteracao.forEach((opcao) => {
 
     opcao.addEventListener(
         "change",
-        exibirFormularioPorTipo
+        tratarMudancaTipoAlteracao
     );
 
 });
+
+if (btnAvancarEtapa1) {
+    btnAvancarEtapa1.addEventListener(
+        "click",
+        avancarParaPreenchimento
+    );
+}
+
+if (btnVoltarIdentificacao) {
+    btnVoltarIdentificacao.addEventListener(
+        "click",
+        voltarParaIdentificacao
+    );
+}
+
+if (btnRevisarSolicitacao) {
+    btnRevisarSolicitacao.addEventListener(
+        "click",
+        avancarParaRevisao
+    );
+}
+
+if (btnVoltarPreenchimento) {
+    btnVoltarPreenchimento.addEventListener(
+        "click",
+        voltarParaPreenchimento
+    );
+}
 
 
 btnAdicionar.addEventListener(
