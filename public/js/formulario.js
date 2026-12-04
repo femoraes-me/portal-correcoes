@@ -17,6 +17,9 @@ function exibirFormularioPorTipo(event) {
     // Oculta inicialmente os formulários
     listaCorrecoesInformacoes.classList.add("hidden");
     formCorrecaoInformacoes.classList.add("hidden");
+    if (formAlteracaoParticipantes) {
+        formAlteracaoParticipantes.classList.add("hidden");
+    }
 
     // Correção de informações
     if (tipoSelecionado === "correcao_informacoes") {
@@ -24,12 +27,29 @@ function exibirFormularioPorTipo(event) {
         listaCorrecoesInformacoes.classList.remove("hidden");
         formCorrecaoInformacoes.classList.remove("hidden");
 
+        btnAdicionar.classList.remove("hidden");
         acoesFormulario.classList.remove("hidden");
+        atualizarContadorRegistros();
+
+        return;
+    }
+
+    // Alteração de participantes
+    if (tipoSelecionado === "alteracao_participantes") {
+
+        if (formAlteracaoParticipantes) {
+            formAlteracaoParticipantes.classList.remove("hidden");
+        }
+
+        btnAdicionar.classList.add("hidden");
+        acoesFormulario.classList.remove("hidden");
+        btnEnviar.textContent = "Enviar Solicitação";
 
         return;
     }
 
     // Outros tipos ainda não implementados
+    btnAdicionar.classList.add("hidden");
     acoesFormulario.classList.add("hidden");
 }
 
@@ -79,7 +99,57 @@ const listaCorrecoesInformacoes =
 const formularioLegado =
     document.getElementById(
         "formularioLegado"
-    );    
+    );
+
+const formAlteracaoParticipantes =
+    document.getElementById(
+        "formAlteracaoParticipantes"
+    );
+
+const codigoConcurParticipantes =
+    document.getElementById(
+        "codigoConcurParticipantes"
+    );
+
+const quantidadeParticipantes =
+    document.getElementById(
+        "quantidadeParticipantes"
+    );
+
+const listaParticipantesAlteracao =
+    document.getElementById(
+        "listaParticipantesAlteracao"
+    );
+
+const justificativaParticipantes =
+    document.getElementById(
+        "justificativaParticipantes"
+    );
+
+const templateParticipanteAlteracao =
+    document.getElementById(
+        "templateParticipanteAlteracao"
+    );
+
+const modalConfirmarDescarteParticipantes =
+    document.getElementById(
+        "modalConfirmarDescarteParticipantes"
+    );
+
+const mensagemModalDescarteParticipantes =
+    document.getElementById(
+        "mensagemModalDescarteParticipantes"
+    );
+
+const btnCancelarDescarteParticipantes =
+    document.getElementById(
+        "btnCancelarDescarteParticipantes"
+    );
+
+const btnConfirmarDescarteParticipantes =
+    document.getElementById(
+        "btnConfirmarDescarteParticipantes"
+    );
 
 // ======================================================
 // INICIALIZAÇÃO
@@ -747,6 +817,31 @@ function tratarEnvioFormulario(event) {
 
 
     // --------------------------------------------------
+    // ALTERAÇÃO DE PARTICIPANTES
+    // --------------------------------------------------
+
+    if (tipoSelecionado === "alteracao_participantes") {
+
+        const composicaoCompleta =
+            validarComposicaoAlteracaoParticipantes();
+
+        if (!composicaoCompleta) {
+            return;
+        }
+
+        const solicitacaoParticipantes =
+            obterResumoAlteracaoParticipantes();
+
+        console.log(
+            "Alteração de participantes validada para composição completa.",
+            solicitacaoParticipantes
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------
     // FORMULÁRIO LEGADO
     // --------------------------------------------------
 
@@ -1000,3 +1095,761 @@ listaCorrecoesInformacoes.addEventListener(
 
     }
 );
+
+// ======================================================
+// ALTERAÇÃO DE PARTICIPANTES
+// ======================================================
+
+let quantidadeParticipantesAtual = 0;
+let timerReducaoParticipantes = null;
+let confirmacaoDescartePendente = null;
+
+function definirErroCampoParticipantes(campo, mensagem) {
+    if (!campo) {
+        return;
+    }
+
+    campo.classList.add("is-invalid");
+
+    const feedback =
+        campo.parentElement?.querySelector(".invalid-feedback");
+
+    if (feedback) {
+        feedback.textContent = mensagem;
+    }
+}
+
+function limparErroCampoParticipantes(campo) {
+    if (!campo) {
+        return;
+    }
+
+    campo.classList.remove("is-invalid");
+
+    const feedback =
+        campo.parentElement?.querySelector(".invalid-feedback");
+
+    if (feedback) {
+        feedback.textContent = "";
+    }
+}
+
+function blocoParticipanteTemDados(bloco) {
+    const campos = bloco.querySelectorAll("input, select, textarea");
+
+    return Array.from(campos).some((campo) => {
+        if (campo.tagName === "SELECT") {
+            return campo.value.trim() !== "";
+        }
+
+        return campo.value.trim() !== "";
+    });
+}
+
+function criarBlocoParticipante(indice) {
+    if (!templateParticipanteAlteracao) {
+        return null;
+    }
+
+    const fragmento =
+        templateParticipanteAlteracao.content.cloneNode(true);
+
+    const bloco = fragmento.querySelector(
+        "[data-participante-bloco]"
+    );
+
+    if (!bloco) {
+        return null;
+    }
+
+    bloco.dataset.participanteIndice = String(indice);
+
+    const badgeNumero = bloco.querySelector(
+        "[data-participante-numero]"
+    );
+    if (badgeNumero) {
+        badgeNumero.textContent = String(indice);
+    }
+
+    const titulo = bloco.querySelector(
+        "[data-participante-titulo]"
+    );
+    if (titulo) {
+        titulo.textContent = `Participante ${indice}`;
+    }
+
+    const labels = bloco.querySelectorAll("[data-label-para]");
+    labels.forEach((label) => {
+        const chave = label.dataset.labelPara;
+        if (chave) {
+            label.setAttribute(
+                "for",
+                `participante-${indice}-${chave}`
+            );
+        }
+    });
+
+    const campos = bloco.querySelectorAll("[data-campo-participante]");
+    campos.forEach((campo) => {
+        const chave = campo.dataset.campoParticipante;
+        if (chave) {
+            campo.id = `participante-${indice}-${chave}`;
+        }
+    });
+
+    return bloco;
+}
+
+function aplicarQuantidadeParticipantes(novaQuantidade) {
+    if (!listaParticipantesAlteracao) {
+        return;
+    }
+
+    const blocosAtuais = Array.from(
+        listaParticipantesAlteracao.querySelectorAll(
+            "[data-participante-bloco]"
+        )
+    );
+
+    if (novaQuantidade > blocosAtuais.length) {
+        for (let i = blocosAtuais.length + 1; i <= novaQuantidade; i += 1) {
+            const novoBloco = criarBlocoParticipante(i);
+            if (novoBloco) {
+                listaParticipantesAlteracao.appendChild(novoBloco);
+            }
+        }
+    } else if (novaQuantidade < blocosAtuais.length) {
+        for (let i = blocosAtuais.length - 1; i >= novaQuantidade; i -= 1) {
+            blocosAtuais[i].remove();
+        }
+    }
+
+    quantidadeParticipantesAtual = novaQuantidade;
+
+    if (novaQuantidade > 0) {
+        listaParticipantesAlteracao.classList.remove("hidden");
+    } else {
+        listaParticipantesAlteracao.classList.add("hidden");
+    }
+}
+
+function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
+    if (!modalConfirmarDescarteParticipantes) {
+        aplicarQuantidadeParticipantes(novaQuantidade);
+        return;
+    }
+
+    confirmacaoDescartePendente = {
+        novaQuantidade: novaQuantidade
+    };
+
+    if (mensagemModalDescarteParticipantes) {
+        const listaNomes = indicesComDados
+            .map((numero) => `Participante ${numero}`)
+            .join(", ");
+
+        mensagemModalDescarteParticipantes.textContent =
+            `Existem dados preenchidos que serão perdidos ao reduzir a quantidade (${listaNomes}). Deseja descartar esses participantes?`;
+    }
+
+    modalConfirmarDescarteParticipantes.classList.remove("hidden");
+
+    if (btnCancelarDescarteParticipantes) {
+        btnCancelarDescarteParticipantes.focus();
+    }
+}
+
+function fecharModalDescarteParticipantes(confirmado) {
+    if (!modalConfirmarDescarteParticipantes) {
+        confirmacaoDescartePendente = null;
+        return;
+    }
+
+    const pendencia = confirmacaoDescartePendente;
+    confirmacaoDescartePendente = null;
+
+    modalConfirmarDescarteParticipantes.classList.add("hidden");
+
+    if (confirmado && pendencia) {
+        aplicarQuantidadeParticipantes(pendencia.novaQuantidade);
+        limparErroCampoParticipantes(quantidadeParticipantes);
+    } else if (quantidadeParticipantes) {
+        quantidadeParticipantes.value =
+            quantidadeParticipantesAtual > 0
+                ? String(quantidadeParticipantesAtual)
+                : "";
+        limparErroCampoParticipantes(quantidadeParticipantes);
+    }
+
+    if (quantidadeParticipantes) {
+        quantidadeParticipantes.focus();
+    }
+}
+
+function processarReducaoParticipantes(novaQuantidade) {
+    if (!listaParticipantesAlteracao) {
+        return;
+    }
+
+    const blocosAtuais = Array.from(
+        listaParticipantesAlteracao.querySelectorAll(
+            "[data-participante-bloco]"
+        )
+    );
+
+    const indicesComDados = [];
+
+    for (let i = novaQuantidade; i < blocosAtuais.length; i += 1) {
+        if (blocoParticipanteTemDados(blocosAtuais[i])) {
+            indicesComDados.push(i + 1);
+        }
+    }
+
+    if (indicesComDados.length > 0) {
+        abrirModalDescarteParticipantes(
+            novaQuantidade,
+            indicesComDados
+        );
+        return;
+    }
+
+    aplicarQuantidadeParticipantes(novaQuantidade);
+}
+
+function interpretarQuantidadeParticipantes(valorBruto) {
+    const texto = String(valorBruto || "").trim();
+
+    if (texto === "") {
+        return {
+            vazio: true,
+            valido: false,
+            valor: null,
+            mensagem: "Informe a quantidade total de participantes."
+        };
+    }
+
+    if (!/^\d+$/.test(texto)) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "Informe um número inteiro maior que zero."
+        };
+    }
+
+    const numero = Number.parseInt(texto, 10);
+
+    if (!Number.isInteger(numero) || numero <= 0) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "Informe um número inteiro maior que zero."
+        };
+    }
+
+    return {
+        vazio: false,
+        valido: true,
+        valor: numero,
+        mensagem: ""
+    };
+}
+
+function atualizarQuantidadeParticipantesPorEntrada(imediato) {
+    if (!quantidadeParticipantes) {
+        return;
+    }
+
+    clearTimeout(timerReducaoParticipantes);
+
+    const texto = quantidadeParticipantes.value.trim();
+    const analise = interpretarQuantidadeParticipantes(texto);
+
+    if (analise.vazio) {
+        if (imediato) {
+            if (quantidadeParticipantesAtual > 0) {
+                definirErroCampoParticipantes(
+                    quantidadeParticipantes,
+                    "Informe a quantidade total de participantes (mínimo 1)."
+                );
+            } else {
+                limparErroCampoParticipantes(quantidadeParticipantes);
+            }
+        } else {
+            limparErroCampoParticipantes(quantidadeParticipantes);
+        }
+        return;
+    }
+
+    if (!analise.valido) {
+        definirErroCampoParticipantes(
+            quantidadeParticipantes,
+            analise.mensagem
+        );
+        return;
+    }
+
+    limparErroCampoParticipantes(quantidadeParticipantes);
+
+    const novaQuantidade = analise.valor;
+
+    if (novaQuantidade === quantidadeParticipantesAtual) {
+        return;
+    }
+
+    if (novaQuantidade > quantidadeParticipantesAtual) {
+        aplicarQuantidadeParticipantes(novaQuantidade);
+        return;
+    }
+
+    if (imediato) {
+        processarReducaoParticipantes(novaQuantidade);
+        return;
+    }
+
+    timerReducaoParticipantes = setTimeout(() => {
+        if (confirmacaoDescartePendente) {
+            return;
+        }
+        processarReducaoParticipantes(novaQuantidade);
+    }, 650);
+}
+
+function atualizarCamposCondicionaisParticipante(selectTipo) {
+    const bloco = selectTipo.closest("[data-participante-bloco]");
+
+    if (!bloco) {
+        return;
+    }
+
+    const grupoConselho = bloco.querySelector("[data-grupo-conselho]");
+    const grupoCnpj = bloco.querySelector("[data-grupo-cnpj]");
+    const tipo = selectTipo.value;
+
+    if (tipo === "beneficiario") {
+        if (grupoConselho) {
+            grupoConselho.classList.remove("hidden");
+        }
+        if (grupoCnpj) {
+            grupoCnpj.classList.add("hidden");
+            limparCamposDinamicos(grupoCnpj);
+        }
+        return;
+    }
+
+    if (tipo === "empresa") {
+        if (grupoCnpj) {
+            grupoCnpj.classList.remove("hidden");
+        }
+        if (grupoConselho) {
+            grupoConselho.classList.add("hidden");
+            limparCamposDinamicos(grupoConselho);
+        }
+        return;
+    }
+
+    if (grupoConselho) {
+        grupoConselho.classList.add("hidden");
+        limparCamposDinamicos(grupoConselho);
+    }
+
+    if (grupoCnpj) {
+        grupoCnpj.classList.add("hidden");
+        limparCamposDinamicos(grupoCnpj);
+    }
+}
+
+function validarComposicaoAlteracaoParticipantes() {
+    if (!formAlteracaoParticipantes) {
+        return false;
+    }
+
+    let formularioValido = true;
+    let primeiroCampoInvalido = null;
+
+    function registrarErro(campo, mensagem) {
+        definirErroCampoParticipantes(campo, mensagem);
+        formularioValido = false;
+        if (!primeiroCampoInvalido) {
+            primeiroCampoInvalido = campo;
+        }
+    }
+
+    if (
+        !codigoConcurParticipantes ||
+        codigoConcurParticipantes.value.trim() === ""
+    ) {
+        registrarErro(
+            codigoConcurParticipantes,
+            "Informe o código CONCUR do lançamento."
+        );
+    } else {
+        limparErroCampoParticipantes(codigoConcurParticipantes);
+    }
+
+    clearTimeout(timerReducaoParticipantes);
+
+    const analiseQuantidade = interpretarQuantidadeParticipantes(
+        quantidadeParticipantes ? quantidadeParticipantes.value : ""
+    );
+
+    if (!analiseQuantidade.valido) {
+        registrarErro(
+            quantidadeParticipantes,
+            analiseQuantidade.mensagem
+        );
+    } else {
+        limparErroCampoParticipantes(quantidadeParticipantes);
+
+        if (analiseQuantidade.valor > quantidadeParticipantesAtual) {
+            aplicarQuantidadeParticipantes(analiseQuantidade.valor);
+        } else if (analiseQuantidade.valor < quantidadeParticipantesAtual) {
+            processarReducaoParticipantes(analiseQuantidade.valor);
+            if (confirmacaoDescartePendente) {
+                return false;
+            }
+        }
+    }
+
+    const blocos = listaParticipantesAlteracao
+        ? Array.from(
+            listaParticipantesAlteracao.querySelectorAll(
+                "[data-participante-bloco]"
+            )
+        )
+        : [];
+
+    if (analiseQuantidade.valido && blocos.length !== analiseQuantidade.valor) {
+        registrarErro(
+            quantidadeParticipantes,
+            "A quantidade de participantes não corresponde aos blocos exibidos."
+        );
+    }
+
+    blocos.forEach((bloco) => {
+        const campoBeneficiario = bloco.querySelector(
+            '[data-campo-participante="beneficiario"]'
+        );
+        const campoTipoParticipante = bloco.querySelector(
+            '[data-campo-participante="tipoParticipante"]'
+        );
+        const campoNumeroConselho = bloco.querySelector(
+            '[data-campo-participante="numeroConselho"]'
+        );
+        const campoEstadoConselho = bloco.querySelector(
+            '[data-campo-participante="estadoConselho"]'
+        );
+        const campoCnpj = bloco.querySelector(
+            '[data-campo-participante="cnpj"]'
+        );
+        const campoUf = bloco.querySelector(
+            '[data-campo-participante="uf"]'
+        );
+        const campoValor = bloco.querySelector(
+            '[data-campo-participante="valor"]'
+        );
+        const campoTipoDespesa = bloco.querySelector(
+            '[data-campo-participante="tipoDespesa"]'
+        );
+        const campoData = bloco.querySelector(
+            '[data-campo-participante="data"]'
+        );
+
+        if (!campoBeneficiario || campoBeneficiario.value.trim() === "") {
+            registrarErro(
+                campoBeneficiario,
+                "Informe o nome do beneficiário."
+            );
+        } else {
+            limparErroCampoParticipantes(campoBeneficiario);
+        }
+
+        const tipoParticipante = campoTipoParticipante
+            ? campoTipoParticipante.value.trim()
+            : "";
+
+        if (tipoParticipante === "") {
+            registrarErro(
+                campoTipoParticipante,
+                "Selecione o tipo de participante."
+            );
+        } else {
+            limparErroCampoParticipantes(campoTipoParticipante);
+        }
+
+        if (tipoParticipante === "beneficiario") {
+            if (
+                !campoNumeroConselho ||
+                campoNumeroConselho.value.trim() === ""
+            ) {
+                registrarErro(
+                    campoNumeroConselho,
+                    "Informe o número do conselho."
+                );
+            } else {
+                limparErroCampoParticipantes(campoNumeroConselho);
+            }
+
+            if (
+                !campoEstadoConselho ||
+                campoEstadoConselho.value.trim() === ""
+            ) {
+                registrarErro(
+                    campoEstadoConselho,
+                    "Selecione a UF do conselho."
+                );
+            } else {
+                limparErroCampoParticipantes(campoEstadoConselho);
+            }
+        } else if (tipoParticipante === "empresa") {
+            if (!campoCnpj || campoCnpj.value.trim() === "") {
+                registrarErro(
+                    campoCnpj,
+                    "Informe o CNPJ."
+                );
+            } else {
+                limparErroCampoParticipantes(campoCnpj);
+            }
+        }
+
+        if (!campoUf || campoUf.value.trim() === "") {
+            registrarErro(campoUf, "Selecione a UF.");
+        } else {
+            limparErroCampoParticipantes(campoUf);
+        }
+
+        const textoValor = campoValor ? campoValor.value.trim() : "";
+        const centavos = converterValorParaCentavos(textoValor);
+
+        if (textoValor === "") {
+            registrarErro(campoValor, "Informe o valor.");
+        } else if (centavos === null || centavos <= 0) {
+            registrarErro(
+                campoValor,
+                "O valor deve ser maior que zero."
+            );
+        } else {
+            limparErroCampoParticipantes(campoValor);
+        }
+
+        if (!campoTipoDespesa || campoTipoDespesa.value.trim() === "") {
+            registrarErro(
+                campoTipoDespesa,
+                "Selecione o tipo de despesa."
+            );
+        } else {
+            limparErroCampoParticipantes(campoTipoDespesa);
+        }
+
+        if (!campoData || campoData.value.trim() === "") {
+            registrarErro(campoData, "Informe a data.");
+        } else {
+            limparErroCampoParticipantes(campoData);
+        }
+    });
+
+    if (
+        !justificativaParticipantes ||
+        justificativaParticipantes.value.trim() === ""
+    ) {
+        registrarErro(
+            justificativaParticipantes,
+            "Informe a justificativa da alteração."
+        );
+    } else {
+        limparErroCampoParticipantes(justificativaParticipantes);
+    }
+
+    if (!formularioValido && primeiroCampoInvalido) {
+        primeiroCampoInvalido.focus();
+    }
+
+    return formularioValido;
+}
+
+function obterResumoAlteracaoParticipantes() {
+    const blocos = listaParticipantesAlteracao
+        ? Array.from(
+            listaParticipantesAlteracao.querySelectorAll(
+                "[data-participante-bloco]"
+            )
+        )
+        : [];
+
+    return {
+        solicitante: campoSolicitante ? campoSolicitante.value.trim() : "",
+        dataSolicitacao: campoDataSolicitacao
+            ? campoDataSolicitacao.value
+            : "",
+        tipoAlteracao: "alteracao_participantes",
+        codigoConcur: codigoConcurParticipantes
+            ? codigoConcurParticipantes.value.trim()
+            : "",
+        quantidadeParticipantes: blocos.length,
+        participantes: blocos.map((bloco, indice) => {
+            const tipoParticipante =
+                bloco.querySelector('[data-campo-participante="tipoParticipante"]')
+                    ?.value || "";
+
+            const dados = {
+                ordem: indice + 1,
+                beneficiario:
+                    bloco
+                        .querySelector('[data-campo-participante="beneficiario"]')
+                        ?.value.trim() || "",
+                tipoParticipante: tipoParticipante,
+                uf:
+                    bloco.querySelector('[data-campo-participante="uf"]')
+                        ?.value || "",
+                valor:
+                    bloco
+                        .querySelector('[data-campo-participante="valor"]')
+                        ?.value.trim() || "",
+                tipoDespesa:
+                    bloco
+                        .querySelector('[data-campo-participante="tipoDespesa"]')
+                        ?.value || "",
+                data:
+                    bloco.querySelector('[data-campo-participante="data"]')
+                        ?.value || ""
+            };
+
+            if (tipoParticipante === "beneficiario") {
+                dados.numeroConselho =
+                    bloco
+                        .querySelector('[data-campo-participante="numeroConselho"]')
+                        ?.value.trim() || "";
+                dados.estadoConselho =
+                    bloco
+                        .querySelector('[data-campo-participante="estadoConselho"]')
+                        ?.value || "";
+            } else if (tipoParticipante === "empresa") {
+                dados.cnpj =
+                    bloco
+                        .querySelector('[data-campo-participante="cnpj"]')
+                        ?.value.trim() || "";
+            }
+
+            return dados;
+        }),
+        justificativa: justificativaParticipantes
+            ? justificativaParticipantes.value.trim()
+            : ""
+    };
+}
+
+if (quantidadeParticipantes) {
+    quantidadeParticipantes.addEventListener("input", () => {
+        atualizarQuantidadeParticipantesPorEntrada(false);
+    });
+
+    quantidadeParticipantes.addEventListener("change", () => {
+        atualizarQuantidadeParticipantesPorEntrada(true);
+    });
+
+    quantidadeParticipantes.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            atualizarQuantidadeParticipantesPorEntrada(true);
+        }
+    });
+}
+
+if (formAlteracaoParticipantes) {
+    formAlteracaoParticipantes.addEventListener("input", (event) => {
+        const campo = event.target.closest("input, select, textarea");
+
+        if (!campo || campo === quantidadeParticipantes) {
+            return;
+        }
+
+        if (campo.value.trim() !== "") {
+            limparErroCampoParticipantes(campo);
+        }
+    });
+
+    formAlteracaoParticipantes.addEventListener("change", (event) => {
+        const campo = event.target.closest("input, select, textarea");
+
+        if (!campo || campo === quantidadeParticipantes) {
+            return;
+        }
+
+        if (campo.value.trim() !== "") {
+            limparErroCampoParticipantes(campo);
+        }
+    });
+}
+
+if (listaParticipantesAlteracao) {
+    listaParticipantesAlteracao.addEventListener("change", (event) => {
+        const selectTipo = event.target.closest(
+            '[data-campo-participante="tipoParticipante"]'
+        );
+
+        if (!selectTipo) {
+            return;
+        }
+
+        atualizarCamposCondicionaisParticipante(selectTipo);
+    });
+
+    listaParticipantesAlteracao.addEventListener("input", (event) => {
+        const campoCnpj = event.target.closest(
+            '[data-campo-participante="cnpj"]'
+        );
+
+        if (campoCnpj) {
+            campoCnpj.value = formatarMascaraCnpj(campoCnpj.value);
+            return;
+        }
+
+        const campoValor = event.target.closest(
+            '[data-campo-participante="valor"]'
+        );
+
+        if (campoValor) {
+            const valorFormatado = formatarMascaraValor(campoValor.value);
+            campoValor.value = valorFormatado;
+
+            if (valorFormatado === "") {
+                delete campoValor.dataset.centavos;
+            } else {
+                const centavos = converterValorParaCentavos(valorFormatado);
+                campoValor.dataset.centavos =
+                    centavos !== null ? String(centavos) : "";
+            }
+        }
+    });
+}
+
+if (btnCancelarDescarteParticipantes) {
+    btnCancelarDescarteParticipantes.addEventListener("click", () => {
+        fecharModalDescarteParticipantes(false);
+    });
+}
+
+if (btnConfirmarDescarteParticipantes) {
+    btnConfirmarDescarteParticipantes.addEventListener("click", () => {
+        fecharModalDescarteParticipantes(true);
+    });
+}
+
+if (modalConfirmarDescarteParticipantes) {
+    modalConfirmarDescarteParticipantes.addEventListener("click", (event) => {
+        if (event.target === modalConfirmarDescarteParticipantes) {
+            fecharModalDescarteParticipantes(false);
+        }
+    });
+}
+
+document.addEventListener("keydown", (event) => {
+    if (
+        event.key === "Escape" &&
+        modalConfirmarDescarteParticipantes &&
+        !modalConfirmarDescarteParticipantes.classList.contains("hidden")
+    ) {
+        fecharModalDescarteParticipantes(false);
+    }
+});
