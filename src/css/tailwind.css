@@ -530,7 +530,7 @@
   }
 
   /* Botão Remover Linha injetado dinamicamente pelo JS em linhas clonadas */
-  .card-ajuste.relative > div.absolute:first-child > button[type="button"] {
+  .card-ajuste.relative .btn-remover-linha-dinamica {
     min-height: 48px;
     font-size: 14.5px;
     padding: 10px 16px;

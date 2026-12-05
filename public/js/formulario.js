@@ -145,10 +145,30 @@ function atualizarStepper(etapa) {
     });
 }
 
+function ocultarAvisoConfirmacaoRevisao() {
+    if (avisoConfirmacaoRevisao) {
+        avisoConfirmacaoRevisao.classList.add("hidden");
+    }
+}
+
+function mostrarAvisoConfirmacaoRevisao() {
+    if (!avisoConfirmacaoRevisao) {
+        return;
+    }
+
+    avisoConfirmacaoRevisao.classList.remove("hidden");
+    avisoConfirmacaoRevisao.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
 function irParaEtapa(etapa, opcoes = {}) {
     const { rolar = true } = opcoes;
 
     etapaAtual = etapa;
+
+    ocultarAvisoConfirmacaoRevisao();
 
     if (etapaIdentificacao) {
         etapaIdentificacao.classList.toggle("hidden", etapa !== 1);
@@ -160,6 +180,10 @@ function irParaEtapa(etapa, opcoes = {}) {
 
     if (etapaRevisao) {
         etapaRevisao.classList.toggle("hidden", etapa !== 3);
+    }
+
+    if (etapa === 3) {
+        renderizarResumoRevisao();
     }
 
     atualizarStepper(etapa);
@@ -286,7 +310,682 @@ function avancarParaRevisao() {
 }
 
 function voltarParaPreenchimento() {
+    ocultarAvisoConfirmacaoRevisao();
     irParaEtapa(2);
+}
+
+// ======================================================
+// ETAPA 4 - TELA DE REVISÃO DA SOLICITAÇÃO
+// ======================================================
+
+const ROTULOS_TIPO_ALTERACAO_REVISAO = {
+    correcao_informacoes: "Correção de informações",
+    alteracao_participantes: "Alteração de participantes"
+};
+
+const ROTULOS_CAMPO_CORRECAO_REVISAO = {
+    beneficiario: "Nome do Beneficiário",
+    conselho: "Conselho de Classe",
+    cnpj: "CNPJ",
+    uf: "UF",
+    valor: "Valor",
+    tipoDespesa: "Tipo de Despesa",
+    tipoParticipante: "Tipo de Participante",
+    data: "Data"
+};
+
+const ROTULOS_TIPO_PARTICIPANTE_REVISAO = {
+    beneficiario: "Beneficiário",
+    empresa: "Empresa"
+};
+
+const ROTULOS_TIPO_DESPESA_REVISAO = {
+    aulas_palestras_consultorias: "Aulas, Palestras e Consultorias",
+    brindes: "Brindes",
+    educacao_continuada: "Educação Continuada",
+    hospedagens: "Hospedagens",
+    inscricoes_eventos: "Inscrições em Eventos",
+    refeicoes: "Refeições",
+    transportes_passagens: "Transportes / Passagens",
+    brindes_presentes: "Brindes / Presentes"
+};
+
+function formatarMoedaBrlRevisao(centavos) {
+    if (!Number.isInteger(centavos)) {
+        return "—";
+    }
+
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    }).format(centavos / 100);
+}
+
+function formatarDataBrasileiraRevisao(valorIso) {
+    const texto = String(valorIso || "").trim();
+    if (!texto) {
+        return "—";
+    }
+
+    const matchIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+    if (matchIso) {
+        return `${matchIso[3]}/${matchIso[2]}/${matchIso[1]}`;
+    }
+
+    return texto;
+}
+
+function formatarDataHoraBrasileiraRevisao(valorDatetime) {
+    const texto = String(valorDatetime || "").trim();
+    if (!texto) {
+        return "—";
+    }
+
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(texto);
+    if (match) {
+        return `${match[3]}/${match[2]}/${match[1]} às ${match[4]}:${match[5]}`;
+    }
+
+    return formatarDataBrasileiraRevisao(texto);
+}
+
+function formatarCnpjRevisao(cnpjSemMascara) {
+    const texto = String(cnpjSemMascara || "").trim();
+    if (!texto) {
+        return "—";
+    }
+
+    return formatarMascaraCnpj(texto);
+}
+
+function obterRotuloTipoDespesaRevisao(valor) {
+    return ROTULOS_TIPO_DESPESA_REVISAO[valor] || valor || "—";
+}
+
+function obterRotuloTipoParticipanteRevisao(valor) {
+    return ROTULOS_TIPO_PARTICIPANTE_REVISAO[valor] || valor || "—";
+}
+
+function criarElementoTexto(tag, className, texto) {
+    const elemento = document.createElement(tag);
+    if (className) {
+        elemento.className = className;
+    }
+    if (texto !== undefined && texto !== null) {
+        elemento.textContent = String(texto);
+    }
+    return elemento;
+}
+
+function criarBlocoDadoResumo(rotulo, valor, opcoes = {}) {
+    const {
+        destaque = false,
+        tabular = false,
+        multilinha = false
+    } = opcoes;
+
+    const container = criarElementoTexto(
+        "div",
+        destaque
+            ? "min-w-0 rounded-[10px] border-[1px] border-solid border-[#93aefc] bg-[#f8faff] px-[14px] py-[12px]"
+            : "min-w-0 rounded-[10px] border-[1px] border-solid border-[#dbe3ef] bg-[#ffffff] px-[14px] py-[12px]"
+    );
+
+    const elRotulo = criarElementoTexto(
+        "span",
+        "block text-[12px] leading-[1.35] font-semibold tracking-[0.01em] text-[#475569]",
+        rotulo
+    );
+
+    const classesValor = [
+        "mt-[4px] block text-[15px] leading-[1.45] text-[#0f172a] break-words",
+        destaque ? "font-bold text-[#163bd7]" : "font-semibold",
+        tabular ? "tabular-nums" : "",
+        multilinha ? "whitespace-pre-wrap" : ""
+    ].filter(Boolean).join(" ");
+
+    const textoValor =
+        valor !== undefined && valor !== null && String(valor).trim() !== ""
+            ? String(valor)
+            : "—";
+
+    const elValor = criarElementoTexto("span", classesValor, textoValor);
+
+    container.appendChild(elRotulo);
+    container.appendChild(elValor);
+    return container;
+}
+
+function renderizarResumoCorrecaoInformacoes(lote) {
+    const fragmento = document.createDocumentFragment();
+
+    // Cartão de visão geral
+    const cardResumoGeral = criarElementoTexto(
+        "div",
+        "rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#f8fafc] p-[16px] md:p-[20px]"
+    );
+
+    const tituloGeral = criarElementoTexto(
+        "h3",
+        "m-0 mb-[14px] text-[14px] leading-[1.35] font-bold tracking-[0.02em] text-[#334155]",
+        "RESUMO GERAL DA SOLICITAÇÃO"
+    );
+    cardResumoGeral.appendChild(tituloGeral);
+
+    const gridGeral = criarElementoTexto(
+        "div",
+        "grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-4"
+    );
+
+    const qtdLinhas = lote.registros.length;
+    const textoQtdLinhas =
+        qtdLinhas === 1 ? "1 linha" : `${qtdLinhas} linhas`;
+
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Tipo de alteração",
+            ROTULOS_TIPO_ALTERACAO_REVISAO[lote.tipoAlteracao] || "Correção de informações",
+            { destaque: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo("Quantidade de linhas", textoQtdLinhas, { tabular: true })
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Solicitante",
+            lote.solicitante || "Preenchimento automático"
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Data da solicitação",
+            formatarDataHoraBrasileiraRevisao(lote.dataSolicitacao),
+            { tabular: true }
+        )
+    );
+
+    cardResumoGeral.appendChild(gridGeral);
+    fragmento.appendChild(cardResumoGeral);
+
+    // Cartões por linha de correção
+    const listaCardsLinhas = criarElementoTexto("div", "flex flex-col gap-[16px]");
+
+    lote.registros.forEach((registro, indice) => {
+        const numeroLinha = registro.registro || (indice + 1);
+        const cardLinha = criarElementoTexto(
+            "article",
+            "rounded-[12px] border-[1px] border-solid border-[#cbd5e1] bg-[#f8fafc] p-[16px] md:p-[20px]"
+        );
+
+        // Cabeçalho do card da linha
+        const cabecalho = criarElementoTexto(
+            "div",
+            "mb-[16px] flex flex-wrap items-center justify-between gap-[10px] border-0 border-b-[1px] border-solid border-[#dbe3ef] pb-[12px]"
+        );
+
+        const grupoTitulo = criarElementoTexto("div", "flex flex-wrap items-center gap-[10px]");
+        const badgeLinha = criarElementoTexto(
+            "span",
+            "inline-flex h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-[8px] bg-[#163bd7] px-[8px] text-[13.5px] font-bold text-[#ffffff] tabular-nums",
+            `#${numeroLinha}`
+        );
+        const tituloLinha = criarElementoTexto(
+            "h3",
+            "m-0 text-[16px] leading-[1.35] font-bold text-[#0f172a]",
+            `Linha ${numeroLinha}`
+        );
+        grupoTitulo.appendChild(badgeLinha);
+        grupoTitulo.appendChild(tituloLinha);
+
+        const badgeCodigo = criarElementoTexto(
+            "div",
+            "rounded-[8px] border-[1px] border-solid border-[#c7d6ff] bg-[#eef3ff] px-[12px] py-[6px] text-[13.5px] font-bold text-[#163bd7] tabular-nums",
+            `Código CONCUR: ${registro.codigoConcur || "—"}`
+        );
+
+        cabecalho.appendChild(grupoTitulo);
+        cabecalho.appendChild(badgeCodigo);
+        cardLinha.appendChild(cabecalho);
+
+        // Campos selecionados para correção
+        const chavesSelecionadas = Object.keys(registro.correcoes || {});
+        const blocoCamposSelecionados = criarElementoTexto("div", "mb-[14px]");
+        const rotuloCampos = criarElementoTexto(
+            "span",
+            "block mb-[8px] text-[12px] leading-[1.35] font-semibold tracking-[0.01em] text-[#475569]",
+            "Campos selecionados para correção"
+        );
+        blocoCamposSelecionados.appendChild(rotuloCampos);
+
+        const listaTags = criarElementoTexto("div", "flex flex-wrap gap-[8px]");
+        chavesSelecionadas.forEach((chave) => {
+            const rotulo = ROTULOS_CAMPO_CORRECAO_REVISAO[chave] || chave;
+            const tag = criarElementoTexto(
+                "span",
+                "inline-flex items-center rounded-[8px] border-[1px] border-solid border-[#c7d6ff] bg-[#ffffff] px-[10px] py-[5px] text-[13px] font-semibold text-[#163bd7]",
+                rotulo
+            );
+            listaTags.appendChild(tag);
+        });
+        blocoCamposSelecionados.appendChild(listaTags);
+        cardLinha.appendChild(blocoCamposSelecionados);
+
+        // Novos valores informados (somente os campos selecionados)
+        const rotuloNovosValores = criarElementoTexto(
+            "span",
+            "block mb-[8px] text-[12px] leading-[1.35] font-semibold tracking-[0.01em] text-[#475569]",
+            "Novos valores informados"
+        );
+        cardLinha.appendChild(rotuloNovosValores);
+
+        const gridValores = criarElementoTexto(
+            "div",
+            "grid grid-cols-1 gap-[12px] md:grid-cols-2"
+        );
+
+        const correcoes = registro.correcoes || {};
+
+        if ("beneficiario" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo("Novo Nome do Beneficiário", correcoes.beneficiario)
+            );
+        }
+
+        if ("conselho" in correcoes && correcoes.conselho) {
+            const numero = correcoes.conselho.numeroConselho || "";
+            const ufConselho = correcoes.conselho.estadoConselho || "";
+            const textoConselho =
+                numero && ufConselho ? `${numero} - ${ufConselho}` : (numero || ufConselho || "—");
+
+            gridValores.appendChild(
+                criarBlocoDadoResumo("Novo Conselho de Classe", textoConselho, { tabular: true })
+            );
+        }
+
+        if ("cnpj" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo(
+                    "Novo CNPJ",
+                    formatarCnpjRevisao(correcoes.cnpj),
+                    { tabular: true }
+                )
+            );
+        }
+
+        if ("uf" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo("Nova UF", correcoes.uf)
+            );
+        }
+
+        if ("valor" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo(
+                    "Novo Valor",
+                    formatarMoedaBrlRevisao(correcoes.valor),
+                    { tabular: true }
+                )
+            );
+        }
+
+        if ("tipoDespesa" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo(
+                    "Novo Tipo de Despesa",
+                    obterRotuloTipoDespesaRevisao(correcoes.tipoDespesa)
+                )
+            );
+        }
+
+        if ("tipoParticipante" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo(
+                    "Novo Tipo de Participante",
+                    obterRotuloTipoParticipanteRevisao(correcoes.tipoParticipante)
+                )
+            );
+        }
+
+        if ("data" in correcoes) {
+            gridValores.appendChild(
+                criarBlocoDadoResumo(
+                    "Nova Data",
+                    formatarDataBrasileiraRevisao(correcoes.data),
+                    { tabular: true }
+                )
+            );
+        }
+
+        cardLinha.appendChild(gridValores);
+
+        // Justificativa da linha
+        const blocoJustificativa = criarElementoTexto("div", "mt-[14px]");
+        blocoJustificativa.appendChild(
+            criarBlocoDadoResumo("Justificativa", registro.justificativa, {
+                multilinha: true
+            })
+        );
+        cardLinha.appendChild(blocoJustificativa);
+
+        listaCardsLinhas.appendChild(cardLinha);
+    });
+
+    fragmento.appendChild(listaCardsLinhas);
+    return fragmento;
+}
+
+function renderizarResumoAlteracaoParticipantes(solicitacao) {
+    const fragmento = document.createDocumentFragment();
+
+    // Cartão de dados principais do lançamento
+    const cardResumoGeral = criarElementoTexto(
+        "div",
+        "rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#f8fafc] p-[16px] md:p-[20px]"
+    );
+
+    const tituloGeral = criarElementoTexto(
+        "h3",
+        "m-0 mb-[14px] text-[14px] leading-[1.35] font-bold tracking-[0.02em] text-[#334155]",
+        "RESUMO DO LANÇAMENTO"
+    );
+    cardResumoGeral.appendChild(tituloGeral);
+
+    const gridGeral = criarElementoTexto(
+        "div",
+        "grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-3"
+    );
+
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Tipo de alteração",
+            ROTULOS_TIPO_ALTERACAO_REVISAO[solicitacao.tipoAlteracao] || "Alteração de participantes",
+            { destaque: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Código CONCUR do lançamento",
+            solicitacao.codigoConcur,
+            { tabular: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Valor Total do Lançamento",
+            formatarMoedaBrlRevisao(solicitacao.valorTotal),
+            { destaque: true, tabular: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Quantidade de participantes",
+            solicitacao.quantidadeParticipantes === 1
+                ? "1 participante"
+                : `${solicitacao.quantidadeParticipantes} participantes`,
+            { tabular: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Solicitante",
+            solicitacao.solicitante || "Preenchimento automático"
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Data da solicitação",
+            formatarDataHoraBrasileiraRevisao(solicitacao.dataSolicitacao),
+            { tabular: true }
+        )
+    );
+
+    cardResumoGeral.appendChild(gridGeral);
+    fragmento.appendChild(cardResumoGeral);
+
+    // Participantes em cards
+    const listaParticipantes = criarElementoTexto("div", "flex flex-col gap-[16px]");
+
+    solicitacao.participantes.forEach((participante, indice) => {
+        const numeroParticipante = participante.numero || (indice + 1);
+        const cardParticipante = criarElementoTexto(
+            "article",
+            "rounded-[12px] border-[1px] border-solid border-[#cbd5e1] bg-[#f8fafc] p-[16px] md:p-[20px]"
+        );
+
+        const cabecalho = criarElementoTexto(
+            "div",
+            "mb-[16px] flex flex-wrap items-center justify-between gap-[10px] border-0 border-b-[1px] border-solid border-[#dbe3ef] pb-[12px]"
+        );
+
+        const grupoTitulo = criarElementoTexto("div", "flex flex-wrap items-center gap-[10px]");
+        const badgeNumero = criarElementoTexto(
+            "span",
+            "inline-flex h-[32px] min-w-[32px] shrink-0 items-center justify-center rounded-[8px] bg-[#163bd7] px-[8px] text-[13.5px] font-bold text-[#ffffff] tabular-nums",
+            String(numeroParticipante)
+        );
+        const tituloParticipante = criarElementoTexto(
+            "h3",
+            "m-0 text-[16px] leading-[1.35] font-bold text-[#0f172a] break-words",
+            `Participante ${numeroParticipante}`
+        );
+        grupoTitulo.appendChild(badgeNumero);
+        grupoTitulo.appendChild(tituloParticipante);
+
+        const badgeValor = criarElementoTexto(
+            "div",
+            "rounded-[8px] border-[1px] border-solid border-[#c7d6ff] bg-[#eef3ff] px-[12px] py-[6px] text-[13.5px] font-bold text-[#163bd7] tabular-nums",
+            `Valor calculado: ${formatarMoedaBrlRevisao(participante.valor)}`
+        );
+
+        cabecalho.appendChild(grupoTitulo);
+        cabecalho.appendChild(badgeValor);
+        cardParticipante.appendChild(cabecalho);
+
+        const gridDados = criarElementoTexto(
+            "div",
+            "grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-3"
+        );
+
+        gridDados.appendChild(
+            criarBlocoDadoResumo("Nome do Beneficiário", participante.nomeBeneficiario)
+        );
+        gridDados.appendChild(
+            criarBlocoDadoResumo(
+                "Tipo de Participante",
+                obterRotuloTipoParticipanteRevisao(participante.tipoParticipante)
+            )
+        );
+
+        if (participante.tipoParticipante === "beneficiario") {
+            gridDados.appendChild(
+                criarBlocoDadoResumo(
+                    "Conselho de Classe",
+                    participante.numeroConselho,
+                    { tabular: true }
+                )
+            );
+            gridDados.appendChild(
+                criarBlocoDadoResumo("UF do Conselho", participante.estadoConselho)
+            );
+        } else if (participante.tipoParticipante === "empresa") {
+            gridDados.appendChild(
+                criarBlocoDadoResumo(
+                    "CNPJ",
+                    formatarCnpjRevisao(participante.cnpj),
+                    { tabular: true }
+                )
+            );
+        }
+
+        gridDados.appendChild(criarBlocoDadoResumo("UF", participante.uf));
+        gridDados.appendChild(
+            criarBlocoDadoResumo(
+                "Valor individual calculado",
+                formatarMoedaBrlRevisao(participante.valor),
+                { destaque: true, tabular: true }
+            )
+        );
+        gridDados.appendChild(
+            criarBlocoDadoResumo(
+                "Tipo de Despesa",
+                obterRotuloTipoDespesaRevisao(participante.tipoDespesa)
+            )
+        );
+        gridDados.appendChild(
+            criarBlocoDadoResumo(
+                "Data",
+                formatarDataBrasileiraRevisao(participante.data),
+                { tabular: true }
+            )
+        );
+
+        cardParticipante.appendChild(gridDados);
+        listaParticipantes.appendChild(cardParticipante);
+    });
+
+    fragmento.appendChild(listaParticipantes);
+
+    // Justificativa geral da alteração
+    fragmento.appendChild(
+        criarBlocoDadoResumo("Justificativa da alteração", solicitacao.justificativa, {
+            multilinha: true
+        })
+    );
+
+    return fragmento;
+}
+
+function renderizarResumoRevisao() {
+    if (!conteudoRevisaoSolicitacao) {
+        return;
+    }
+
+    conteudoRevisaoSolicitacao.replaceChildren();
+    ocultarAvisoConfirmacaoRevisao();
+
+    const tipoSelecionado = document.querySelector(
+        'input[name="tipoAlteracao"]:checked'
+    )?.value || "";
+
+    if (tipoSelecionado === "correcao_informacoes") {
+        const lote = montarLoteCorrecaoInformacoes();
+        conteudoRevisaoSolicitacao.appendChild(
+            renderizarResumoCorrecaoInformacoes(lote)
+        );
+        return;
+    }
+
+    if (tipoSelecionado === "alteracao_participantes") {
+        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
+        if (solicitacao) {
+            conteudoRevisaoSolicitacao.appendChild(
+                renderizarResumoAlteracaoParticipantes(solicitacao)
+            );
+            return;
+        }
+    }
+
+    const avisoIndisponivel = criarElementoTexto(
+        "div",
+        "rounded-[12px] border-[1px] border-solid border-[#fca5a5] bg-[#fef2f2] p-[16px] text-[14px] font-medium text-[#b91c1c]",
+        "Não foi possível montar o resumo porque existem campos obrigatórios pendentes ou inválidos."
+    );
+    conteudoRevisaoSolicitacao.appendChild(avisoIndisponivel);
+}
+
+function confirmarSolicitacao() {
+    ocultarAvisoConfirmacaoRevisao();
+
+    const tipoSelecionado = document.querySelector(
+        'input[name="tipoAlteracao"]:checked'
+    )?.value || "";
+
+    if (!TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)) {
+        irParaEtapa(1);
+        avancarParaPreenchimento();
+        return false;
+    }
+
+    if (tipoSelecionado === "correcao_informacoes") {
+        const resultado = validarCorrecaoInformacoes();
+
+        if (!resultado.valido) {
+            irParaEtapa(2);
+            const primeiroInvalido = obterPrimeiroCampoInvalidoCorrecao();
+
+            if (primeiroInvalido) {
+                primeiroInvalido.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+                primeiroInvalido.focus();
+            }
+
+            return false;
+        }
+
+        const lote = montarLoteCorrecaoInformacoes();
+        const jsonLote = JSON.stringify(lote, null, 2);
+
+        console.log(
+            "Dados preparados para processamento (Correção de informações):",
+            lote
+        );
+        console.log(
+            "JSON gerado (Correção de informações):",
+            jsonLote
+        );
+
+        mostrarAvisoConfirmacaoRevisao();
+        return true;
+    }
+
+    if (tipoSelecionado === "alteracao_participantes") {
+        if (!sincronizarQuantidadeParticipantesAntesEnvio()) {
+            irParaEtapa(2);
+            return false;
+        }
+
+        const resultado = validarAlteracaoParticipantes();
+
+        if (!resultado.valido) {
+            irParaEtapa(2);
+
+            if (resultado.primeiroCampoInvalido) {
+                resultado.primeiroCampoInvalido.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+                resultado.primeiroCampoInvalido.focus();
+            }
+
+            return false;
+        }
+
+        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
+
+        if (!solicitacao) {
+            irParaEtapa(2);
+            return false;
+        }
+
+        const jsonSolicitacao = JSON.stringify(solicitacao, null, 2);
+
+        console.log(
+            "Dados preparados para processamento (Alteração de participantes):",
+            solicitacao
+        );
+        console.log(
+            "JSON gerado (Alteração de participantes):",
+            jsonSolicitacao
+        );
+
+        mostrarAvisoConfirmacaoRevisao();
+        return true;
+    }
+
+    return false;
 }
 
 
@@ -332,6 +1031,15 @@ const btnRevisarSolicitacao =
 
 const btnVoltarPreenchimento =
     document.getElementById("btnVoltarPreenchimento");
+
+const btnConfirmarSolicitacao =
+    document.getElementById("btnConfirmarSolicitacao");
+
+const conteudoRevisaoSolicitacao =
+    document.getElementById("conteudoRevisaoSolicitacao");
+
+const avisoConfirmacaoRevisao =
+    document.getElementById("avisoConfirmacaoRevisao");
 
 const formSolicitacao =
     document.getElementById("formSolicitacao");
@@ -544,6 +1252,43 @@ function atualizarIdentificadoresRegistro(card, numeroRegistro) {
             `${label.dataset.baseFor}-${numeroRegistro}`
         );
     });
+
+    const elementosComLabelledBy = card.querySelectorAll("[aria-labelledby]");
+
+    elementosComLabelledBy.forEach((elemento) => {
+        if (!elemento.dataset.baseAriaLabelledby) {
+            elemento.dataset.baseAriaLabelledby = (
+                elemento.getAttribute("aria-labelledby") || ""
+            ).replace(/-\d+$/, "");
+        }
+
+        if (elemento.dataset.baseAriaLabelledby) {
+            elemento.setAttribute(
+                "aria-labelledby",
+                `${elemento.dataset.baseAriaLabelledby}-${numeroRegistro}`
+            );
+        }
+    });
+
+    const elementosComDescribedBy = card.querySelectorAll("[aria-describedby]");
+
+    elementosComDescribedBy.forEach((elemento) => {
+        const tokensAtualizados = (elemento.getAttribute("aria-describedby") || "")
+            .split(/\s+/)
+            .map((token) => token.trim())
+            .filter(Boolean)
+            .map((token) => {
+                if (token.startsWith("erro-")) {
+                    const baseToken = token.replace(/-\d+$/, "");
+                    return `${baseToken}-${numeroRegistro}`;
+                }
+                return token;
+            });
+
+        if (tokensAtualizados.length > 0) {
+            elemento.setAttribute("aria-describedby", tokensAtualizados.join(" "));
+        }
+    });
 }
 
 
@@ -659,11 +1404,18 @@ function adicionarRegistro() {
 
     });
 
-    // Limpa eventuais indicações de erro clonadas
+    // Limpa eventuais indicações de erro e atributos ARIA clonados
     novaLinha.querySelectorAll(
         ".is-invalid"
     ).forEach((campo) => {
         campo.classList.remove("is-invalid");
+    });
+
+    novaLinha.querySelectorAll(
+        "input, select, textarea, .grupo-campos-correcao"
+    ).forEach((elemento) => {
+        elemento.removeAttribute("aria-invalid");
+        elemento.removeAttribute("aria-describedby");
     });
 
     novaLinha.querySelectorAll(
@@ -687,14 +1439,14 @@ function adicionarRegistro() {
 
     const containerBotao = document.createElement("div");
 
-    containerBotao.className = "absolute top-[18px] right-[18px] md:top-[24px] md:right-[28px]";
+    containerBotao.className = "mt-[18px] border-0 border-t-[1px] border-solid border-[#e2e8f0] pt-[16px] sm:mt-0 sm:border-t-0 sm:pt-0 sm:absolute sm:top-[18px] sm:right-[18px] md:top-[24px] md:right-[28px]";
 
     const botaoRemover = document.createElement("button");
 
     botaoRemover.type = "button";
 
     botaoRemover.className =
-        "inline-flex min-h-[46px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] border-[1px] border-solid border-[#dc2626] bg-[#ffffff] px-[14px] py-[10px] text-center text-[13.5px] leading-[1.4] font-semibold text-[#dc2626] select-none transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc2626] hover:bg-[#dc2626] hover:text-[#ffffff] focus:shadow-[0_0_0_3px_rgba(220,38,38,0.18)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]/50 active:border-[#b91c1c] active:bg-[#b91c1c] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65";
+        "btn-remover-linha-dinamica inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] border-[1px] border-solid border-[#dc2626] bg-[#ffffff] px-[16px] py-[10px] text-center text-[14.5px] leading-[1.4] font-semibold text-[#dc2626] select-none touch-manipulation transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc2626] hover:bg-[#dc2626] hover:text-[#ffffff] focus:shadow-[0_0_0_3px_rgba(220,38,38,0.18)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]/50 active:border-[#b91c1c] active:bg-[#b91c1c] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto sm:text-[13.5px]";
 
     botaoRemover.textContent = "Remover Linha";
 
@@ -708,8 +1460,8 @@ function adicionarRegistro() {
 
     containerBotao.appendChild(botaoRemover);
 
-    // Insere o botão no início do card
-    novaLinha.prepend(containerBotao);
+    // Insere abaixo da justificativa no mobile; posicionado no topo direito em sm+
+    novaLinha.appendChild(containerBotao);
 
 
     // Adiciona ao final da lista
@@ -1286,6 +2038,13 @@ if (btnVoltarPreenchimento) {
     );
 }
 
+if (btnConfirmarSolicitacao) {
+    btnConfirmarSolicitacao.addEventListener(
+        "click",
+        confirmarSolicitacao
+    );
+}
+
 
 btnAdicionar.addEventListener(
     "click",
@@ -1348,12 +2107,21 @@ function limparCamposDinamicos(containerCampo) {
         }
 
         delete campo.dataset.centavos;
+
+        const feedback =
+            campo.parentElement?.querySelector(".invalid-feedback");
+
+        limparEstadoErroElemento(campo, feedback, {
+            removerAriaInvalid: true
+        });
     });
 
     containerCampo.querySelectorAll(
         ".is-invalid"
     ).forEach((elemento) => {
         elemento.classList.remove("is-invalid");
+        elemento.removeAttribute("aria-invalid");
+        elemento.removeAttribute("aria-describedby");
     });
 
     const feedbacks = containerCampo.querySelectorAll(
@@ -1362,6 +2130,30 @@ function limparCamposDinamicos(containerCampo) {
 
     feedbacks.forEach((feedback) => {
         feedback.textContent = "";
+    });
+}
+
+function limparErroGrupoCorrecaoSeValido(card) {
+    if (!card || !validarCamposCorrecaoSelecionados(card)) {
+        return;
+    }
+
+    const grupoCampos = card.querySelector(".grupo-campos-correcao");
+    const feedbackCampos = grupoCampos
+        ? grupoCampos.parentElement.querySelector(".invalid-feedback")
+        : null;
+    const checkboxes = card.querySelectorAll(".campo-correcao");
+    const idFeedbackCampos = garantirIdFeedbackCampo(grupoCampos, feedbackCampos);
+
+    limparEstadoErroElemento(grupoCampos, feedbackCampos, {
+        idFeedback: idFeedbackCampos
+    });
+
+    checkboxes.forEach((checkbox) => {
+        limparEstadoErroElemento(checkbox, null, {
+            limparFeedback: false,
+            idFeedback: idFeedbackCampos
+        });
     });
 }
 
@@ -1380,6 +2172,8 @@ listaCorrecoesInformacoes.addEventListener(
         if (!card) {
             return;
         }
+
+        limparErroGrupoCorrecaoSeValido(card);
 
         const containerCampo = card.querySelector(
             `[data-campo="${checkbox.value}"]`
@@ -1499,6 +2293,152 @@ listaCorrecoesInformacoes.addEventListener(
     }
 );
 
+function obterChaveBaseCampoCorrecao(campo) {
+    if (!campo) {
+        return "";
+    }
+
+    return (campo.dataset.baseId || campo.id || "").replace(/-\d+$/, "");
+}
+
+function avaliarCampoIndividualCorrecao(campo) {
+    const chave = obterChaveBaseCampoCorrecao(campo);
+    const valor = campo ? campo.value : "";
+
+    if (chave === "codigoLinha") {
+        if (!validarCodigoConcur(valor)) {
+            return {
+                valido: false,
+                mensagem: "O Código CONCUR é obrigatório."
+            };
+        }
+
+        if (!validarFormatoCodigoConcur(valor)) {
+            return {
+                valido: false,
+                mensagem: "Código CONCUR inválido. Utilize o formato KNK7YI-1.1."
+            };
+        }
+
+        return { valido: true, mensagem: "" };
+    }
+
+    if (chave === "justificativaCorrecao") {
+        if (!validarJustificativa(valor)) {
+            return {
+                valido: false,
+                mensagem: "Informe a justificativa da correção."
+            };
+        }
+
+        return { valido: true, mensagem: "" };
+    }
+
+    if (chave === "novoBeneficiario") {
+        if (!validarNomeBeneficiario(valor)) {
+            return {
+                valido: false,
+                mensagem: "Informe o novo nome do beneficiário."
+            };
+        }
+
+        return { valido: true, mensagem: "" };
+    }
+
+    if (chave === "novoNumeroConselho") {
+        return validarNumeroConselho(valor);
+    }
+
+    if (chave === "novoEstadoConselho") {
+        if (valor.trim() === "" || !validarEstado(valor)) {
+            return {
+                valido: false,
+                mensagem: "Selecione a nova UF do conselho."
+            };
+        }
+
+        return { valido: true, mensagem: "" };
+    }
+
+    if (chave === "novoCnpj") {
+        return avaliarCnpj(valor);
+    }
+
+    if (chave === "novaUf") {
+        return avaliarNovaUf(valor);
+    }
+
+    if (chave === "novoValorCorrecao") {
+        return avaliarNovoValor(valor);
+    }
+
+    if (chave === "novoTipoDespesa") {
+        return avaliarNovoTipoDespesa(valor);
+    }
+
+    if (chave === "novoTipoParticipante") {
+        return avaliarNovoTipoParticipante(valor);
+    }
+
+    if (chave === "novaData") {
+        const badInput = Boolean(
+            campo &&
+            campo.validity &&
+            campo.validity.badInput
+        );
+        return avaliarNovaData(valor, badInput);
+    }
+
+    return null;
+}
+
+function limparErroCampoCorrecaoSeValido(campo) {
+    if (!campo || !campo.classList.contains("is-invalid")) {
+        return;
+    }
+
+    const resultado = avaliarCampoIndividualCorrecao(campo);
+
+    if (!resultado) {
+        return;
+    }
+
+    const feedback =
+        campo.parentElement?.querySelector(".invalid-feedback");
+
+    if (resultado.valido) {
+        limparEstadoErroElemento(campo, feedback);
+    } else {
+        aplicarEstadoErroElemento(campo, feedback, resultado.mensagem);
+    }
+}
+
+listaCorrecoesInformacoes.addEventListener(
+    "input",
+    function (event) {
+        const campo = event.target.closest("input, select, textarea");
+
+        if (!campo || campo.classList.contains("campo-correcao")) {
+            return;
+        }
+
+        limparErroCampoCorrecaoSeValido(campo);
+    }
+);
+
+listaCorrecoesInformacoes.addEventListener(
+    "change",
+    function (event) {
+        const campo = event.target.closest("input, select, textarea");
+
+        if (!campo || campo.classList.contains("campo-correcao")) {
+            return;
+        }
+
+        limparErroCampoCorrecaoSeValido(campo);
+    }
+);
+
 // ======================================================
 // ALTERAÇÃO DE PARTICIPANTES
 // ======================================================
@@ -1506,20 +2446,17 @@ listaCorrecoesInformacoes.addEventListener(
 let quantidadeParticipantesAtual = 0;
 let timerReducaoParticipantes = null;
 let confirmacaoDescartePendente = null;
+let elementoFocoAnteriorModal = null;
 
 function definirErroCampoParticipantes(campo, mensagem) {
     if (!campo) {
         return;
     }
 
-    campo.classList.add("is-invalid");
-
     const feedback =
         campo.parentElement?.querySelector(".invalid-feedback");
 
-    if (feedback) {
-        feedback.textContent = mensagem;
-    }
+    aplicarEstadoErroElemento(campo, feedback, mensagem);
 }
 
 function atualizarEstadoErroBlocoParticipante(bloco) {
@@ -1546,14 +2483,10 @@ function limparErroCampoParticipantes(campo) {
         return;
     }
 
-    campo.classList.remove("is-invalid");
-
     const feedback =
         campo.parentElement?.querySelector(".invalid-feedback");
 
-    if (feedback) {
-        feedback.textContent = "";
-    }
+    limparEstadoErroElemento(campo, feedback);
 
     atualizarEstadoErroBlocoParticipante(
         campo.closest("[data-participante-bloco]")
@@ -1712,6 +2645,14 @@ function criarBlocoParticipante(indice) {
         }
     });
 
+    const feedbacks = bloco.querySelectorAll("[data-feedback-para]");
+    feedbacks.forEach((feedback) => {
+        const chave = feedback.dataset.feedbackPara;
+        if (chave) {
+            feedback.id = `erro-participante-${indice}-${chave}`;
+        }
+    });
+
     return bloco;
 }
 
@@ -1750,11 +2691,35 @@ function aplicarQuantidadeParticipantes(novaQuantidade) {
     recalcularRateioParticipantes();
 }
 
+function obterElementosFocaveisModalDescarte() {
+    if (!modalConfirmarDescarteParticipantes) {
+        return [];
+    }
+
+    const seletores = [
+        "button:not([disabled])",
+        "[href]",
+        "input:not([disabled])",
+        "select:not([disabled])",
+        "textarea:not([disabled])",
+        '[tabindex]:not([tabindex="-1"])'
+    ].join(", ");
+
+    return Array.from(
+        modalConfirmarDescarteParticipantes.querySelectorAll(seletores)
+    ).filter((elemento) => !elemento.closest(".hidden"));
+}
+
 function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
     if (!modalConfirmarDescarteParticipantes) {
         aplicarQuantidadeParticipantes(novaQuantidade);
         return;
     }
+
+    elementoFocoAnteriorModal =
+        document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
 
     confirmacaoDescartePendente = {
         novaQuantidade: novaQuantidade
@@ -1771,19 +2736,26 @@ function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
 
     modalConfirmarDescarteParticipantes.classList.remove("hidden");
 
+    const focaveis = obterElementosFocaveisModalDescarte();
+
     if (btnCancelarDescarteParticipantes) {
         btnCancelarDescarteParticipantes.focus();
+    } else if (focaveis.length > 0) {
+        focaveis[0].focus();
     }
 }
 
 function fecharModalDescarteParticipantes(confirmado) {
     if (!modalConfirmarDescarteParticipantes) {
         confirmacaoDescartePendente = null;
+        elementoFocoAnteriorModal = null;
         return;
     }
 
     const pendencia = confirmacaoDescartePendente;
+    const elementoRetorno = elementoFocoAnteriorModal;
     confirmacaoDescartePendente = null;
+    elementoFocoAnteriorModal = null;
 
     modalConfirmarDescarteParticipantes.classList.add("hidden");
 
@@ -1798,7 +2770,14 @@ function fecharModalDescarteParticipantes(confirmado) {
         limparErroCampoParticipantes(quantidadeParticipantes);
     }
 
-    if (quantidadeParticipantes) {
+    if (
+        elementoRetorno &&
+        document.contains(elementoRetorno) &&
+        !elementoRetorno.disabled &&
+        !elementoRetorno.closest(".hidden")
+    ) {
+        elementoRetorno.focus();
+    } else if (quantidadeParticipantes) {
         quantidadeParticipantes.focus();
     }
 }
@@ -2087,10 +3066,44 @@ if (modalConfirmarDescarteParticipantes) {
 
 document.addEventListener("keydown", (event) => {
     if (
-        event.key === "Escape" &&
-        modalConfirmarDescarteParticipantes &&
-        !modalConfirmarDescarteParticipantes.classList.contains("hidden")
+        !modalConfirmarDescarteParticipantes ||
+        modalConfirmarDescarteParticipantes.classList.contains("hidden")
     ) {
+        return;
+    }
+
+    if (event.key === "Escape") {
+        event.preventDefault();
         fecharModalDescarteParticipantes(false);
+        return;
+    }
+
+    if (event.key === "Tab") {
+        const focaveis = obterElementosFocaveisModalDescarte();
+
+        if (focaveis.length === 0) {
+            event.preventDefault();
+            return;
+        }
+
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        const ativo = document.activeElement;
+
+        if (event.shiftKey) {
+            if (
+                ativo === primeiro ||
+                !modalConfirmarDescarteParticipantes.contains(ativo)
+            ) {
+                event.preventDefault();
+                ultimo.focus();
+            }
+        } else if (
+            ativo === ultimo ||
+            !modalConfirmarDescarteParticipantes.contains(ativo)
+        ) {
+            event.preventDefault();
+            primeiro.focus();
+        }
     }
 });

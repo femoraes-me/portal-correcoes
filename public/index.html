@@ -647,7 +647,7 @@
 
                     <!-- Todos os campos atuais permanecem aqui -->
 
-                    <div class="portal-card-header mb-[20px] pb-[14px] [.card-ajuste.relative_&]:pt-[62px] sm:[.card-ajuste.relative_&]:pt-0 sm:[.card-ajuste.relative_&]:pr-[176px]">
+                    <div class="portal-card-header mb-[20px] pb-[14px] sm:[.card-ajuste.relative_&]:pr-[176px]">
                         <div class="portal-section-title">
                             <svg
                                 class="h-[16px] w-[16px] shrink-0 text-[#163bd7]"
@@ -690,6 +690,7 @@
                             >
 
                             <div
+                                id="erro-codigoLinha"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -702,12 +703,19 @@
 
                         <!-- Campo a corrigir -->
                         <fieldset class="m-0 w-full min-w-0 border-0 p-0 md:col-span-12">
-                            <legend class="portal-label mb-[8px] p-0">
+                            <legend
+                                id="legenda-camposCorrecao"
+                                class="portal-label mb-[8px] p-0"
+                            >
                                 Informações a corrigir
                                 <span class="text-[#dc3545]">*</span>
                             </legend>
 
-                            <div class="grupo-campos-correcao peer grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:gap-[12px] lg:grid-cols-4">
+                            <div
+                                class="grupo-campos-correcao peer grid grid-cols-1 gap-[10px] sm:grid-cols-2 md:gap-[12px] lg:grid-cols-4"
+                                role="group"
+                                aria-labelledby="legenda-camposCorrecao"
+                            >
                                 <label
                                     for="corrigirBeneficiario"
                                     class="portal-tile"
@@ -831,6 +839,7 @@
                             </div>
 
                             <div
+                                id="erro-camposCorrecao"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -863,6 +872,7 @@
                             >
 
                             <div
+                                id="erro-novoBeneficiario"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -895,6 +905,7 @@
                                     >
 
                                     <div
+                                        id="erro-novoNumeroConselho"
                                         class="invalid-feedback portal-feedback"
                                         aria-live="polite"
                                     ></div>
@@ -944,6 +955,7 @@
                                     </select>
 
                                     <div
+                                        id="erro-novoEstadoConselho"
                                         class="invalid-feedback portal-feedback"
                                         aria-live="polite"
                                     ></div>
@@ -967,7 +979,8 @@
 
                             <input
                                 type="text"
-                                inputmode="numeric"
+                                inputmode="text"
+                                autocapitalize="characters"
                                 class="peer portal-input"
                                 id="novoCnpj"
                                 maxlength="18"
@@ -975,6 +988,7 @@
                             >
 
                             <div
+                                id="erro-novoCnpj"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1031,6 +1045,7 @@
                             </select>
 
                             <div
+                                id="erro-novaUf"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1059,6 +1074,7 @@
                             >
 
                             <div
+                                id="erro-novoValorCorrecao"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1119,6 +1135,7 @@
                             </select>
 
                             <div
+                                id="erro-novoTipoDespesa"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1155,6 +1172,7 @@
                             </select>
 
                             <div
+                                id="erro-novoTipoParticipante"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1181,6 +1199,7 @@
                             >
 
                             <div
+                                id="erro-novaData"
                                 class="invalid-feedback portal-feedback"
                                 aria-live="polite"
                             ></div>
@@ -1207,6 +1226,7 @@
                         ></textarea>
 
                         <div
+                            id="erro-justificativaCorrecao"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1269,6 +1289,7 @@
                         >
 
                         <div
+                            id="erro-codigoConcurParticipantes"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1302,6 +1323,7 @@
                         >
 
                         <div
+                            id="erro-valorTotalParticipantes"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1331,6 +1353,7 @@
                         >
 
                         <div
+                            id="erro-quantidadeParticipantes"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1364,6 +1387,7 @@
                         ></textarea>
 
                         <div
+                            id="erro-justificativaParticipantes"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1422,6 +1446,7 @@
                         >
 
                         <div
+                            data-feedback-para="beneficiario"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1447,6 +1472,7 @@
                         </select>
 
                         <div
+                            data-feedback-para="tipoParticipante"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1477,6 +1503,7 @@
                                 >
 
                                 <div
+                                    data-feedback-para="numeroConselho"
                                     class="invalid-feedback portal-feedback"
                                     aria-live="polite"
                                 ></div>
@@ -1526,6 +1553,7 @@
                                 </select>
 
                                 <div
+                                    data-feedback-para="estadoConselho"
                                     class="invalid-feedback portal-feedback"
                                     aria-live="polite"
                                 ></div>
@@ -1548,7 +1576,8 @@
 
                         <input
                             type="text"
-                            inputmode="numeric"
+                            inputmode="text"
+                            autocapitalize="characters"
                             data-campo-participante="cnpj"
                             maxlength="18"
                             class="peer portal-input"
@@ -1556,6 +1585,7 @@
                         >
 
                         <div
+                            data-feedback-para="cnpj"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1606,6 +1636,7 @@
                         </select>
 
                         <div
+                            data-feedback-para="uf"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1648,6 +1679,7 @@
                         >
 
                         <div
+                            data-feedback-para="valor"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1679,6 +1711,7 @@
                         </select>
 
                         <div
+                            data-feedback-para="tipoDespesa"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1701,6 +1734,7 @@
                         >
 
                         <div
+                            data-feedback-para="data"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>
@@ -1798,7 +1832,7 @@
         </div> <!-- #etapaPreenchimento -->
 
         <!-- =================================================
-             ETAPA 3: REVISÃO
+             ETAPA 3: REVISÃO DA SOLICITAÇÃO
         ================================================== -->
         <section
             id="etapaRevisao"
@@ -1828,38 +1862,51 @@
                 >
                     Revisão da solicitação
                 </h2>
+                <p class="m-0 mt-[5px] text-[14px] leading-[1.5] text-[#475569]">
+                    Confira os dados preenchidos antes de preparar o processamento da solicitação.
+                </p>
             </div>
 
-            <div class="rounded-[12px] border-[1px] border-solid border-[#c7d6ff] bg-[#f5f8ff] p-[18px] md:p-[22px]">
+            <!-- Resumo somente leitura renderizado dinamicamente pelo JS -->
+            <div
+                id="conteudoRevisaoSolicitacao"
+                class="flex flex-col gap-[16px]"
+            ></div>
+
+            <!-- Aviso exibido após confirmação válida -->
+            <div
+                id="avisoConfirmacaoRevisao"
+                class="hidden [&.hidden]:hidden mt-[20px] rounded-[12px] border-[1px] border-solid border-[#86efac] bg-[#f0fdf4] p-[16px] md:p-[20px]"
+                role="status"
+                aria-live="polite"
+            >
                 <div class="flex items-start gap-[12px]">
-                    <span class="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] border-[1px] border-solid border-[#c7d6ff] bg-[#ffffff] text-[#163bd7]">
+                    <span class="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#00a824] text-[#ffffff] shadow-[0_2px_6px_rgba(0,168,36,0.22)]">
                         <svg
                             class="h-[20px] w-[20px]"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="1.85"
+                            stroke-width="2.4"
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             aria-hidden="true"
                         >
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M12 16v-4" />
-                            <path d="M12 8h.01" />
+                            <path d="M20 6 9 17l-5-5" />
                         </svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <p class="m-0 text-[15.5px] leading-[1.45] font-bold text-[#0f172a]">
-                            Resumo detalhado em preparação
+                        <p class="m-0 text-[15.5px] leading-[1.4] font-bold text-[#0f172a]">
+                            Dados preparados para processamento
                         </p>
-                        <p class="m-0 mt-[6px] text-[14.5px] leading-[1.6] text-[#334155]">
-                            O resumo detalhado da solicitação será implementado na próxima etapa. Os dados preenchidos permanecem preservados enquanto você navega entre as etapas.
+                        <p class="m-0 mt-[5px] text-[14px] leading-[1.55] text-[#1e293b]">
+                            As informações foram validadas e o JSON estruturado foi gerado no console do navegador para processamento. Ainda não há envio automático ao backend nesta etapa.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-[22px] flex flex-col items-stretch gap-[12px] border-0 border-t-[1px] border-solid border-[#e2e8f0] pt-[18px] md:flex-row md:items-center md:justify-between">
+            <div class="mt-[22px] flex flex-col items-stretch gap-[12px] border-0 border-t-[1px] border-solid border-[#e2e8f0] pt-[18px] md:flex-row md:items-center md:justify-between md:gap-[16px]">
                 <button
                     type="button"
                     id="btnVoltarPreenchimento"
@@ -1879,6 +1926,26 @@
                         <path d="m12 19-7-7 7-7" />
                     </svg>
                     <span>Voltar para preenchimento</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="btnConfirmarSolicitacao"
+                    class="portal-btn-primary w-full min-w-0 md:ml-auto md:w-auto md:min-w-[245px]"
+                >
+                    <svg
+                        class="h-[18px] w-[18px] shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.35"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span>Confirmar solicitação</span>
                 </button>
             </div>
         </section>
