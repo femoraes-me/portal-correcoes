@@ -9,9 +9,6 @@
 
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="css/tailwind.css">
-
-    <!-- CSS da aplicação -->
-    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -410,7 +407,7 @@
                     Selecione o tipo de correção que deseja solicitar.
                 </p>
             </div>
-            <div class="grid grid-cols-1 gap-[14px] md:grid-cols-2 md:gap-[16px] lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-[14px] md:grid-cols-2 md:gap-[16px]">
                 <!-- Correção de informações -->
                 <div>
                     <label class="group relative block h-full cursor-pointer">
@@ -511,14 +508,15 @@
                     </label>
                 </div>
 
-                <!-- Valores / Rateio -->
-                <div>
+                <!-- Valores / Rateio (temporariamente oculta até definição funcional) -->
+                <div class="hidden [&.hidden]:hidden" hidden aria-hidden="true">
                     <label class="group relative block h-full cursor-pointer">
                         <input
                             type="radio"
                             name="tipoAlteracao"
                             value="alteracao_rateio"
                             class="peer sr-only"
+                            disabled
                             required
                         >
                         <span class="portal-tipo-surface">
@@ -1815,16 +1813,6 @@
                     <path d="M5 12h14" />
                     <path d="m12 5 7 7-7 7" />
                 </svg>
-            </button>
-
-            <button
-                type="submit"
-                class="hidden [&.hidden]:hidden portal-btn-primary w-full min-w-0 md:ml-auto md:w-auto md:min-w-[245px]"
-                id="btnEnviar"
-                disabled
-                aria-hidden="true"
-            >
-                Enviar Lote (1 registro)
             </button>
 
         </div>

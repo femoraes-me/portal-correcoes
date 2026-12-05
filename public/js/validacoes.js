@@ -83,15 +83,6 @@ function validarNomeBeneficiario(valor) {
 // ======================================================
 // VALOR
 // ======================================================
-function validarValor(valor) {
-    // Campo vazio é permitido neste momento.
-    if (valor === "") {
-        return true;
-    }
-    const numero = Number(valor);
-    return !Number.isNaN(numero) && numero >= 0;
-}
-
 function converterValorParaCentavos(valor) {
     const texto = String(valor || "").trim();
 
@@ -229,25 +220,9 @@ function avaliarCnpj(valor, mensagemVazio = "Informe o novo CNPJ.") {
     };
 }
 
-function validarCnpj(valor) {
-    if (!valor || valor.trim() === "") {
-        return true;
-    }
-
-    return avaliarCnpj(valor).valido;
-}
-
 // ======================================================
 // DATA
 // ======================================================
-function validarData(valor) {
-    if (valor === "") {
-        return true;
-    }
-    const data = new Date(`${valor}T00:00:00`);
-    return !Number.isNaN(data.getTime());
-}
-
 function validarDataReal(ano, mes, dia) {
     if (
         !Number.isInteger(ano) ||
@@ -461,30 +436,6 @@ function avaliarNovaUf(
 // ======================================================
 // CONSELHO PROFISSIONAL
 // ======================================================
-function validarConselho(numeroConselho, estadoConselho) {
-
-    const numero = (numeroConselho || "").trim();
-    const estado = (estadoConselho || "").trim();
-
-    // Os dois vazios são permitidos
-    if (numero === "" && estado === "") {
-        return true;
-    }
-
-    // Número informado sem UF
-    if (numero !== "" && estado === "") {
-        return false;
-    }
-
-    // UF informada sem número
-    if (numero === "" && estado !== "") {
-        return false;
-    }
-
-    // Os dois foram informados
-    return true;
-}
-
 function validarNumeroConselho(valor) {
     const numero = String(valor || "").trim();
 
@@ -512,75 +463,6 @@ function validarNumeroConselho(valor) {
     return {
         valido: true,
         mensagem: ""
-    };
-}
-
-function validarNovoConselho(numeroConselho, estadoConselho) {
-    const resultadoNumero = validarNumeroConselho(numeroConselho);
-    const estado = (estadoConselho || "").trim();
-
-    if (!resultadoNumero.valido || estado === "") {
-        return false;
-    }
-
-    return validarEstado(estado) && validarConselho(numeroConselho, estado);
-}
-
-
-
-// ======================================================
-// VALIDAÇÃO DE UM REGISTRO
-// ======================================================
-function validarRegistro(dados) {
-    const erros = [];
-    if (!validarCodigoConcur(dados.identificacao)) {
-        erros.push(
-            "O Código CONCUR é obrigatório."
-        );
-    }
-    if (!validarTipoObjeto(dados.objeto)) {
-    erros.push(
-        "O Tipo de Objeto informado é inválido."
-        );
-    }
-    if (!validarEstado(dados.estado)) {
-    erros.push(
-        "O Estado/UF informado é inválido."
-        );
-    }
-    if (!validarConselho(
-        dados.numeroConselho,
-        dados.estadoConselho
-    )) {
-        erros.push(
-            "Número do Conselho e Estado do Conselho devem ser informados juntos."
-        );
-    }
-    if (!validarJustificativa(dados.justificativa)) {
-        erros.push(
-            "A justificativa da correção é obrigatória."
-        );
-    }
-    if (!validarValor(dados.valor)) {
-        erros.push(
-            "O valor informado é inválido."
-        );
-    }
-
-    if (!validarData(dados.data)) {
-        erros.push(
-            "A data informada é inválida."
-        );
-    }
-    if (!validarCnpj(dados.cnpj)) {
-        erros.push(
-            "O CNPJ informado é inválido."
-        );
-    }
-
-    return {
-        valido: erros.length === 0,
-        erros: erros
     };
 }
 

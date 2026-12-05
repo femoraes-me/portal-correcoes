@@ -38,7 +38,6 @@ function exibirFormularioPorTipo(eventoOuTipo) {
 
         btnAdicionar.classList.remove("hidden");
         acoesFormulario.classList.remove("hidden");
-        atualizarContadorRegistros();
 
         return;
     }
@@ -1056,9 +1055,6 @@ const campoDataSolicitacao =
 const btnAdicionar =
     document.getElementById("btnAdicionar");
 
-const btnEnviar =
-    document.getElementById("btnEnviar");
-
 const opcoesTipoAlteracao =
     document.querySelectorAll(
         'input[name="tipoAlteracao"]'
@@ -1077,11 +1073,6 @@ const formCorrecaoInformacoes =
 const listaCorrecoesInformacoes =
     document.getElementById(
         "listaCorrecoesInformacoes"
-    );
-
-const formularioLegado =
-    document.getElementById(
-        "formularioLegado"
     );
 
 const formAlteracaoParticipantes =
@@ -1185,45 +1176,6 @@ function preencherDataSolicitacao() {
 }
 
 
-// ======================================================
-// CONTADOR DE REGISTROS
-// ======================================================
-function atualizarContadorRegistros() {
-
-    const registros =
-        containerAjustes.querySelectorAll(".card-ajuste");
-
-    const quantidade =
-        registros.length;
-
-    const descricao =
-        quantidade === 1
-            ? "registro"
-            : "registros";
-
-    btnEnviar.textContent =
-        `Enviar Lote (${quantidade} ${descricao})`;
-}
-
-// ======================================================
-// LIMPEZA DE NOVO REGISTRO
-// ======================================================
-function limparRegistro(card) {
-
-    const campos =
-        card.querySelectorAll(
-            "input, select, textarea"
-        );
-
-    campos.forEach((campo) => {
-        if (campo.tagName === "SELECT") {
-            campo.selectedIndex = 0;
-        } else {
-            campo.value = "";
-        }
-    });
-}
-
 // ====================================================
 // ATUALIZAR IDENTIFICADORES DO REGISTRO
 // ====================================================
@@ -1315,28 +1267,6 @@ function renumerarRegistros() {
             registro.dataset.registro =
                 numero;
 
-            // Atualiza badge
-            const badge =
-                registro.querySelector(
-                    ".numero-registro"
-                );
-
-            // Atualiza título
-            const titulo =
-                registro.querySelector(
-                    ".texto-titulo-registro"
-                );
-
-            if (badge) {
-                badge.textContent =
-                    `#${numero}`;
-            }
-
-            if (titulo) {
-                titulo.textContent =
-                    `REGISTRO DE AJUSTE #${numero}`;
-            }
-
             // Atualiza IDs dos campos e labels
             atualizarIdentificadoresRegistro(
                 registro,
@@ -1345,8 +1275,6 @@ function renumerarRegistros() {
 
         }
     );
-
-    atualizarContadorRegistros();
 }
 
 // ======================================================
@@ -1467,192 +1395,12 @@ function adicionarRegistro() {
     // Adiciona ao final da lista
     lista.appendChild(novaLinha);
 
-    // Garante IDs únicos e atualiza o contador do lote
+    // Garante IDs únicos após inserção
     renumerarRegistros();
 
     console.log(
         `Linha ${numeroNovaLinha} adicionada.`
     );
-}
-
-// ======================================================
-// CRIAR BOTÃO DE REMOVER REGISTRO
-// ======================================================
-function adicionarBotaoRemover(card) {
-
-    const tituloRegistro =
-        card.querySelector(".titulo-registro");
-
-    if (
-        tituloRegistro.querySelector(
-            ".btn-remover-registro"
-        )
-    ) {
-        return;
-    }
-
-    const botaoRemover =
-        document.createElement("button");
-
-    botaoRemover.type = "button";
-    botaoRemover.className = "btn-remover-registro";
-
-    const icone =
-        document.createElement("span");
-
-    icone.className = "icone-remover";
-    icone.textContent = "×";
-
-    const texto =
-        document.createElement("span");
-
-    texto.textContent = "Remover";
-
-    botaoRemover.appendChild(icone);
-    botaoRemover.appendChild(texto);
-
-    tituloRegistro.appendChild(botaoRemover);
-}
-
-// ======================================================
-// FUNÇÃO QUE FAZ A REMOÇÃO DO FORMULÁRIO CRIADO
-// ======================================================
-function removerRegistro(card) {
-
-    const registros =
-        containerAjustes.querySelectorAll(".card-ajuste");
-
-    // Segurança: nunca permitir zero registros
-    if (registros.length <= 1) {
-        return;
-    }
-
-    card.remove();
-
-    renumerarRegistros();
-
-}
-
-
-// ======================================================
-// COLETAR DADOS DO REGISTRO
-// ======================================================
-
-function obterDadosRegistro(card) {
-
-    return {
-
-        identificacao:
-            card.querySelector(
-                '[name="identificacao"]'
-            ).value.trim(),
-
-        justificativa:
-            card.querySelector(
-                '[name="justificativa"]'
-            ).value.trim(),
-
-        objeto:
-            card.querySelector(
-                '[name="objeto"]'
-            ).value.trim(),
-
-        data:
-            card.querySelector(
-                '[name="data"]'
-            ).value,
-
-        valor:
-            card.querySelector(
-                '[name="valor"]'
-            ).value,
-
-        estado:
-            card.querySelector(
-                '[name="estado"]'
-            ).value,
-
-        cidade:
-            card.querySelector(
-                '[name="cidade"]'
-            ).value.trim(),
-
-        tipoBrinde:
-            card.querySelector(
-                '[name="tipoBrinde"]'
-            ).value.trim(),
-
-        beneficiario:
-            card.querySelector(
-                '[name="beneficiario"]'
-            ).value.trim(),
-
-        funcao:
-            card.querySelector(
-                '[name="funcao"]'
-            ).value.trim(),
-
-        empresa:
-            card.querySelector(
-                '[name="empresa"]'
-            ).value.trim(),
-
-        tipoParticipante:
-            card.querySelector(
-                '[name="tipoParticipante"]'
-            ).value.trim(),
-
-        cnpj:
-            card.querySelector(
-                '[name="cnpj"]'
-            ).value.trim(),
-
-        numeroConselho:
-            card.querySelector(
-                '[name="numeroConselho"]'
-            ).value.trim(),
-
-        estadoConselho:
-            card.querySelector(
-                '[name="estadoConselho"]'
-            ).value,
-
-        comentario:
-            card.querySelector(
-                '[name="comentario"]'
-            ).value.trim()
-
-    };
-}
-
-
-// ======================================================
-// MONTAR LOTE
-// ======================================================
-
-function montarLote() {
-
-    const cards =
-        document.querySelectorAll(
-            ".card-ajuste"
-        );
-
-    const ajustes =
-        Array.from(cards).map(
-            obterDadosRegistro
-        );
-
-    return {
-
-        solicitante:
-            campoSolicitante.value,
-
-        dataSolicitacao:
-            campoDataSolicitacao.value,
-
-        ajustes: ajustes
-
-    };
 }
 
 
@@ -1981,8 +1729,6 @@ function tratarEnvioFormulario(event) {
 
     event.preventDefault();
 
-    // Enquanto a tela de revisão (Etapa 4) não estiver completa,
-    // nenhum envio ou geração direta de JSON deve ocorrer no submit.
     if (etapaAtual === 1) {
         avancarParaPreenchimento();
         return;
@@ -2061,31 +1807,6 @@ formSolicitacao.addEventListener(
 document.addEventListener(
     "DOMContentLoaded",
     inicializarFormulario
-);
-
-
-// Evento para capturar clique e remover registro
-containerAjustes.addEventListener(
-    "click",
-    function (event) {
-
-        const botaoRemover =
-            event.target.closest(".btn-remover-registro");
-
-        if (!botaoRemover) {
-            return;
-        }
-
-        const card =
-            botaoRemover.closest(".card-ajuste");
-
-        if (!card) {
-            return;
-        }
-
-        removerRegistro(card);
-
-    }
 );
 
 
@@ -2716,10 +2437,17 @@ function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
         return;
     }
 
-    elementoFocoAnteriorModal =
-        document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
+    const elementoAtivo = document.activeElement;
+
+    if (!confirmacaoDescartePendente) {
+        elementoFocoAnteriorModal =
+            elementoAtivo instanceof HTMLElement &&
+            elementoAtivo !== document.body &&
+            elementoAtivo !== document.documentElement &&
+            !modalConfirmarDescarteParticipantes.contains(elementoAtivo)
+                ? elementoAtivo
+                : null;
+    }
 
     confirmacaoDescartePendente = {
         novaQuantidade: novaQuantidade
@@ -2860,6 +2588,9 @@ function atualizarQuantidadeParticipantesPorEntrada(imediato) {
     }
 
     if (imediato) {
+        if (confirmacaoDescartePendente) {
+            return;
+        }
         processarReducaoParticipantes(novaQuantidade);
         return;
     }

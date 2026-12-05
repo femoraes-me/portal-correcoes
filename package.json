@@ -9,6 +9,7 @@
     "css:build": "tailwindcss -i ./src/css/tailwind.css -o ./public/css/tailwind.css --minify",
     "build": "npm run css:build && node --check server.js && node --check public/js/validacoes.js && node --check public/js/formulario.js",
     "lint": "node --check server.js && node --check public/js/validacoes.js && node --check public/js/formulario.js",
+    "test:e2e": "playwright test",
     "start": "node server.js"
   },
   "keywords": [],
@@ -19,6 +20,7 @@
     "express": "^5.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/cli": "^4.3.5",
     "tailwindcss": "^4.3.5"
   }
