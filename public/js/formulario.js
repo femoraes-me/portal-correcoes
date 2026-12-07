@@ -8,6 +8,10 @@
 // ======================================================
 
 let etapaAtual = 1;
+let transicaoEtapaEmAndamento = false;
+let confirmacaoSolicitacaoEmAndamento = false;
+let solicitacaoConfirmada = false;
+let navegacaoTecladoTipoAtiva = false;
 const TIPOS_ALTERACAO_DISPONIVEIS = [
     "correcao_informacoes",
     "alteracao_participantes"
@@ -181,11 +185,19 @@ function irParaEtapa(etapa, opcoes = {}) {
         etapaRevisao.classList.toggle("hidden", etapa !== 3);
     }
 
+    if (etapaConclusao) {
+        etapaConclusao.classList.toggle("hidden", etapa !== 4);
+    }
+
     if (etapa === 3) {
         renderizarResumoRevisao();
     }
 
     atualizarStepper(etapa);
+
+    if (etapa === 4 && etapaConclusao) {
+        etapaConclusao.focus({ preventScroll: !rolar });
+    }
 
     if (rolar && stepperSolicitacao) {
         stepperSolicitacao.scrollIntoView({
@@ -196,48 +208,87 @@ function irParaEtapa(etapa, opcoes = {}) {
 }
 
 function avancarParaPreenchimento() {
-    const opcaoSelecionada = document.querySelector(
-        'input[name="tipoAlteracao"]:checked'
-    );
-    const tipoSelecionado = opcaoSelecionada ? opcaoSelecionada.value : "";
+    if (transicaoEtapaEmAndamento || solicitacaoConfirmada) {
+        return false;
+    }
 
-    if (!tipoSelecionado) {
-        definirErroTipoAlteracao(
-            "Selecione um tipo de alteração para continuar."
+    transicaoEtapaEmAndamento = true;
+
+    try {
+        const opcaoSelecionada = document.querySelector(
+            'input[name="tipoAlteracao"]:checked'
         );
-        if (opcoesTipoAlteracao && opcoesTipoAlteracao[0]) {
-            opcoesTipoAlteracao[0].focus();
+        const tipoSelecionado = opcaoSelecionada ? opcaoSelecionada.value : "";
+
+        if (!tipoSelecionado) {
+            definirErroTipoAlteracao(
+                "Selecione um tipo de alteração para continuar."
+            );
+            if (opcoesTipoAlteracao && opcoesTipoAlteracao[0]) {
+                opcoesTipoAlteracao[0].focus();
+            }
+            erroTipoAlteracao?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+            return false;
         }
-        erroTipoAlteracao?.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-        return false;
-    }
 
+        if (
+            tipoSelecionado === "alteracao_rateio" ||
+            !TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)
+        ) {
+            definirErroTipoAlteracao(
+                "A opção Valores / Rateio ainda não está implementada. Selecione Correção de informações ou Alteração de participantes para continuar."
+            );
+            opcaoSelecionada?.focus();
+            erroTipoAlteracao?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+            return false;
+        }
+
+        limparErroTipoAlteracao();
+        exibirFormularioPorTipo(tipoSelecionado);
+        irParaEtapa(2);
+        return true;
+    } finally {
+        transicaoEtapaEmAndamento = false;
+    }
+}
+
+function avancarPorSelecaoCartao(opcao) {
     if (
-        tipoSelecionado === "alteracao_rateio" ||
-        !TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)
+        !opcao ||
+        opcao.disabled ||
+        etapaAtual !== 1 ||
+        transicaoEtapaEmAndamento ||
+        solicitacaoConfirmada
     ) {
-        definirErroTipoAlteracao(
-            "A opção Valores / Rateio ainda não está implementada. Selecione Correção de informações ou Alteração de participantes para continuar."
-        );
-        opcaoSelecionada?.focus();
-        erroTipoAlteracao?.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
         return false;
     }
 
-    limparErroTipoAlteracao();
-    exibirFormularioPorTipo(tipoSelecionado);
-    irParaEtapa(2);
-    return true;
+    if (navegacaoTecladoTipoAtiva) {
+        navegacaoTecladoTipoAtiva = false;
+        return false;
+    }
+
+    if (!opcao.checked) {
+        opcao.checked = true;
+    }
+
+    tratarMudancaTipoAlteracao({ target: opcao });
+    return avancarParaPreenchimento();
 }
 
 function voltarParaIdentificacao() {
+    if (solicitacaoConfirmada) {
+        return false;
+    }
+
     irParaEtapa(1);
+    return true;
 }
 
 function obterPrimeiroCampoInvalidoCorrecao() {
@@ -251,6 +302,10 @@ function obterPrimeiroCampoInvalidoCorrecao() {
 }
 
 function avancarParaRevisao() {
+    if (solicitacaoConfirmada) {
+        return false;
+    }
+
     const tipoSelecionado = document.querySelector(
         'input[name="tipoAlteracao"]:checked'
     )?.value || "";
@@ -309,8 +364,13 @@ function avancarParaRevisao() {
 }
 
 function voltarParaPreenchimento() {
+    if (solicitacaoConfirmada) {
+        return false;
+    }
+
     ocultarAvisoConfirmacaoRevisao();
     irParaEtapa(2);
+    return true;
 }
 
 // ======================================================
@@ -893,98 +953,173 @@ function renderizarResumoRevisao() {
     conteudoRevisaoSolicitacao.appendChild(avisoIndisponivel);
 }
 
+function atualizarEstadoBotaoConfirmar(desabilitado) {
+    if (!btnConfirmarSolicitacao) {
+        return;
+    }
+
+    btnConfirmarSolicitacao.disabled = desabilitado;
+    btnConfirmarSolicitacao.setAttribute(
+        "aria-busy",
+        desabilitado && confirmacaoSolicitacaoEmAndamento ? "true" : "false"
+    );
+}
+
 function confirmarSolicitacao() {
-    ocultarAvisoConfirmacaoRevisao();
-
-    const tipoSelecionado = document.querySelector(
-        'input[name="tipoAlteracao"]:checked'
-    )?.value || "";
-
-    if (!TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)) {
-        irParaEtapa(1);
-        avancarParaPreenchimento();
+    // Proteção exclusiva de frontend contra cliques duplicados.
+    // A futura API deverá implementar chave/controle de idempotência no servidor
+    // para impedir gravações duplicadas no banco de dados.
+    if (
+        confirmacaoSolicitacaoEmAndamento ||
+        solicitacaoConfirmada ||
+        etapaAtual !== 3
+    ) {
         return false;
     }
 
-    if (tipoSelecionado === "correcao_informacoes") {
-        const resultado = validarCorrecaoInformacoes();
+    confirmacaoSolicitacaoEmAndamento = true;
+    atualizarEstadoBotaoConfirmar(true);
+    ocultarAvisoConfirmacaoRevisao();
 
-        if (!resultado.valido) {
-            irParaEtapa(2);
-            const primeiroInvalido = obterPrimeiroCampoInvalidoCorrecao();
+    try {
+        const tipoSelecionado = document.querySelector(
+            'input[name="tipoAlteracao"]:checked'
+        )?.value || "";
 
-            if (primeiroInvalido) {
-                primeiroInvalido.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
-                primeiroInvalido.focus();
+        if (!TIPOS_ALTERACAO_DISPONIVEIS.includes(tipoSelecionado)) {
+            atualizarEstadoBotaoConfirmar(false);
+            irParaEtapa(1);
+            avancarParaPreenchimento();
+            return false;
+        }
+
+        if (tipoSelecionado === "correcao_informacoes") {
+            const resultado = validarCorrecaoInformacoes();
+
+            if (!resultado.valido) {
+                atualizarEstadoBotaoConfirmar(false);
+                irParaEtapa(2);
+                const primeiroInvalido = obterPrimeiroCampoInvalidoCorrecao();
+
+                if (primeiroInvalido) {
+                    primeiroInvalido.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                    primeiroInvalido.focus();
+                }
+
+                return false;
             }
 
-            return false;
+            const lote = montarLoteCorrecaoInformacoes();
+            const jsonLote = JSON.stringify(lote, null, 2);
+
+            console.log(
+                "Dados preparados para processamento (Correção de informações):",
+                lote
+            );
+            console.log(
+                "JSON gerado (Correção de informações):",
+                jsonLote
+            );
+
+            solicitacaoConfirmada = true;
+            confirmacaoSolicitacaoEmAndamento = false;
+            atualizarEstadoBotaoConfirmar(true);
+            irParaEtapa(4);
+            return true;
         }
 
-        const lote = montarLoteCorrecaoInformacoes();
-        const jsonLote = JSON.stringify(lote, null, 2);
-
-        console.log(
-            "Dados preparados para processamento (Correção de informações):",
-            lote
-        );
-        console.log(
-            "JSON gerado (Correção de informações):",
-            jsonLote
-        );
-
-        mostrarAvisoConfirmacaoRevisao();
-        return true;
-    }
-
-    if (tipoSelecionado === "alteracao_participantes") {
-        if (!sincronizarQuantidadeParticipantesAntesEnvio()) {
-            irParaEtapa(2);
-            return false;
-        }
-
-        const resultado = validarAlteracaoParticipantes();
-
-        if (!resultado.valido) {
-            irParaEtapa(2);
-
-            if (resultado.primeiroCampoInvalido) {
-                resultado.primeiroCampoInvalido.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center"
-                });
-                resultado.primeiroCampoInvalido.focus();
+        if (tipoSelecionado === "alteracao_participantes") {
+            if (!sincronizarQuantidadeParticipantesAntesEnvio()) {
+                atualizarEstadoBotaoConfirmar(false);
+                irParaEtapa(2);
+                return false;
             }
 
-            return false;
+            const resultado = validarAlteracaoParticipantes();
+
+            if (!resultado.valido) {
+                atualizarEstadoBotaoConfirmar(false);
+                irParaEtapa(2);
+
+                if (resultado.primeiroCampoInvalido) {
+                    resultado.primeiroCampoInvalido.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                    resultado.primeiroCampoInvalido.focus();
+                }
+
+                return false;
+            }
+
+            const solicitacao = montarSolicitacaoAlteracaoParticipantes();
+
+            if (!solicitacao) {
+                atualizarEstadoBotaoConfirmar(false);
+                irParaEtapa(2);
+                return false;
+            }
+
+            const jsonSolicitacao = JSON.stringify(solicitacao, null, 2);
+
+            console.log(
+                "Dados preparados para processamento (Alteração de participantes):",
+                solicitacao
+            );
+            console.log(
+                "JSON gerado (Alteração de participantes):",
+                jsonSolicitacao
+            );
+
+            solicitacaoConfirmada = true;
+            confirmacaoSolicitacaoEmAndamento = false;
+            atualizarEstadoBotaoConfirmar(true);
+            irParaEtapa(4);
+            return true;
         }
 
-        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
-
-        if (!solicitacao) {
-            irParaEtapa(2);
-            return false;
+        atualizarEstadoBotaoConfirmar(false);
+        return false;
+    } finally {
+        confirmacaoSolicitacaoEmAndamento = false;
+        if (!solicitacaoConfirmada) {
+            atualizarEstadoBotaoConfirmar(false);
         }
+    }
+}
 
-        const jsonSolicitacao = JSON.stringify(solicitacao, null, 2);
+function iniciarNovaSolicitacao() {
+    resetarDadosFormularioSolicitacao();
 
-        console.log(
-            "Dados preparados para processamento (Alteração de participantes):",
-            solicitacao
-        );
-        console.log(
-            "JSON gerado (Alteração de participantes):",
-            jsonSolicitacao
-        );
+    const usuarioAtual =
+        window.PortalCorrecoesAuth &&
+        typeof window.PortalCorrecoesAuth.obterUsuarioAtual === "function"
+            ? window.PortalCorrecoesAuth.obterUsuarioAtual()
+            : null;
 
-        mostrarAvisoConfirmacaoRevisao();
-        return true;
+    if (usuarioAtual) {
+        aplicarUsuarioDemonstrativoNoPortal(usuarioAtual);
+    } else {
+        preencherDataSolicitacao();
     }
 
-    return false;
+    irParaEtapa(1);
+    return true;
+}
+
+function fecharConclusaoPortal() {
+    if (
+        window.PortalCorrecoesAuth &&
+        typeof window.PortalCorrecoesAuth.sairDemonstracao === "function"
+    ) {
+        return window.PortalCorrecoesAuth.sairDemonstracao();
+    }
+
+    limparEstadoPortalAoSair();
+    return true;
 }
 
 
@@ -1011,6 +1146,9 @@ const etapaPreenchimento =
 const etapaRevisao =
     document.getElementById("etapaRevisao");
 
+const etapaConclusao =
+    document.getElementById("etapaConclusao");
+
 const erroTipoAlteracao =
     document.getElementById("erroTipoAlteracao");
 
@@ -1033,6 +1171,12 @@ const btnVoltarPreenchimento =
 
 const btnConfirmarSolicitacao =
     document.getElementById("btnConfirmarSolicitacao");
+
+const btnNovaSolicitacao =
+    document.getElementById("btnNovaSolicitacao");
+
+const btnFecharConclusao =
+    document.getElementById("btnFecharConclusao");
 
 const conteudoRevisaoSolicitacao =
     document.getElementById("conteudoRevisaoSolicitacao");
@@ -1131,8 +1275,195 @@ const btnConfirmarDescarteParticipantes =
     );
 
 // ======================================================
-// INICIALIZAÇÃO
+// INICIALIZAÇÃO E LIMPEZA DE SESSÃO DEMONSTRATIVA
 // ======================================================
+
+function aplicarUsuarioDemonstrativoNoPortal(usuario) {
+    if (campoSolicitante) {
+        campoSolicitante.value = usuario && usuario.email ? usuario.email : "";
+    }
+
+    preencherDataSolicitacao();
+}
+
+function limparEstadoCorrecaoInformacoes() {
+    if (!listaCorrecoesInformacoes || !formCorrecaoInformacoes) {
+        return;
+    }
+
+    const cards = Array.from(
+        listaCorrecoesInformacoes.querySelectorAll(".card-ajuste")
+    );
+
+    cards.forEach((card) => {
+        if (card !== formCorrecaoInformacoes) {
+            card.remove();
+        }
+    });
+
+    formCorrecaoInformacoes
+        .querySelectorAll("input, select, textarea")
+        .forEach((campo) => {
+            if (campo.type === "checkbox" || campo.type === "radio") {
+                campo.checked = false;
+            } else if (campo.tagName === "SELECT") {
+                campo.selectedIndex = 0;
+            } else {
+                campo.value = "";
+            }
+
+            delete campo.dataset.centavos;
+        });
+
+    formCorrecaoInformacoes
+        .querySelectorAll("[data-campo]")
+        .forEach((containerCampo) => {
+            containerCampo.classList.add("hidden");
+        });
+
+    formCorrecaoInformacoes
+        .querySelectorAll(".is-invalid")
+        .forEach((elemento) => {
+            elemento.classList.remove("is-invalid");
+        });
+
+    formCorrecaoInformacoes
+        .querySelectorAll("input, select, textarea, .grupo-campos-correcao")
+        .forEach((elemento) => {
+            elemento.removeAttribute("aria-invalid");
+            elemento.removeAttribute("aria-describedby");
+        });
+
+    formCorrecaoInformacoes
+        .querySelectorAll(".invalid-feedback")
+        .forEach((feedback) => {
+            feedback.textContent = "";
+        });
+
+    renumerarRegistros();
+}
+
+function limparEstadoAlteracaoParticipantes() {
+    clearTimeout(timerReducaoParticipantes);
+    confirmacaoDescartePendente = null;
+    elementoFocoAnteriorModal = null;
+
+    if (
+        modalConfirmarDescarteParticipantes &&
+        !modalConfirmarDescarteParticipantes.classList.contains("hidden")
+    ) {
+        modalConfirmarDescarteParticipantes.classList.add("hidden");
+    }
+
+    if (codigoConcurParticipantes) {
+        codigoConcurParticipantes.value = "";
+        limparErroCampoParticipantes(codigoConcurParticipantes);
+    }
+
+    if (valorTotalParticipantes) {
+        valorTotalParticipantes.value = "";
+        delete valorTotalParticipantes.dataset.centavos;
+        limparErroCampoParticipantes(valorTotalParticipantes);
+    }
+
+    if (quantidadeParticipantes) {
+        quantidadeParticipantes.value = "";
+        limparErroCampoParticipantes(quantidadeParticipantes);
+    }
+
+    if (justificativaParticipantes) {
+        justificativaParticipantes.value = "";
+        limparErroCampoParticipantes(justificativaParticipantes);
+    }
+
+    if (listaParticipantesAlteracao) {
+        listaParticipantesAlteracao.replaceChildren();
+        listaParticipantesAlteracao.classList.add("hidden");
+    }
+
+    quantidadeParticipantesAtual = 0;
+
+    if (formAlteracaoParticipantes) {
+        formAlteracaoParticipantes
+            .querySelectorAll(".is-invalid")
+            .forEach((elemento) => {
+                elemento.classList.remove("is-invalid");
+            });
+
+        formAlteracaoParticipantes
+            .querySelectorAll("input, select, textarea")
+            .forEach((elemento) => {
+                elemento.removeAttribute("aria-invalid");
+                elemento.removeAttribute("aria-describedby");
+            });
+
+        formAlteracaoParticipantes
+            .querySelectorAll(".invalid-feedback")
+            .forEach((feedback) => {
+                feedback.textContent = "";
+            });
+    }
+}
+
+function resetarDadosFormularioSolicitacao() {
+    transicaoEtapaEmAndamento = false;
+    confirmacaoSolicitacaoEmAndamento = false;
+    solicitacaoConfirmada = false;
+    navegacaoTecladoTipoAtiva = false;
+    atualizarEstadoBotaoConfirmar(false);
+
+    opcoesTipoAlteracao.forEach((opcao) => {
+        opcao.checked = false;
+    });
+
+    limparErroTipoAlteracao();
+    limparEstadoCorrecaoInformacoes();
+    limparEstadoAlteracaoParticipantes();
+
+    if (conteudoRevisaoSolicitacao) {
+        conteudoRevisaoSolicitacao.replaceChildren();
+    }
+
+    ocultarAvisoConfirmacaoRevisao();
+
+    if (containerAjustes) {
+        containerAjustes.classList.add("hidden");
+    }
+
+    if (listaCorrecoesInformacoes) {
+        listaCorrecoesInformacoes.classList.add("hidden");
+    }
+
+    if (formCorrecaoInformacoes) {
+        formCorrecaoInformacoes.classList.add("hidden");
+    }
+
+    if (formAlteracaoParticipantes) {
+        formAlteracaoParticipantes.classList.add("hidden");
+    }
+
+    if (btnAdicionar) {
+        btnAdicionar.classList.add("hidden");
+    }
+
+    if (acoesFormulario) {
+        acoesFormulario.classList.add("hidden");
+    }
+}
+
+function limparEstadoPortalAoSair() {
+    resetarDadosFormularioSolicitacao();
+
+    if (campoSolicitante) {
+        campoSolicitante.value = "";
+    }
+
+    if (campoDataSolicitacao) {
+        campoDataSolicitacao.value = "";
+    }
+
+    irParaEtapa(1, { rolar: false });
+}
 
 function inicializarFormulario() {
 
@@ -1141,6 +1472,25 @@ function inicializarFormulario() {
     renumerarRegistros();
 
     irParaEtapa(1, { rolar: false });
+
+    if (
+        window.PortalCorrecoesAuth &&
+        typeof window.PortalCorrecoesAuth.registrarManipuladores === "function"
+    ) {
+        window.PortalCorrecoesAuth.registrarManipuladores({
+            aoEntrar: aplicarUsuarioDemonstrativoNoPortal,
+            aoSair: limparEstadoPortalAoSair
+        });
+
+        const usuarioAtual =
+            typeof window.PortalCorrecoesAuth.obterUsuarioAtual === "function"
+                ? window.PortalCorrecoesAuth.obterUsuarioAtual()
+                : null;
+
+        if (usuarioAtual) {
+            aplicarUsuarioDemonstrativoNoPortal(usuarioAtual);
+        }
+    }
 
 }
 
@@ -1748,12 +2098,54 @@ function tratarEnvioFormulario(event) {
 // ======================================================
 
 opcoesTipoAlteracao.forEach((opcao) => {
+    const labelCartao = opcao.closest("label");
+
+    if (labelCartao) {
+        const marcarAtivacaoPonteiro = () => {
+            navegacaoTecladoTipoAtiva = false;
+        };
+
+        labelCartao.addEventListener("pointerdown", marcarAtivacaoPonteiro);
+        labelCartao.addEventListener("mousedown", marcarAtivacaoPonteiro);
+        labelCartao.addEventListener("touchstart", marcarAtivacaoPonteiro, {
+            passive: true
+        });
+    }
+
+    opcao.addEventListener("keydown", (event) => {
+        if (
+            event.key === "ArrowLeft" ||
+            event.key === "ArrowRight" ||
+            event.key === "ArrowUp" ||
+            event.key === "ArrowDown" ||
+            event.key === " "
+        ) {
+            navegacaoTecladoTipoAtiva = true;
+        }
+    });
+
+    opcao.addEventListener("keyup", (event) => {
+        if (
+            event.key === "ArrowLeft" ||
+            event.key === "ArrowRight" ||
+            event.key === "ArrowUp" ||
+            event.key === "ArrowDown" ||
+            event.key === " "
+        ) {
+            setTimeout(() => {
+                navegacaoTecladoTipoAtiva = false;
+            }, 0);
+        }
+    });
 
     opcao.addEventListener(
         "change",
         tratarMudancaTipoAlteracao
     );
 
+    opcao.addEventListener("click", () => {
+        avancarPorSelecaoCartao(opcao);
+    });
 });
 
 if (btnAvancarEtapa1) {
@@ -1788,6 +2180,20 @@ if (btnConfirmarSolicitacao) {
     btnConfirmarSolicitacao.addEventListener(
         "click",
         confirmarSolicitacao
+    );
+}
+
+if (btnNovaSolicitacao) {
+    btnNovaSolicitacao.addEventListener(
+        "click",
+        iniciarNovaSolicitacao
+    );
+}
+
+if (btnFecharConclusao) {
+    btnFecharConclusao.addEventListener(
+        "click",
+        fecharConclusaoPortal
     );
 }
 
