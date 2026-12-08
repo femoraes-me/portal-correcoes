@@ -17,7 +17,32 @@ const TIPOS_ALTERACAO_DISPONIVEIS = [
     "alteracao_participantes"
 ];
 
+function fecharPopoverAjudaAtivo() {
+    if (
+        window.PortalCorrecoesAjuda &&
+        typeof window.PortalCorrecoesAjuda.fechar === "function"
+    ) {
+        window.PortalCorrecoesAjuda.fechar({ restaurarFoco: false });
+    }
+}
+
+function resetarBotoesAjudaContainer(container) {
+    if (!container) {
+        return;
+    }
+
+    container.querySelectorAll("[data-ajuda-botao]").forEach((botao) => {
+        botao.setAttribute("aria-expanded", "false");
+        if (typeof sincronizarAriaDescribedBy === "function") {
+            sincronizarAriaDescribedBy(botao, "popoverAjudaCampo", false);
+        } else {
+            botao.removeAttribute("aria-describedby");
+        }
+    });
+}
+
 function exibirFormularioPorTipo(eventoOuTipo) {
+    fecharPopoverAjudaAtivo();
 
     const tipoSelecionado =
         typeof eventoOuTipo === "string"
@@ -169,6 +194,7 @@ function mostrarAvisoConfirmacaoRevisao() {
 function irParaEtapa(etapa, opcoes = {}) {
     const { rolar = true } = opcoes;
 
+    fecharPopoverAjudaAtivo();
     etapaAtual = etapa;
 
     ocultarAvisoConfirmacaoRevisao();
@@ -652,10 +678,13 @@ function renderizarResumoCorrecaoInformacoes(lote) {
         }
 
         if ("conselho" in correcoes && correcoes.conselho) {
-            const numero = correcoes.conselho.numeroConselho || "";
-            const ufConselho = correcoes.conselho.estadoConselho || "";
             const textoConselho =
-                numero && ufConselho ? `${numero} - ${ufConselho}` : (numero || ufConselho || "—");
+                correcoes.conselho.conselhoFormatado ||
+                formatarConselho(
+                    correcoes.conselho.numeroConselho,
+                    correcoes.conselho.estadoConselho
+                ) ||
+                "—";
 
             gridValores.appendChild(
                 criarBlocoDadoResumo("Novo Conselho de Classe", textoConselho, { tabular: true })
@@ -857,15 +886,20 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
         );
 
         if (participante.tipoParticipante === "beneficiario") {
+            const textoConselho =
+                participante.conselhoFormatado ||
+                formatarConselho(
+                    participante.numeroConselho,
+                    participante.estadoConselho
+                ) ||
+                "—";
+
             gridDados.appendChild(
                 criarBlocoDadoResumo(
                     "Conselho de Classe",
-                    participante.numeroConselho,
+                    textoConselho,
                     { tabular: true }
                 )
-            );
-            gridDados.appendChild(
-                criarBlocoDadoResumo("UF do Conselho", participante.estadoConselho)
             );
         } else if (participante.tipoParticipante === "empresa") {
             gridDados.appendChild(
@@ -1342,6 +1376,7 @@ function limparEstadoCorrecaoInformacoes() {
             feedback.textContent = "";
         });
 
+    resetarBotoesAjudaContainer(formCorrecaoInformacoes);
     sincronizarTipoValidacaoNomeLinha(formCorrecaoInformacoes);
     renumerarRegistros();
 }
@@ -1405,6 +1440,8 @@ function limparEstadoAlteracaoParticipantes() {
             .forEach((feedback) => {
                 feedback.textContent = "";
             });
+
+        resetarBotoesAjudaContainer(formAlteracaoParticipantes);
     }
 }
 
@@ -1455,6 +1492,7 @@ function resetarDadosFormularioSolicitacao() {
 }
 
 function limparEstadoPortalAoSair() {
+    fecharPopoverAjudaAtivo();
     resetarDadosFormularioSolicitacao();
 
     if (campoSolicitante) {
@@ -1705,6 +1743,8 @@ function adicionarRegistro() {
         feedback.textContent = "";
     });
 
+    resetarBotoesAjudaContainer(novaLinha);
+
     // Oculta os campos dinâmicos inicialmente
     novaLinha.querySelectorAll(
         "[data-campo]"
@@ -1734,6 +1774,7 @@ function adicionarRegistro() {
     botaoRemover.textContent = "Remover Linha";
 
     botaoRemover.addEventListener("click", function () {
+        fecharPopoverAjudaAtivo();
 
         novaLinha.remove();
 
@@ -1810,13 +1851,23 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes = {}) {
                 '[data-base-id="novoEstadoConselho"], [id^="novoEstadoConselho"]'
             );
 
+            const numeroConselho = campoNumero
+                ? campoNumero.value.trim()
+                : "";
+
+            const estadoConselho = campoEstado
+                ? campoEstado.value.trim()
+                : "";
+
+            // Segurança futura: o backend deve recalcular conselhoFormatado
+            // após revalidar numeroConselho e estadoConselho no servidor.
             correcoes.conselho = {
-                numeroConselho: campoNumero
-                    ? campoNumero.value.trim()
-                    : "",
-                estadoConselho: campoEstado
-                    ? campoEstado.value.trim()
-                    : ""
+                numeroConselho: numeroConselho,
+                estadoConselho: estadoConselho,
+                conselhoFormatado: formatarConselho(
+                    numeroConselho,
+                    estadoConselho
+                )
             };
 
         } else if (identificadorCampo === "cnpj") {
@@ -1963,13 +2014,22 @@ function obterDadosParticipanteAlteracao(
     };
 
     if (tipoParticipante === "beneficiario") {
-        participante.numeroConselho = bloco
+        const numeroConselho = bloco
             .querySelector('[data-campo-participante="numeroConselho"]')
             ?.value.trim() || "";
 
-        participante.estadoConselho = bloco
+        const estadoConselho = bloco
             .querySelector('[data-campo-participante="estadoConselho"]')
             ?.value.trim() || "";
+
+        participante.numeroConselho = numeroConselho;
+        participante.estadoConselho = estadoConselho;
+        // Segurança futura: o backend deve recalcular conselhoFormatado
+        // a partir de numeroConselho e estadoConselho validados.
+        participante.conselhoFormatado = formatarConselho(
+            numeroConselho,
+            estadoConselho
+        );
     } else if (tipoParticipante === "empresa") {
         const cnpjBruto = bloco
             .querySelector('[data-campo-participante="cnpj"]')
@@ -2052,6 +2112,7 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             return (
                 Boolean(participante.numeroConselho) &&
                 Boolean(participante.estadoConselho) &&
+                Boolean(participante.conselhoFormatado) &&
                 !("cnpj" in participante)
             );
         }
@@ -2060,7 +2121,8 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             return (
                 Boolean(participante.cnpj) &&
                 !("numeroConselho" in participante) &&
-                !("estadoConselho" in participante)
+                !("estadoConselho" in participante) &&
+                !("conselhoFormatado" in participante)
             );
         }
 
@@ -2279,6 +2341,9 @@ function limparCamposDinamicos(containerCampo) {
     feedbacks.forEach((feedback) => {
         feedback.textContent = "";
     });
+
+    resetarBotoesAjudaContainer(containerCampo);
+    fecharPopoverAjudaAtivo();
 }
 
 function limparErroGrupoCorrecaoSeValido(card) {
@@ -3090,6 +3155,15 @@ function criarBlocoParticipante(indice) {
         }
     });
 
+    const botoesAjuda = bloco.querySelectorAll("[data-ajuda-botao-para]");
+    botoesAjuda.forEach((botao) => {
+        const chave = botao.dataset.ajudaBotaoPara;
+        if (chave) {
+            botao.id = `btnAjuda-participante-${indice}-${chave}`;
+        }
+        botao.setAttribute("aria-expanded", "false");
+    });
+
     const campoBeneficiario = bloco.querySelector(
         '[data-campo-participante="beneficiario"]'
     );
@@ -3130,6 +3204,7 @@ function aplicarQuantidadeParticipantes(novaQuantidade) {
             }
         }
     } else if (novaQuantidade < blocosAtuais.length) {
+        fecharPopoverAjudaAtivo();
         for (let i = blocosAtuais.length - 1; i >= novaQuantidade; i -= 1) {
             blocosAtuais[i].remove();
         }
@@ -3166,6 +3241,8 @@ function obterElementosFocaveisModalDescarte() {
 }
 
 function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
+    fecharPopoverAjudaAtivo();
+
     if (!modalConfirmarDescarteParticipantes) {
         aplicarQuantidadeParticipantes(novaQuantidade);
         return;

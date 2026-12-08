@@ -589,6 +589,25 @@ function validarNumeroConselho(valor) {
     };
 }
 
+/**
+ * Formata o Conselho de Classe no padrão corporativo (UF + Número sem separadores).
+ * Preserva o número como string (incluindo zeros à esquerda) sem preenchimento automático.
+ *
+ * Segurança futura: o backend (Node.js/Express) deverá revalidar numeroConselho e
+ * estadoConselho e recalcular conselhoFormatado no servidor a partir dos campos validados,
+ * sem confiar exclusivamente no valor enviado pelo frontend.
+ */
+function formatarConselho(numero, uf) {
+    const numeroTexto = String(numero ?? "").trim();
+    const ufTexto = String(uf ?? "").trim().toUpperCase();
+
+    if (!numeroTexto || !ufTexto) {
+        return "";
+    }
+
+    return `${ufTexto}${numeroTexto}`;
+}
+
 
 // ======================================================
 // VALIDAÇÕES - CORREÇÃO DE INFORMAÇÕES

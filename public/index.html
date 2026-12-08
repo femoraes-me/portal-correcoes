@@ -913,13 +913,25 @@
                         <!-- Código da linha -->
                         <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
 
-                            <label
-                                for="codigoLinha"
-                                class="portal-label"
-                            >
-                                Código da linha
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="codigoLinha"
+                                    class="portal-label mb-0"
+                                >
+                                    Código da linha
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-codigoLinha"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="codigoConcurLinha"
+                                    aria-label="Ajuda rápida: Código da linha"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <input
                                 type="text"
@@ -1131,13 +1143,25 @@
                                 </div>
 
                                 <div class="w-full min-w-0">
-                                    <label
-                                        for="novoBeneficiario"
-                                        class="portal-label"
-                                    >
-                                        Novo Nome do Beneficiário
-                                        <span class="text-[#dc3545]">*</span>
-                                    </label>
+                                    <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                        <label
+                                            for="novoBeneficiario"
+                                            class="portal-label mb-0"
+                                        >
+                                            Novo Nome do Beneficiário
+                                            <span class="text-[#dc3545]">*</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="btnAjuda-novoBeneficiario"
+                                            class="portal-help-trigger"
+                                            data-ajuda-botao
+                                            data-ajuda-chave="nomeBeneficiario"
+                                            aria-label="Ajuda rápida: Novo Nome do Beneficiário"
+                                            aria-expanded="false"
+                                            aria-controls="popoverAjudaCampo"
+                                        ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                    </div>
 
                                     <input
                                         type="text"
@@ -1164,13 +1188,25 @@
                             <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] @min-[480px]:grid-cols-2">
 
                                 <div class="w-full min-w-0">
-                                    <label
-                                        for="novoNumeroConselho"
-                                        class="portal-label"
-                                    >
-                                        Novo Número do Conselho
-                                        <span class="text-[#dc3545]">*</span>
-                                    </label>
+                                    <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                        <label
+                                            for="novoNumeroConselho"
+                                            class="portal-label mb-0"
+                                        >
+                                            Novo Número do Conselho
+                                            <span class="text-[#dc3545]">*</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="btnAjuda-novoNumeroConselho"
+                                            class="portal-help-trigger"
+                                            data-ajuda-botao
+                                            data-ajuda-chave="numeroConselho"
+                                            aria-label="Ajuda rápida: Novo Número do Conselho"
+                                            aria-expanded="false"
+                                            aria-controls="popoverAjudaCampo"
+                                        ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                    </div>
 
                                     <input
                                         type="text"
@@ -1189,13 +1225,25 @@
                                 </div>
 
                                 <div class="w-full min-w-0">
-                                    <label
-                                        for="novoEstadoConselho"
-                                        class="portal-label"
-                                    >
-                                        Nova UF do Conselho
-                                        <span class="text-[#dc3545]">*</span>
-                                    </label>
+                                    <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                        <label
+                                            for="novoEstadoConselho"
+                                            class="portal-label mb-0"
+                                        >
+                                            Nova UF do Conselho
+                                            <span class="text-[#dc3545]">*</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="btnAjuda-novoEstadoConselho"
+                                            class="portal-help-trigger"
+                                            data-ajuda-botao
+                                            data-ajuda-chave="ufConselho"
+                                            aria-label="Ajuda rápida: Nova UF do Conselho"
+                                            aria-expanded="false"
+                                            aria-controls="popoverAjudaCampo"
+                                        ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                    </div>
 
                                     <select
                                         class="peer portal-select"
@@ -1246,13 +1294,25 @@
                             data-campo="cnpj"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novoCnpj"
-                                class="portal-label"
-                            >
-                                Novo CNPJ
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novoCnpj"
+                                    class="portal-label mb-0"
+                                >
+                                    Novo CNPJ
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novoCnpj"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="cnpj"
+                                    aria-label="Ajuda rápida: Novo CNPJ"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <input
                                 type="text"
@@ -1277,13 +1337,25 @@
                             data-campo="uf"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novaUf"
-                                class="portal-label"
-                            >
-                                Nova UF
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novaUf"
+                                    class="portal-label mb-0"
+                                >
+                                    Nova UF
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novaUf"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="uf"
+                                    aria-label="Ajuda rápida: Nova UF"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <select
                                 class="peer portal-select"
@@ -1334,13 +1406,25 @@
                             data-campo="valor"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novoValorCorrecao"
-                                class="portal-label"
-                            >
-                                Novo Valor
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novoValorCorrecao"
+                                    class="portal-label mb-0"
+                                >
+                                    Novo Valor
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novoValorCorrecao"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="valorCorrecao"
+                                    aria-label="Ajuda rápida: Novo Valor"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <input
                                 type="text"
@@ -1363,13 +1447,25 @@
                             data-campo="tipoDespesa"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novoTipoDespesa"
-                                class="portal-label"
-                            >
-                                Novo Tipo de Despesa
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novoTipoDespesa"
+                                    class="portal-label mb-0"
+                                >
+                                    Novo Tipo de Despesa
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novoTipoDespesa"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="tipoDespesa"
+                                    aria-label="Ajuda rápida: Novo Tipo de Despesa"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <select
                                 class="peer portal-select"
@@ -1424,13 +1520,25 @@
                             data-campo="tipoParticipante"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novoTipoParticipante"
-                                class="portal-label"
-                            >
-                                Novo Tipo de Participante
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novoTipoParticipante"
+                                    class="portal-label mb-0"
+                                >
+                                    Novo Tipo de Participante
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novoTipoParticipante"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="tipoParticipante"
+                                    aria-label="Ajuda rápida: Novo Tipo de Participante"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <select
                                 class="peer portal-select"
@@ -1461,13 +1569,25 @@
                             data-campo="data"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novaData"
-                                class="portal-label"
-                            >
-                                Nova Data
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                <label
+                                    for="novaData"
+                                    class="portal-label mb-0"
+                                >
+                                    Nova Data
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-novaData"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="data"
+                                    aria-label="Ajuda rápida: Nova Data"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
 
                             <input
                                 type="date"
@@ -1487,13 +1607,25 @@
                     <!-- Justificativa -->
                     <div class="w-full min-w-0 md:col-span-12">
 
-                        <label
-                            for="justificativaCorrecao"
-                            class="portal-label"
-                        >
-                            Justificativa
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                for="justificativaCorrecao"
+                                class="portal-label mb-0"
+                            >
+                                Justificativa
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="btnAjuda-justificativaCorrecao"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-chave="justificativaCorrecao"
+                                aria-label="Ajuda rápida: Justificativa"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <textarea
                             class="peer portal-textarea"
@@ -1550,13 +1682,25 @@
 
                     <!-- Código CONCUR do lançamento -->
                     <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
-                        <label
-                            for="codigoConcurParticipantes"
-                            class="portal-label"
-                        >
-                            Código CONCUR do lançamento
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                for="codigoConcurParticipantes"
+                                class="portal-label mb-0"
+                            >
+                                Código CONCUR do lançamento
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="btnAjuda-codigoConcurParticipantes"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-chave="codigoConcurLancamento"
+                                aria-label="Ajuda rápida: Código CONCUR do lançamento"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <input
                             type="text"
@@ -1578,18 +1722,30 @@
 
                     <!-- Valor Total do Lançamento -->
                     <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
-                        <label
-                            for="valorTotalParticipantes"
-                            class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
-                        >
-                            <span>
-                                Valor Total do Lançamento
-                                <span class="text-[#dc3545]">*</span>
-                            </span>
+                        <div class="mb-[6px] flex min-h-[26px] flex-wrap items-center justify-between gap-[6px]">
+                            <div class="flex min-w-0 items-center gap-[4px]">
+                                <label
+                                    for="valorTotalParticipantes"
+                                    class="portal-label mb-0"
+                                >
+                                    Valor Total do Lançamento
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    id="btnAjuda-valorTotalParticipantes"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-chave="valorTotalLancamento"
+                                    aria-label="Ajuda rápida: Valor Total do Lançamento"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
                             <span class="text-[11.5px] font-semibold text-[#163bd7]">
                                 Rateio automático
                             </span>
-                        </label>
+                        </div>
 
                         <input
                             type="text"
@@ -1612,13 +1768,25 @@
 
                     <!-- Quantidade total de participantes -->
                     <div class="w-full min-w-0 md:col-span-12 lg:col-span-4">
-                        <label
-                            for="quantidadeParticipantes"
-                            class="portal-label"
-                        >
-                            Quantidade total de participantes
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                for="quantidadeParticipantes"
+                                class="portal-label mb-0"
+                            >
+                                Quantidade total de participantes
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="btnAjuda-quantidadeParticipantes"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-chave="quantidadeParticipantes"
+                                aria-label="Ajuda rápida: Quantidade total de participantes"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <input
                             type="text"
@@ -1648,13 +1816,25 @@
 
                     <!-- Justificativa da alteração -->
                     <div class="w-full min-w-0 md:col-span-12">
-                        <label
-                            for="justificativaParticipantes"
-                            class="portal-label"
-                        >
-                            Justificativa da alteração
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                for="justificativaParticipantes"
+                                class="portal-label mb-0"
+                            >
+                                Justificativa da alteração
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="btnAjuda-justificativaParticipantes"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-chave="justificativaParticipantes"
+                                aria-label="Ajuda rápida: Justificativa da alteração"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <textarea
                             class="peer portal-textarea"
@@ -1707,13 +1887,25 @@
 
                     <!-- Tipo de Participante -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="tipoParticipante"
-                            class="portal-label"
-                        >
-                            Tipo de Participante
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="tipoParticipante"
+                                class="portal-label mb-0"
+                            >
+                                Tipo de Participante
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="tipoParticipante"
+                                data-ajuda-chave="tipoParticipante"
+                                aria-label="Ajuda rápida: Tipo de Participante"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <select
                             data-campo-participante="tipoParticipante"
@@ -1733,13 +1925,25 @@
 
                     <!-- Nome do Beneficiário -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="beneficiario"
-                            class="portal-label"
-                        >
-                            Nome do Beneficiário
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="beneficiario"
+                                class="portal-label mb-0"
+                            >
+                                Nome do Beneficiário
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="beneficiario"
+                                data-ajuda-chave="nomeBeneficiario"
+                                aria-label="Ajuda rápida: Nome do Beneficiário"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <input
                             type="text"
@@ -1770,13 +1974,25 @@
                     >
                         <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] @min-[480px]:grid-cols-2">
                             <div class="w-full min-w-0">
-                                <label
-                                    data-label-para="numeroConselho"
-                                    class="portal-label"
-                                >
-                                    Número do Conselho de Classe
-                                    <span class="text-[#dc3545]">*</span>
-                                </label>
+                                <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                    <label
+                                        data-label-para="numeroConselho"
+                                        class="portal-label mb-0"
+                                    >
+                                        Número do Conselho de Classe
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
+                                    <button
+                                        type="button"
+                                        class="portal-help-trigger"
+                                        data-ajuda-botao
+                                        data-ajuda-botao-para="numeroConselho"
+                                        data-ajuda-chave="numeroConselho"
+                                        aria-label="Ajuda rápida: Número do Conselho de Classe"
+                                        aria-expanded="false"
+                                        aria-controls="popoverAjudaCampo"
+                                    ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                </div>
 
                                 <input
                                     type="text"
@@ -1795,13 +2011,25 @@
                             </div>
 
                             <div class="w-full min-w-0">
-                                <label
-                                    data-label-para="estadoConselho"
-                                    class="portal-label"
-                                >
-                                    UF do Conselho
-                                    <span class="text-[#dc3545]">*</span>
-                                </label>
+                                <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                    <label
+                                        data-label-para="estadoConselho"
+                                        class="portal-label mb-0"
+                                    >
+                                        UF do Conselho
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
+                                    <button
+                                        type="button"
+                                        class="portal-help-trigger"
+                                        data-ajuda-botao
+                                        data-ajuda-botao-para="estadoConselho"
+                                        data-ajuda-chave="ufConselho"
+                                        aria-label="Ajuda rápida: UF do Conselho"
+                                        aria-expanded="false"
+                                        aria-controls="popoverAjudaCampo"
+                                    ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                </div>
 
                                 <select
                                     data-campo-participante="estadoConselho"
@@ -1851,13 +2079,25 @@
                         data-grupo-cnpj
                         class="hidden w-full min-w-0"
                     >
-                        <label
-                            data-label-para="cnpj"
-                            class="portal-label"
-                        >
-                            CNPJ
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="cnpj"
+                                class="portal-label mb-0"
+                            >
+                                CNPJ
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="cnpj"
+                                data-ajuda-chave="cnpj"
+                                aria-label="Ajuda rápida: CNPJ"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <input
                             type="text"
@@ -1878,13 +2118,25 @@
 
                     <!-- UF -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="uf"
-                            class="portal-label"
-                        >
-                            UF
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="uf"
+                                class="portal-label mb-0"
+                            >
+                                UF
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="uf"
+                                data-ajuda-chave="uf"
+                                aria-label="Ajuda rápida: UF"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <select
                             data-campo-participante="uf"
@@ -1929,14 +2181,26 @@
 
                     <!-- Valor (calculado automaticamente) -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="valor"
-                            class="portal-label flex flex-wrap items-center justify-between gap-[6px]"
-                        >
-                            <span>
-                                Valor
-                                <span class="text-[#dc3545]">*</span>
-                            </span>
+                        <div class="mb-[6px] flex min-h-[26px] flex-wrap items-center justify-between gap-[6px]">
+                            <div class="flex min-w-0 items-center gap-[4px]">
+                                <label
+                                    data-label-para="valor"
+                                    class="portal-label mb-0"
+                                >
+                                    Valor
+                                    <span class="text-[#dc3545]">*</span>
+                                </label>
+                                <button
+                                    type="button"
+                                    class="portal-help-trigger"
+                                    data-ajuda-botao
+                                    data-ajuda-botao-para="valor"
+                                    data-ajuda-chave="valorCalculadoParticipante"
+                                    aria-label="Ajuda rápida: Valor"
+                                    aria-expanded="false"
+                                    aria-controls="popoverAjudaCampo"
+                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                            </div>
                             <span class="inline-flex items-center gap-[4px] text-[11.5px] font-semibold text-[#475569]">
                                 <svg
                                     class="h-[13px] w-[13px] shrink-0 text-[#64748b]"
@@ -1953,7 +2217,7 @@
                                 </svg>
                                 Calculado automaticamente
                             </span>
-                        </label>
+                        </div>
 
                         <input
                             type="text"
@@ -1972,13 +2236,25 @@
 
                     <!-- Tipo de Despesa -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="tipoDespesa"
-                            class="portal-label"
-                        >
-                            Tipo de Despesa
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="tipoDespesa"
+                                class="portal-label mb-0"
+                            >
+                                Tipo de Despesa
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="tipoDespesa"
+                                data-ajuda-chave="tipoDespesa"
+                                aria-label="Ajuda rápida: Tipo de Despesa"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <select
                             data-campo-participante="tipoDespesa"
@@ -2004,13 +2280,25 @@
 
                     <!-- Data -->
                     <div class="w-full min-w-0">
-                        <label
-                            data-label-para="data"
-                            class="portal-label"
-                        >
-                            Data
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="data"
+                                class="portal-label mb-0"
+                            >
+                                Data
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="data"
+                                data-ajuda-chave="data"
+                                aria-label="Ajuda rápida: Data"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
 
                         <input
                             type="date"
@@ -2390,6 +2678,7 @@
 
 <script src="js/validacoes.js"></script>
 <script src="js/auth-demo.js"></script>
+<script src="js/ajuda.js"></script>
 <script src="js/formulario.js"></script>
 
 </body>
