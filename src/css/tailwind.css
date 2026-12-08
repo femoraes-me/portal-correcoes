@@ -255,6 +255,15 @@
     box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
   }
 
+  .portal-input:disabled,
+  .portal-input:disabled:hover {
+    cursor: not-allowed;
+    border-color: #cbd5e1;
+    background-color: #f1f5f9;
+    color: #64748b;
+    opacity: 1;
+  }
+
   .portal-select {
     cursor: pointer;
     appearance: none;

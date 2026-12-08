@@ -1095,26 +1095,64 @@
                             data-campo="beneficiario"
                             class="hidden w-full min-w-0"
                         >
-                            <label
-                                for="novoBeneficiario"
-                                class="portal-label"
-                            >
-                                Novo Nome do Beneficiário
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                            <div class="flex flex-col gap-[12px]">
+                                <div
+                                    id="containerTipoValidacaoNome"
+                                    data-container-tipo-validacao-nome
+                                    class="w-full min-w-0"
+                                >
+                                    <label
+                                        for="tipoParticipanteValidacaoNome"
+                                        class="portal-label"
+                                    >
+                                        Tipo de Participante para validação do nome
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
 
-                            <input
-                                type="text"
-                                class="peer portal-input"
-                                id="novoBeneficiario"
-                                placeholder="Informe o nome correto"
-                            >
+                                    <select
+                                        class="peer portal-select"
+                                        id="tipoParticipanteValidacaoNome"
+                                        data-campo-validacao-tipo-nome
+                                    >
+                                        <option value="">Selecione para validar o nome...</option>
+                                        <option value="beneficiario">Profissional da área de saúde</option>
+                                        <option value="empresa">Empresa/Cliente</option>
+                                    </select>
 
-                            <div
-                                id="erro-novoBeneficiario"
-                                class="invalid-feedback portal-feedback"
-                                aria-live="polite"
-                            ></div>
+                                    <div
+                                        id="erro-tipoParticipanteValidacaoNome"
+                                        class="invalid-feedback portal-feedback"
+                                        aria-live="polite"
+                                    ></div>
+
+                                    <p class="portal-help mb-0">
+                                        Usado apenas para validar o formato do nome; não altera o Tipo de Participante no lançamento.
+                                    </p>
+                                </div>
+
+                                <div class="w-full min-w-0">
+                                    <label
+                                        for="novoBeneficiario"
+                                        class="portal-label"
+                                    >
+                                        Novo Nome do Beneficiário
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        class="peer portal-input"
+                                        id="novoBeneficiario"
+                                        placeholder="Informe o nome correto"
+                                    >
+
+                                    <div
+                                        id="erro-novoBeneficiario"
+                                        class="invalid-feedback portal-feedback"
+                                        aria-live="polite"
+                                    ></div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Conselho de Classe -->
@@ -1401,11 +1439,11 @@
                                 <option value="">Selecione o tipo de participante</option>
 
                                 <option value="beneficiario">
-                                    Beneficiário
+                                    Profissional da área de saúde
                                 </option>
 
                                 <option value="empresa">
-                                    Empresa
+                                    Empresa/Cliente
                                 </option>
 
                             </select>
@@ -1667,30 +1705,6 @@
 
                 <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2 md:gap-[18px]">
 
-                    <!-- Nome do Beneficiário -->
-                    <div class="w-full min-w-0">
-                        <label
-                            data-label-para="beneficiario"
-                            class="portal-label"
-                        >
-                            Nome do Beneficiário
-                            <span class="text-[#dc3545]">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            data-campo-participante="beneficiario"
-                            class="peer portal-input"
-                            placeholder="Informe o nome do beneficiário"
-                        >
-
-                        <div
-                            data-feedback-para="beneficiario"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
-                    </div>
-
                     <!-- Tipo de Participante -->
                     <div class="w-full min-w-0">
                         <label
@@ -1706,8 +1720,8 @@
                             class="peer portal-select"
                         >
                             <option value="">Selecione o tipo de participante</option>
-                            <option value="beneficiario">Beneficiário</option>
-                            <option value="empresa">Empresa</option>
+                            <option value="beneficiario">Profissional da área de saúde</option>
+                            <option value="empresa">Empresa/Cliente</option>
                         </select>
 
                         <div
@@ -1717,7 +1731,39 @@
                         ></div>
                     </div>
 
-                    <!-- Conselho de Classe (Pessoa Física / Beneficiário) -->
+                    <!-- Nome do Beneficiário -->
+                    <div class="w-full min-w-0">
+                        <label
+                            data-label-para="beneficiario"
+                            class="portal-label"
+                        >
+                            Nome do Beneficiário
+                            <span class="text-[#dc3545]">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            data-campo-participante="beneficiario"
+                            class="peer portal-input"
+                            placeholder="Informe o nome do beneficiário"
+                            disabled
+                        >
+
+                        <p
+                            data-ajuda-para="beneficiario"
+                            class="portal-help mb-0"
+                        >
+                            Selecione primeiro o Tipo de Participante.
+                        </p>
+
+                        <div
+                            data-feedback-para="beneficiario"
+                            class="invalid-feedback portal-feedback"
+                            aria-live="polite"
+                        ></div>
+                    </div>
+
+                    <!-- Conselho de Classe (Profissional da área de saúde) -->
                     <div
                         data-grupo-conselho
                         class="hidden w-full min-w-0 @container md:col-span-2"
@@ -1800,7 +1846,7 @@
                         </div>
                     </div>
 
-                    <!-- CNPJ (Empresa) -->
+                    <!-- CNPJ (Empresa/Cliente) -->
                     <div
                         data-grupo-cnpj
                         class="hidden w-full min-w-0"

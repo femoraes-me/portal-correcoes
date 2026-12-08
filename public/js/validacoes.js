@@ -61,22 +61,145 @@ function validarJustificativa(valor) {
     return true;
 }
 
-function validarNomeBeneficiario(valor) {
-    const nome = (valor || "").trim();
+// ======================================================
+// NOME DO BENEFICIÁRIO / PARTICIPANTE E NORMALIZAÇÃO
+// ======================================================
 
-    if (nome === "") {
-        return false;
+/**
+ * Normaliza nomes de profissionais e empresas para persistência/JSON.
+ * Uma futura API Node.js/Express deve executar esta função no servidor
+ * após revalidar tipoParticipante e regras de caracteres (nunca confiar apenas no frontend).
+ */
+function normalizarNomeBeneficiario(valor) {
+    return String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\p{Diacritic}/gu, "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+}
+
+function sanitizarNomeProfissionalSaude(valor) {
+    return String(valor || "")
+        .replace(/[\r\n\t]+/g, " ")
+        .normalize("NFC")
+        .replace(/[^\p{L} ]+/gu, "");
+}
+
+function avaliarNomeBeneficiarioPorTipo(valor, tipoParticipante) {
+    const textoBruto = String(valor || "");
+    const texto = textoBruto.normalize("NFC").trim();
+    const tipo = String(tipoParticipante || "").trim();
+
+    if (texto === "") {
+        return {
+            valido: false,
+            mensagem: "Informe o nome do beneficiário."
+        };
     }
 
-    if (/\d/.test(nome)) {
-        return false;
+    if (/[\u0000-\u001F\u007F-\u009F]/.test(textoBruto)) {
+        return {
+            valido: false,
+            mensagem: "O nome contém caracteres de controle não permitidos."
+        };
     }
 
-    if (!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(nome)) {
-        return false;
+    if (/[\p{Extended_Pictographic}\uFE0F]/u.test(textoBruto)) {
+        return {
+            valido: false,
+            mensagem: "O nome não pode conter emojis."
+        };
     }
 
-    return true;
+    if (tipo !== "beneficiario" && tipo !== "empresa") {
+        return {
+            valido: false,
+            mensagem: "Selecione o tipo de participante para validar o nome."
+        };
+    }
+
+    if (tipo === "beneficiario") {
+        if (!/^[\p{L} ]+$/u.test(texto) || !/\p{L}/u.test(texto)) {
+            return {
+                valido: false,
+                mensagem:
+                    "Para Profissional da área de saúde, informe apenas letras, acentos e espaços (sem números ou símbolos)."
+            };
+        }
+
+        return {
+            valido: true,
+            mensagem: ""
+        };
+    }
+
+    if (
+        /[<>`$;{}\\]/.test(textoBruto) ||
+        /<\s*\/?\s*(?:script|iframe|object|embed|svg|img)\b/i.test(textoBruto) ||
+        /javascript\s*:/i.test(textoBruto)
+    ) {
+        return {
+            valido: false,
+            mensagem:
+                "Para Empresa/Cliente, o nome contém caracteres ou sequências não permitidas."
+        };
+    }
+
+    if (!/^[\p{L}0-9 &.\-'/,()ºª]+$/u.test(texto) || !/\p{L}/u.test(texto)) {
+        return {
+            valido: false,
+            mensagem:
+                "Para Empresa/Cliente, utilize letras, números, espaços ou pontuação empresarial usual (&, ponto, hífen, apóstrofo, barra)."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
+function validarNomeBeneficiario(valor, tipoParticipante = "beneficiario") {
+    return avaliarNomeBeneficiarioPorTipo(valor, tipoParticipante).valido;
+}
+
+function obterTipoParticipanteLinhaCorrecao(linha) {
+    if (!linha) {
+        return {
+            origem: "nenhuma",
+            tipo: "",
+            elementoTipo: null
+        };
+    }
+
+    const checkboxTipoParticipante = linha.querySelector(
+        '.campo-correcao[value="tipoParticipante"]'
+    );
+    const tipoParticipanteAtivo = Boolean(
+        checkboxTipoParticipante && checkboxTipoParticipante.checked
+    );
+
+    if (tipoParticipanteAtivo) {
+        const campoNovoTipo = linha.querySelector(
+            '[data-base-id="novoTipoParticipante"], [id^="novoTipoParticipante"]'
+        );
+        return {
+            origem: "correcao",
+            tipo: campoNovoTipo ? campoNovoTipo.value.trim() : "",
+            elementoTipo: campoNovoTipo
+        };
+    }
+
+    const campoTipoValidacao = linha.querySelector(
+        '[data-base-id="tipoParticipanteValidacaoNome"], [id^="tipoParticipanteValidacaoNome"]'
+    );
+    return {
+        origem: "validacao",
+        tipo: campoTipoValidacao ? campoTipoValidacao.value.trim() : "",
+        elementoTipo: campoTipoValidacao
+    };
 }
 
 
@@ -725,8 +848,28 @@ function validarCorrecaoInformacoes() {
             ? campoNovoBeneficiario.parentElement.querySelector(".invalid-feedback")
             : null;
 
+        const campoTipoValidacaoNome = linha.querySelector(
+            '[data-base-id="tipoParticipanteValidacaoNome"], [id^="tipoParticipanteValidacaoNome"]'
+        );
+
+        const feedbackTipoValidacaoNome = campoTipoValidacaoNome
+            ? campoTipoValidacaoNome.parentElement.querySelector(".invalid-feedback")
+            : null;
+
         const beneficiarioAtivo = Boolean(
             checkboxBeneficiario && checkboxBeneficiario.checked
+        );
+
+        const contextoTipoLinha = obterTipoParticipanteLinhaCorrecao(linha);
+        const tipoValidacaoExclusivoAtivo =
+            beneficiarioAtivo && contextoTipoLinha.origem === "validacao";
+
+        limparEstadoErroElemento(
+            campoTipoValidacaoNome,
+            feedbackTipoValidacaoNome,
+            {
+                removerAriaInvalid: !tipoValidacaoExclusivoAtivo
+            }
         );
 
         limparEstadoErroElemento(campoNovoBeneficiario, feedbackBeneficiario, {
@@ -734,13 +877,30 @@ function validarCorrecaoInformacoes() {
         });
 
         if (beneficiarioAtivo) {
-
             const nomeBeneficiario = campoNovoBeneficiario
                 ? campoNovoBeneficiario.value
                 : "";
 
-            if (!validarNomeBeneficiario(nomeBeneficiario)) {
+            if (tipoValidacaoExclusivoAtivo) {
+                const resultadoTipoValidacao = avaliarNovoTipoParticipante(
+                    contextoTipoLinha.tipo,
+                    "Selecione o tipo de participante para validar o nome."
+                );
 
+                if (!resultadoTipoValidacao.valido) {
+                    aplicarEstadoErroElemento(
+                        campoTipoValidacaoNome,
+                        feedbackTipoValidacaoNome,
+                        resultadoTipoValidacao.mensagem
+                    );
+
+                    erros.push(
+                        `Linha ${numeroLinha}: ${resultadoTipoValidacao.mensagem}`
+                    );
+                }
+            }
+
+            if (nomeBeneficiario.trim() === "") {
                 const mensagem = "Informe o novo nome do beneficiário.";
 
                 aplicarEstadoErroElemento(
@@ -752,9 +912,50 @@ function validarCorrecaoInformacoes() {
                 erros.push(
                     `Linha ${numeroLinha}: ${mensagem}`
                 );
+            } else if (
+                contextoTipoLinha.tipo === "beneficiario" ||
+                contextoTipoLinha.tipo === "empresa"
+            ) {
+                const resultadoNome = avaliarNomeBeneficiarioPorTipo(
+                    nomeBeneficiario,
+                    contextoTipoLinha.tipo
+                );
 
+                if (!resultadoNome.valido) {
+                    aplicarEstadoErroElemento(
+                        campoNovoBeneficiario,
+                        feedbackBeneficiario,
+                        resultadoNome.mensagem
+                    );
+
+                    erros.push(
+                        `Linha ${numeroLinha}: ${resultadoNome.mensagem}`
+                    );
+                }
+            } else {
+                const resultadoCaracteresBase = avaliarNomeBeneficiarioPorTipo(
+                    nomeBeneficiario,
+                    "empresa"
+                );
+
+                if (
+                    !resultadoCaracteresBase.valido &&
+                    (
+                        /[\u0000-\u001F\u007F-\u009F]/.test(nomeBeneficiario) ||
+                        /[\p{Extended_Pictographic}\uFE0F]/u.test(nomeBeneficiario)
+                    )
+                ) {
+                    aplicarEstadoErroElemento(
+                        campoNovoBeneficiario,
+                        feedbackBeneficiario,
+                        resultadoCaracteresBase.mensagem
+                    );
+
+                    erros.push(
+                        `Linha ${numeroLinha}: ${resultadoCaracteresBase.mensagem}`
+                    );
+                }
             }
-
         }
 
         const checkboxConselho = linha.querySelector(
@@ -1230,7 +1431,7 @@ function validarAlteracaoParticipantes() {
         );
 
         limparEstadoErroElemento(campo, feedback, {
-            removerAriaInvalid: ocultoPorCondicao
+            removerAriaInvalid: ocultoPorCondicao || campo.disabled
         });
     }
 
@@ -1403,14 +1604,6 @@ function validarAlteracaoParticipantes() {
             campoData
         ].forEach(limparEstadoCampo);
 
-        // Nome do Beneficiário (obrigatoriedade definida no formulário)
-        if (!campoBeneficiario || campoBeneficiario.value.trim() === "") {
-            registrarErroParticipante(
-                campoBeneficiario,
-                "Informe o nome do beneficiário."
-            );
-        }
-
         // Tipo de Participante
         const tipoParticipante = campoTipoParticipante
             ? campoTipoParticipante.value.trim()
@@ -1425,6 +1618,47 @@ function validarAlteracaoParticipantes() {
             registrarErroParticipante(
                 campoTipoParticipante,
                 resultadoTipoParticipante.mensagem
+            );
+        }
+
+        // Nome do Beneficiário (exigido e validado após seleção do Tipo de Participante)
+        const nomeBeneficiario = campoBeneficiario
+            ? campoBeneficiario.value
+            : "";
+
+        if (tipoParticipante === "beneficiario" || tipoParticipante === "empresa") {
+            if (!campoBeneficiario || nomeBeneficiario.trim() === "") {
+                registrarErroParticipante(
+                    campoBeneficiario,
+                    "Informe o nome do beneficiário."
+                );
+            } else {
+                const resultadoNome = avaliarNomeBeneficiarioPorTipo(
+                    nomeBeneficiario,
+                    tipoParticipante
+                );
+
+                if (!resultadoNome.valido) {
+                    registrarErroParticipante(
+                        campoBeneficiario,
+                        resultadoNome.mensagem
+                    );
+                }
+            }
+        } else if (
+            nomeBeneficiario.trim() !== "" &&
+            (
+                /[\u0000-\u001F\u007F-\u009F]/.test(nomeBeneficiario) ||
+                /[\p{Extended_Pictographic}\uFE0F]/u.test(nomeBeneficiario)
+            )
+        ) {
+            const resultadoCaracteresBase = avaliarNomeBeneficiarioPorTipo(
+                nomeBeneficiario,
+                "empresa"
+            );
+            registrarErroParticipante(
+                campoBeneficiario,
+                resultadoCaracteresBase.mensagem
             );
         }
 
@@ -1615,5 +1849,21 @@ function validarAlteracaoParticipantes() {
         valido: erros.length === 0,
         erros: erros,
         primeiroCampoInvalido: primeiroCampoInvalido
+    };
+}
+
+// ======================================================
+// EXPORTAÇÃO PARA REUSO EM BACKEND NODE.JS (FUTURA API)
+// ======================================================
+// Em uma futura integração com Express, o servidor deve reexecutar
+// avaliarNovoTipoParticipante, avaliarNomeBeneficiarioPorTipo e
+// normalizarNomeBeneficiario antes de persistir os dados.
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        normalizarNomeBeneficiario,
+        sanitizarNomeProfissionalSaude,
+        avaliarNomeBeneficiarioPorTipo,
+        validarNomeBeneficiario,
+        avaliarNovoTipoParticipante
     };
 }

@@ -419,9 +419,22 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(grupoCheckboxes).toHaveAttribute("aria-invalid", "false");
         await expect(erroCheckboxes).toHaveText("");
 
-        // Selecionar também CNPJ e Valor
+        // Selecionar também CNPJ, Valor e Tipo de Participante
         await linha1.locator('label:has(.campo-correcao[value="cnpj"])').click();
         await linha1.locator('label:has(.campo-correcao[value="valor"])').click();
+        await linha1.locator('label:has(.campo-correcao[value="tipoParticipante"])').click();
+
+        // Conferir nomenclaturas padronizadas SAP Concur no select de Correção de informações
+        await expect(linha1.locator('#novoTipoParticipante-1 option[value="beneficiario"]')).toHaveText(
+            "Profissional da área de saúde"
+        );
+        await expect(linha1.locator('#novoTipoParticipante-1 option[value="empresa"]')).toHaveText(
+            "Empresa/Cliente"
+        );
+        await linha1.locator("#novoTipoParticipante-1").selectOption({ label: "Profissional da área de saúde" });
+        await expect(linha1.locator("#novoTipoParticipante-1")).toHaveValue("beneficiario");
+        await linha1.locator("#novoTipoParticipante-1").selectOption({ label: "Empresa/Cliente" });
+        await expect(linha1.locator("#novoTipoParticipante-1")).toHaveValue("empresa");
 
         // Conferir inputmode para iPad
         await expect(linha1.locator("#novoCnpj-1")).toHaveAttribute("inputmode", "text");
@@ -471,6 +484,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("KNK7YI-1.1");
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("001234 - SP");
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("R$ 250,00");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Empresa/Cliente");
 
         // Confirmar solicitação e verificar transição para Tela de Conclusão
         await page.locator("#btnConfirmarSolicitacao").click();
@@ -498,7 +512,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
                     estadoConselho: "SP"
                 },
                 cnpj: cnpjAlnum,
-                valor: 25000
+                valor: 25000,
+                tipoParticipante: "empresa"
             }
         });
         expect(requisicoesPost).toEqual([]);
@@ -551,15 +566,21 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#participante-1-cnpj")).toHaveAttribute("inputmode", "text");
         await expect(page.locator("#participante-1-cnpj")).toHaveAttribute("autocapitalize", "characters");
 
-        // Validar campos vazios e checar ARIA com IDs únicos por participante
+        // Validar campos vazios e checar ARIA com IDs únicos por participante (nome inicia desabilitado sem tipo selecionado)
         await page.locator("#btnRevisarSolicitacao").click();
-        await expect(page.locator("#participante-1-beneficiario")).toHaveAttribute("aria-invalid", "true");
-        await expect(page.locator("#participante-1-beneficiario")).toHaveAttribute("aria-describedby", "erro-participante-1-beneficiario");
-        await expect(page.locator("#participante-2-beneficiario")).toHaveAttribute("aria-describedby", "erro-participante-2-beneficiario");
-        await expect(page.locator("#participante-3-beneficiario")).toHaveAttribute("aria-describedby", "erro-participante-3-beneficiario");
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveAttribute("aria-describedby", "erro-participante-1-tipoParticipante");
+        await expect(page.locator("#participante-2-tipoParticipante")).toHaveAttribute("aria-describedby", "erro-participante-2-tipoParticipante");
+        await expect(page.locator("#participante-3-tipoParticipante")).toHaveAttribute("aria-describedby", "erro-participante-3-tipoParticipante");
+        await expect(page.locator("#participante-1-beneficiario")).toBeDisabled();
+        await expect(page.locator("#ajuda-participante-1-beneficiario")).toContainText(
+            "Selecione primeiro o Tipo de Participante."
+        );
 
-        // Preencher Participante 3 e testar modal de confirmação + focus trap + retorno de foco
-        await page.locator("#participante-3-beneficiario").fill("Dra. Marina Souza");
+        // Preencher Participante 3 (selecionando Tipo antes do Nome) e testar modal de confirmação + focus trap + retorno de foco
+        await page.locator("#participante-3-tipoParticipante").selectOption("beneficiario");
+        await expect(page.locator("#participante-3-beneficiario")).toBeEnabled();
+        await page.locator("#participante-3-beneficiario").fill("Marina Souza");
         await page.locator("#quantidadeParticipantes").focus();
         await page.locator("#quantidadeParticipantes").fill("2");
         await page.locator("#quantidadeParticipantes").dispatchEvent("change");
@@ -594,19 +615,52 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
         await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
 
-        // Preencher Participante 1 (Beneficiário)
-        await page.locator("#participante-1-beneficiario").fill("Dr. João Silva");
-        await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        // Conferir nomenclaturas padronizadas SAP Concur no select e alternância entre os dois tipos
+        const selectTipoP1 = page.locator("#participante-1-tipoParticipante");
+        await expect(selectTipoP1.locator('option[value="beneficiario"]')).toHaveText(
+            "Profissional da área de saúde"
+        );
+        await expect(selectTipoP1.locator('option[value="empresa"]')).toHaveText(
+            "Empresa/Cliente"
+        );
+
+        // Alternar para Empresa/Cliente habilita Nome, exige CNPJ e oculta Conselho
+        await selectTipoP1.selectOption({ label: "Empresa/Cliente" });
+        await expect(selectTipoP1).toHaveValue("empresa");
+        await expect(page.locator("#participante-1-beneficiario")).toBeEnabled();
+        await expect(page.locator("#participante-1-cnpj")).toBeVisible();
+        await expect(page.locator("#participante-1-numeroConselho")).toBeHidden();
+        await page.locator("#btnRevisarSolicitacao").click();
+        await expect(page.locator("#participante-1-beneficiario")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#participante-1-beneficiario")).toHaveAttribute("aria-describedby", "erro-participante-1-beneficiario");
+        await expect(page.locator("#erro-participante-1-cnpj")).toHaveText("Informe o CNPJ.");
+
+        // Alternar para Profissional da área de saúde exige Conselho + UF e oculta CNPJ
+        await page.locator("#participante-1-beneficiario").fill("João da Costa");
+        await selectTipoP1.selectOption({ label: "Profissional da área de saúde" });
+        await expect(selectTipoP1).toHaveValue("beneficiario");
+        await expect(page.locator("#participante-1-numeroConselho")).toBeVisible();
+        await expect(page.locator("#participante-1-cnpj")).toBeHidden();
+        await page.locator("#btnRevisarSolicitacao").click();
+        await expect(page.locator("#erro-participante-1-numeroConselho")).toHaveText(
+            "Informe o número do Conselho de Classe."
+        );
+        await expect(page.locator("#erro-participante-1-estadoConselho")).toHaveText(
+            "Selecione a UF do conselho."
+        );
+
+        // Preencher Participante 1 (Profissional da área de saúde)
         await page.locator("#participante-1-numeroConselho").fill("009876");
         await page.locator("#participante-1-estadoConselho").selectOption("RJ");
         await page.locator("#participante-1-uf").selectOption("RJ");
         await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
         await page.locator("#participante-1-data").fill("2026-11-10");
 
-        // Preencher Participante 2 (Empresa com CNPJ alfanumérico)
+        // Preencher Participante 2 (selecionar Empresa/Cliente primeiro e depois Nome + CNPJ alfanumérico)
         const cnpjEmpresa = calcularCnpjAlfanumericoValido("98XYZ1230001");
-        await page.locator("#participante-2-beneficiario").fill("Instituto Medico Beta");
-        await page.locator("#participante-2-tipoParticipante").selectOption("empresa");
+        await page.locator("#participante-2-tipoParticipante").selectOption({ label: "Empresa/Cliente" });
+        await expect(page.locator("#participante-2-beneficiario")).toBeEnabled();
+        await page.locator("#participante-2-beneficiario").fill("Clínica Alpha 24h Ltda");
         await page.locator("#participante-2-cnpj").fill(cnpjEmpresa);
         await page.locator("#participante-2-uf").selectOption("SP");
         await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
@@ -614,12 +668,14 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#justificativaParticipantes").fill("Inclusão de instituição coparticipante");
 
-        // Avançar para Revisão e confirmar
+        // Avançar para Revisão e confirmar preservação do formato digitado na Revisão
         await page.locator("#btnRevisarSolicitacao").click();
         await expect(page.locator("#etapaRevisao")).toBeVisible();
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("KNK7YI-2");
-        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Dr. João Silva");
-        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Instituto Medico Beta");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("João da Costa");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Profissional da área de saúde");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Clínica Alpha 24h Ltda");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Empresa/Cliente");
 
         await page.locator("#btnConfirmarSolicitacao").click();
         await expect(page.locator("#etapaRevisao")).toBeHidden();
@@ -640,7 +696,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(payload.participantes).toHaveLength(2);
         expect(payload.participantes[0]).toEqual({
             numero: 1,
-            nomeBeneficiario: "Dr. João Silva",
+            nomeBeneficiario: "joao da costa",
             tipoParticipante: "beneficiario",
             uf: "RJ",
             valor: 5000,
@@ -651,7 +707,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         });
         expect(payload.participantes[1]).toEqual({
             numero: 2,
-            nomeBeneficiario: "Instituto Medico Beta",
+            nomeBeneficiario: "clinica alpha 24h ltda",
             tipoParticipante: "empresa",
             uf: "SP",
             valor: 5000,
@@ -824,8 +880,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#valorTotalParticipantes").fill("5000");
         await page.locator("#quantidadeParticipantes").fill("1");
         await page.locator("#quantidadeParticipantes").dispatchEvent("change");
-        await page.locator("#participante-1-beneficiario").fill("Dr. Carlos Lima");
         await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-1-beneficiario").fill("Carlos Lima");
         await page.locator("#participante-1-numeroConselho").fill("12345");
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
@@ -856,6 +912,371 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(requisicoesNaoGet).toEqual([]);
         expect(errosPagina).toEqual([]);
 
+        await context.close();
+    });
+
+    test("Validação de nomes por Tipo de Participante, composição iPadOS, alternância sem apagar e normalização no JSON", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsCorrecao = [];
+        const jsonsParticipantes = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length < 2) {
+                return;
+            }
+            if (texto.includes("JSON gerado (Correção de informações):")) {
+                jsonsCorrecao.push(await args[1].jsonValue());
+            } else if (texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        // ============================================================
+        // 1. CORREÇÃO DE INFORMAÇÕES (sem corrigir Tipo de Participante + múltiplas linhas)
+        // ============================================================
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+
+        const linha1 = page.locator("#listaCorrecoesInformacoes .card-ajuste").first();
+        await linha1.locator("#codigoLinha-1").fill("KNK7YI-1.1");
+        await linha1.locator('label:has(.campo-correcao[value="beneficiario"])').tap();
+        await linha1.locator("#justificativaCorrecao-1").fill("Padronização cadastral do nome");
+
+        // Seletor explícito de validação deve aparecer quando Tipo de Participante NÃO está marcado
+        const seletorValidacao1 = linha1.locator("#tipoParticipanteValidacaoNome-1");
+        const campoNome1 = linha1.locator("#novoBeneficiario-1");
+        await expect(seletorValidacao1).toBeVisible();
+
+        // Nunca inferir empresa pelos números no nome: exigir seleção explícita do tipo
+        await campoNome1.fill("João 123");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(seletorValidacao1).toHaveAttribute("aria-invalid", "true");
+        await expect(linha1.locator("#erro-tipoParticipanteValidacaoNome-1")).toHaveText(
+            "Selecione o tipo de participante para validar o nome."
+        );
+
+        // Selecionar Profissional da área de saúde deve reavaliar nome já digitado SEM apagar
+        await seletorValidacao1.selectOption("beneficiario");
+        await expect(campoNome1).toHaveValue("João 123");
+        await expect(campoNome1).toHaveAttribute("aria-invalid", "true");
+        await expect(linha1.locator("#erro-novoBeneficiario-1")).toContainText("Profissional da área de saúde");
+
+        // Durante digitação/colagem para Profissional da área de saúde: bloquear números, símbolos e emojis
+        await campoNome1.fill("MARIA123!@# 🚀JOSÉ");
+        await expect(campoNome1).toHaveValue("MARIA JOSÉ");
+        await expect(campoNome1).toHaveAttribute("aria-invalid", "false");
+
+        // Simular composição de teclado virtual iPadOS (não interromper compositionstart -> compositionend)
+        await campoNome1.evaluate((el) => {
+            el.value = "";
+            el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" }));
+            el.value = "Joã";
+            el.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true, data: "ã" }));
+            el.value = "João da Costa";
+            el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "João da Costa" }));
+        });
+        await expect(campoNome1).toHaveValue("João da Costa");
+        await expect(campoNome1).toHaveAttribute("aria-invalid", "false");
+
+        // Linha 2: Empresa/Cliente COM correção simultânea de Tipo de Participante (oculta seletor exclusivo)
+        await page.locator("#btnAdicionar").tap();
+        const linha2 = page.locator("#listaCorrecoesInformacoes .card-ajuste").nth(1);
+        await linha2.locator("#codigoLinha-2").fill("KNK7YI-1.2");
+        await linha2.locator('label:has(.campo-correcao[value="beneficiario"])').tap();
+        await expect(linha2.locator("#tipoParticipanteValidacaoNome-2")).toBeVisible();
+
+        await linha2.locator('label:has(.campo-correcao[value="tipoParticipante"])').tap();
+        await expect(linha2.locator("#tipoParticipanteValidacaoNome-2")).toBeHidden();
+        await linha2.locator("#novoTipoParticipante-2").selectOption("empresa");
+
+        // Empresa/Cliente rejeita entrada maliciosa/emoji sem apagar silenciosamente
+        const campoNome2 = linha2.locator("#novoBeneficiario-2");
+        await campoNome2.fill("FARMÁCIA <script>alert(1)</script>");
+        await expect(campoNome2).toHaveValue("FARMÁCIA <script>alert(1)</script>");
+        await expect(campoNome2).toHaveAttribute("aria-invalid", "true");
+        await expect(linha2.locator("#erro-novoBeneficiario-2")).toContainText("Empresa/Cliente");
+
+        // Corrigir com pontuação empresarial usual (&) e acentos
+        await campoNome2.fill("  FARMÁCIA SÃO JOÃO & CIA  ");
+        await expect(campoNome2).toHaveAttribute("aria-invalid", "false");
+        await linha2.locator("#justificativaCorrecao-2").fill("Razão social completa");
+
+        // Revisão preserva nomes digitados (acentos, maiúsculas e &)
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("João da Costa");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("FARMÁCIA SÃO JOÃO & CIA");
+
+        // JSON normaliza ambos os nomes e NÃO inclui tipoParticipante quando não marcado na Linha 1
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsCorrecao).toHaveLength(1);
+        const payloadCorrecao = JSON.parse(jsonsCorrecao[0]);
+        expect(payloadCorrecao.registros[0].correcoes).toEqual({
+            beneficiario: "joao da costa"
+        });
+        expect("tipoParticipante" in payloadCorrecao.registros[0].correcoes).toBe(false);
+        expect(payloadCorrecao.registros[1].correcoes).toEqual({
+            beneficiario: "farmacia sao joao & cia",
+            tipoParticipante: "empresa"
+        });
+
+        // ============================================================
+        // 2. ALTERAÇÃO DE PARTICIPANTES (alternância de tipo sem apagar e normalização)
+        // ============================================================
+        await page.locator("#btnNovaSolicitacao").tap();
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-7");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+        await page.locator("#quantidadeParticipantes").fill("2");
+        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+
+        const nomeP1 = page.locator("#participante-1-beneficiario");
+        const tipoP1 = page.locator("#participante-1-tipoParticipante");
+
+        // Digitar nome empresarial e alternar para Profissional -> NÃO apaga o texto e exibe erro claro imediatamente
+        await tipoP1.selectOption("empresa");
+        await nomeP1.fill("Clínica Alpha 24h Ltda");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "false");
+
+        await tipoP1.selectOption("beneficiario");
+        await expect(nomeP1).toHaveValue("Clínica Alpha 24h Ltda");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-1-beneficiario")).toContainText("Profissional da área de saúde");
+
+        // Alternar de volta para Empresa/Cliente limpa o erro imediatamente mantendo o texto
+        await tipoP1.selectOption("empresa");
+        await expect(nomeP1).toHaveValue("Clínica Alpha 24h Ltda");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "false");
+
+        const cnpjValido = calcularCnpjAlfanumericoValido("12ABC3450001");
+        await page.locator("#participante-1-cnpj").fill(cnpjValido);
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#participante-1-tipoDespesa").selectOption("educacao_continuada");
+        await page.locator("#participante-1-data").fill("2026-11-20");
+
+        // Participante 2: Profissional da área de saúde com MAIÚSCULAS e acento
+        const nomeP2 = page.locator("#participante-2-beneficiario");
+        await page.locator("#participante-2-tipoParticipante").selectOption("beneficiario");
+        await nomeP2.fill("MARIA JOSÉ");
+        await page.locator("#participante-2-numeroConselho").fill("654321");
+        await page.locator("#participante-2-estadoConselho").selectOption("RJ");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+        await page.locator("#participante-2-tipoDespesa").selectOption("aulas_palestras_consultorias");
+        await page.locator("#participante-2-data").fill("2026-11-21");
+        await page.locator("#justificativaParticipantes").fill("Validação de nomes e normalização");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Clínica Alpha 24h Ltda");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("MARIA JOSÉ");
+
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+        const payloadParticipantes = JSON.parse(jsonsParticipantes[0]);
+        expect(payloadParticipantes.participantes[0].nomeBeneficiario).toBe("clinica alpha 24h ltda");
+        expect(payloadParticipantes.participantes[1].nomeBeneficiario).toBe("maria jose");
+
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
+
+    test("Alteração de participantes: Tipo antes de Nome, campo desabilitado inicial, troca preservando dados, múltiplos participantes e responsividade iPad", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("console", async (msg) => {
+            if (msg.type() === "log" && msg.text().includes("JSON gerado (Alteração de participantes):")) {
+                const args = msg.args();
+                if (args.length >= 2) {
+                    jsonsParticipantes.push(await args[1].jsonValue());
+                }
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-9");
+        await page.locator("#valorTotalParticipantes").fill("15000");
+        await page.locator("#quantidadeParticipantes").fill("3");
+        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+
+        const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        await expect(blocos).toHaveCount(3);
+        expect(await obterIdsDuplicados(page)).toEqual([]);
+
+        const tipoP1 = page.locator("#participante-1-tipoParticipante");
+        const nomeP1 = page.locator("#participante-1-beneficiario");
+        const ajudaP1 = page.locator("#ajuda-participante-1-beneficiario");
+
+        // Estado inicial: Nome desabilitado em todos os participantes com orientação clara
+        for (const indice of [1, 2, 3]) {
+            await expect(page.locator(`#participante-${indice}-beneficiario`)).toBeDisabled();
+            await expect(page.locator(`#ajuda-participante-${indice}-beneficiario`)).toBeVisible();
+            await expect(page.locator(`#ajuda-participante-${indice}-beneficiario`)).toHaveText(
+                "Selecione primeiro o Tipo de Participante."
+            );
+        }
+
+        // Ordem visual no DOM e layout em iPad retrato (768px), iPad paisagem (1024px), Desktop (1280px) e Mobile (390px)
+        const ordemDom = await page.evaluate(() => {
+            const bloco = document.querySelector("[data-participante-bloco]");
+            const tipo = bloco?.querySelector('[data-campo-participante="tipoParticipante"]');
+            const nome = bloco?.querySelector('[data-campo-participante="beneficiario"]');
+            return Boolean(
+                tipo &&
+                nome &&
+                (tipo.compareDocumentPosition(nome) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+            );
+        });
+        expect(ordemDom).toBe(true);
+
+        for (const vp of [
+            { width: 768, height: 1024 },
+            { width: 1024, height: 768 },
+            { width: 1280, height: 800 }
+        ]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+            const boxTipo = await tipoP1.boundingBox();
+            const boxNome = await nomeP1.boundingBox();
+            expect(boxTipo.x).toBeLessThan(boxNome.x);
+            expect(Math.abs(boxTipo.y - boxNome.y)).toBeLessThanOrEqual(8);
+        }
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await verificarSemRolagemHorizontal(page);
+        const boxTipoMobile = await tipoP1.boundingBox();
+        const boxNomeMobile = await nomeP1.boundingBox();
+        expect(boxTipoMobile.y).toBeLessThan(boxNomeMobile.y);
+
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // Selecionar Profissional da área de saúde no Participante 1: habilita Nome, oculta ajuda e aplica regra de nome próprio
+        await tipoP1.selectOption("beneficiario");
+        await expect(nomeP1).toBeEnabled();
+        await expect(ajudaP1).toBeHidden();
+        await expect(page.locator("#participante-1-numeroConselho")).toBeVisible();
+        await expect(page.locator("#participante-1-cnpj")).toBeHidden();
+
+        await nomeP1.fill("João123!@# da Costa");
+        await expect(nomeP1).toHaveValue("João da Costa");
+
+        // Preencher dados comuns e Conselho do Participante 1 antes de testar troca de tipo
+        await page.locator("#participante-1-numeroConselho").fill("123456");
+        await page.locator("#participante-1-estadoConselho").selectOption("SP");
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
+        await page.locator("#participante-1-data").fill("2026-11-15");
+
+        // Trocar Participante 1 para Empresa/Cliente: mantém nome, limpa Conselho, exibe CNPJ e preserva UF/Despesa/Data
+        await tipoP1.selectOption("empresa");
+        await expect(nomeP1).toBeEnabled();
+        await expect(nomeP1).toHaveValue("João da Costa");
+        await expect(page.locator("#participante-1-cnpj")).toBeVisible();
+        await expect(page.locator("#participante-1-numeroConselho")).toHaveValue("");
+        await expect(page.locator("#participante-1-estadoConselho")).toHaveValue("");
+        await expect(page.locator("#participante-1-uf")).toHaveValue("SP");
+        await expect(page.locator("#participante-1-tipoDespesa")).toHaveValue("aulas_palestras_consultorias");
+        await expect(page.locator("#participante-1-data")).toHaveValue("2026-11-15");
+
+        // Digitar razão social com números e símbolos empresariais permitidos
+        await nomeP1.fill("Clínica Alpha 24h Ltda");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "false");
+        const cnpjP1 = calcularCnpjAlfanumericoValido("12ABC3450001");
+        await page.locator("#participante-1-cnpj").fill(cnpjP1);
+
+        // Trocar de volta para Profissional: NÃO apaga o nome e exibe erro claro imediatamente
+        await tipoP1.selectOption("beneficiario");
+        await expect(nomeP1).toHaveValue("Clínica Alpha 24h Ltda");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-1-beneficiario")).toContainText("Profissional da área de saúde");
+        // Retornar para Empresa/Cliente limpa o erro e pede CNPJ (Conselho foi limpo)
+        await tipoP1.selectOption("empresa");
+        await expect(nomeP1).toHaveAttribute("aria-invalid", "false");
+        await page.locator("#participante-1-cnpj").fill(cnpjP1);
+
+        // Participante 2: Profissional da área de saúde
+        await page.locator("#participante-2-tipoParticipante").selectOption("beneficiario");
+        await expect(page.locator("#participante-2-beneficiario")).toBeEnabled();
+        await page.locator("#participante-2-beneficiario").fill("João da Costa");
+        await page.locator("#participante-2-numeroConselho").fill("654321");
+        await page.locator("#participante-2-estadoConselho").selectOption("RJ");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
+        await page.locator("#participante-2-data").fill("2026-11-16");
+
+        // Participante 3: Empresa/Cliente com & e maiúsculas
+        await page.locator("#participante-3-tipoParticipante").selectOption("empresa");
+        await expect(page.locator("#participante-3-beneficiario")).toBeEnabled();
+        await page.locator("#participante-3-beneficiario").fill("FARMÁCIA SÃO JOÃO & CIA");
+        const cnpjP3 = calcularCnpjAlfanumericoValido("99DEF6780001");
+        await page.locator("#participante-3-cnpj").fill(cnpjP3);
+        await page.locator("#participante-3-uf").selectOption("MG");
+        await page.locator("#participante-3-tipoDespesa").selectOption("refeicoes");
+        await page.locator("#participante-3-data").fill("2026-11-17");
+
+        await page.locator("#justificativaParticipantes").fill("Validação da nova ordem Tipo antes de Nome em múltiplos participantes");
+
+        // Revisão preserva os nomes originais digitados
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Clínica Alpha 24h Ltda");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("João da Costa");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("FARMÁCIA SÃO JOÃO & CIA");
+
+        // JSON normaliza todos os nomes mantendo propriedades contratuais
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload.participantes).toHaveLength(3);
+        expect(payload.participantes[0]).toMatchObject({
+            numero: 1,
+            nomeBeneficiario: "clinica alpha 24h ltda",
+            tipoParticipante: "empresa",
+            cnpj: cnpjP1,
+            valor: 5000
+        });
+        expect(payload.participantes[1]).toMatchObject({
+            numero: 2,
+            nomeBeneficiario: "joao da costa",
+            tipoParticipante: "beneficiario",
+            numeroConselho: "654321",
+            estadoConselho: "RJ",
+            valor: 5000
+        });
+        expect(payload.participantes[2]).toMatchObject({
+            numero: 3,
+            nomeBeneficiario: "farmacia sao joao & cia",
+            tipoParticipante: "empresa",
+            cnpj: cnpjP3,
+            valor: 5000
+        });
+
+        expect(errosPagina).toEqual([]);
         await context.close();
     });
 });

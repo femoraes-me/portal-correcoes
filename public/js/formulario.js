@@ -394,8 +394,8 @@ const ROTULOS_CAMPO_CORRECAO_REVISAO = {
 };
 
 const ROTULOS_TIPO_PARTICIPANTE_REVISAO = {
-    beneficiario: "Beneficiário",
-    empresa: "Empresa"
+    beneficiario: "Profissional da área de saúde",
+    empresa: "Empresa/Cliente"
 };
 
 const ROTULOS_TIPO_DESPESA_REVISAO = {
@@ -928,7 +928,7 @@ function renderizarResumoRevisao() {
     )?.value || "";
 
     if (tipoSelecionado === "correcao_informacoes") {
-        const lote = montarLoteCorrecaoInformacoes();
+        const lote = montarLoteCorrecaoInformacoes({ normalizarNomes: false });
         conteudoRevisaoSolicitacao.appendChild(
             renderizarResumoCorrecaoInformacoes(lote)
         );
@@ -936,7 +936,9 @@ function renderizarResumoRevisao() {
     }
 
     if (tipoSelecionado === "alteracao_participantes") {
-        const solicitacao = montarSolicitacaoAlteracaoParticipantes();
+        const solicitacao = montarSolicitacaoAlteracaoParticipantes({
+            normalizarNomes: false
+        });
         if (solicitacao) {
             conteudoRevisaoSolicitacao.appendChild(
                 renderizarResumoAlteracaoParticipantes(solicitacao)
@@ -1340,6 +1342,7 @@ function limparEstadoCorrecaoInformacoes() {
             feedback.textContent = "";
         });
 
+    sincronizarTipoValidacaoNomeLinha(formCorrecaoInformacoes);
     renumerarRegistros();
 }
 
@@ -1711,6 +1714,8 @@ function adicionarRegistro() {
 
     });
 
+    sincronizarTipoValidacaoNomeLinha(novaLinha);
+
     // ======================================================
     // BOTÃO REMOVER LINHA
     // ======================================================
@@ -1758,7 +1763,9 @@ function adicionarRegistro() {
 // MONTAR LOTE - CORREÇÃO DE INFORMAÇÕES
 // ======================================================
 
-function obterDadosLinhaCorrecaoInformacoes(linha, indice) {
+function obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes = {}) {
+
+    const { normalizarNomes = true } = opcoes;
 
     const numeroRegistro =
         Number(linha.dataset.registro) || (indice + 1);
@@ -1788,7 +1795,9 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice) {
             );
 
             if (campo) {
-                correcoes.beneficiario = campo.value.trim();
+                correcoes.beneficiario = normalizarNomes
+                    ? normalizarNomeBeneficiario(campo.value)
+                    : campo.value.trim();
             }
 
         } else if (identificadorCampo === "conselho") {
@@ -1885,14 +1894,14 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice) {
     };
 }
 
-function montarLoteCorrecaoInformacoes() {
+function montarLoteCorrecaoInformacoes(opcoes = {}) {
 
     const linhas = listaCorrecoesInformacoes.querySelectorAll(
         ".card-ajuste"
     );
 
-    const registros = Array.from(linhas).map(
-        obterDadosLinhaCorrecaoInformacoes
+    const registros = Array.from(linhas).map((linha, indice) =>
+        obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes)
     );
 
     return {
@@ -1908,13 +1917,24 @@ function montarLoteCorrecaoInformacoes() {
 // MONTAR SOLICITAÇÃO - ALTERAÇÃO DE PARTICIPANTES
 // ======================================================
 
-function obterDadosParticipanteAlteracao(bloco, indice, valorCalculadoCentavos) {
+function obterDadosParticipanteAlteracao(
+    bloco,
+    indice,
+    valorCalculadoCentavos,
+    opcoes = {}
+) {
+    const { normalizarNomes = true } = opcoes;
+
     const numeroSequencial =
         Number(bloco.dataset.participanteIndice) || (indice + 1);
 
-    const nomeBeneficiario = bloco
+    const nomeBruto = bloco
         .querySelector('[data-campo-participante="beneficiario"]')
-        ?.value.trim() || "";
+        ?.value || "";
+
+    const nomeBeneficiario = normalizarNomes
+        ? normalizarNomeBeneficiario(nomeBruto)
+        : nomeBruto.trim();
 
     const tipoParticipante = bloco
         .querySelector('[data-campo-participante="tipoParticipante"]')
@@ -1964,7 +1984,7 @@ function obterDadosParticipanteAlteracao(bloco, indice, valorCalculadoCentavos) 
     return participante;
 }
 
-function montarSolicitacaoAlteracaoParticipantes() {
+function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
     if (!listaParticipantesAlteracao || !valorTotalParticipantes || !quantidadeParticipantes) {
         return null;
     }
@@ -2005,7 +2025,8 @@ function montarSolicitacaoAlteracaoParticipantes() {
         obterDadosParticipanteAlteracao(
             bloco,
             indice,
-            rateio.valoresCentavos[indice]
+            rateio.valoresCentavos[indice],
+            opcoes
         )
     );
 
@@ -2284,6 +2305,44 @@ function limparErroGrupoCorrecaoSeValido(card) {
     });
 }
 
+function sincronizarTipoValidacaoNomeLinha(card) {
+    if (!card) {
+        return;
+    }
+
+    const checkboxBeneficiario = card.querySelector(
+        '.campo-correcao[value="beneficiario"]'
+    );
+    const checkboxTipoParticipante = card.querySelector(
+        '.campo-correcao[value="tipoParticipante"]'
+    );
+    const containerTipoValidacao = card.querySelector(
+        "[data-container-tipo-validacao-nome]"
+    );
+    const selectTipoValidacao = card.querySelector(
+        "[data-campo-validacao-tipo-nome]"
+    );
+
+    const deveExibir = Boolean(
+        checkboxBeneficiario &&
+        checkboxBeneficiario.checked &&
+        !(checkboxTipoParticipante && checkboxTipoParticipante.checked)
+    );
+
+    if (containerTipoValidacao) {
+        containerTipoValidacao.classList.toggle("hidden", !deveExibir);
+    }
+
+    if (!deveExibir && selectTipoValidacao) {
+        selectTipoValidacao.selectedIndex = 0;
+        const feedback =
+            selectTipoValidacao.parentElement?.querySelector(".invalid-feedback");
+        limparEstadoErroElemento(selectTipoValidacao, feedback, {
+            removerAriaInvalid: true
+        });
+    }
+}
+
 listaCorrecoesInformacoes.addEventListener(
     "change",
     function (event) {
@@ -2315,6 +2374,15 @@ listaCorrecoesInformacoes.addEventListener(
         } else {
             containerCampo.classList.add("hidden");
             limparCamposDinamicos(containerCampo);
+        }
+
+        sincronizarTipoValidacaoNomeLinha(card);
+
+        if (
+            checkbox.value === "tipoParticipante" ||
+            checkbox.value === "beneficiario"
+        ) {
+            atualizarValidacaoNomeLinhaCorrecaoPorTipo(card);
         }
 
     }
@@ -2461,12 +2529,36 @@ function avaliarCampoIndividualCorrecao(campo) {
         return { valido: true, mensagem: "" };
     }
 
+    if (chave === "tipoParticipanteValidacaoNome") {
+        return avaliarNovoTipoParticipante(
+            valor,
+            "Selecione o tipo de participante para validar o nome."
+        );
+    }
+
     if (chave === "novoBeneficiario") {
-        if (!validarNomeBeneficiario(valor)) {
+        const card = campo ? campo.closest(".card-ajuste") : null;
+        const contextoTipo = obterTipoParticipanteLinhaCorrecao(card);
+
+        if (valor.trim() === "") {
             return {
                 valido: false,
                 mensagem: "Informe o novo nome do beneficiário."
             };
+        }
+
+        if (
+            contextoTipo.tipo === "beneficiario" ||
+            contextoTipo.tipo === "empresa"
+        ) {
+            return avaliarNomeBeneficiarioPorTipo(valor, contextoTipo.tipo);
+        }
+
+        if (
+            /[\u0000-\u001F\u007F-\u009F]/.test(valor) ||
+            /[\p{Extended_Pictographic}\uFE0F]/u.test(valor)
+        ) {
+            return avaliarNomeBeneficiarioPorTipo(valor, "empresa");
         }
 
         return { valido: true, mensagem: "" };
@@ -2519,6 +2611,171 @@ function avaliarCampoIndividualCorrecao(campo) {
     return null;
 }
 
+function aplicarFiltroNomeProfissionalNoCampo(campo) {
+    if (!campo) {
+        return;
+    }
+
+    const valorAnterior = campo.value;
+    const valorFiltrado = sanitizarNomeProfissionalSaude(valorAnterior);
+
+    if (valorFiltrado === valorAnterior) {
+        return;
+    }
+
+    const posicaoCursor = typeof campo.selectionStart === "number"
+        ? campo.selectionStart
+        : valorAnterior.length;
+    const prefixoFiltrado = sanitizarNomeProfissionalSaude(
+        valorAnterior.slice(0, posicaoCursor)
+    );
+
+    campo.value = valorFiltrado;
+
+    if (
+        document.activeElement === campo &&
+        typeof campo.setSelectionRange === "function"
+    ) {
+        const novaPosicao = prefixoFiltrado.length;
+        campo.setSelectionRange(novaPosicao, novaPosicao);
+    }
+}
+
+function processarEntradaNomeCorrecao(campo) {
+    if (!campo) {
+        return;
+    }
+
+    const card = campo.closest(".card-ajuste");
+    const contextoTipo = obterTipoParticipanteLinhaCorrecao(card);
+
+    if (contextoTipo.tipo === "beneficiario") {
+        aplicarFiltroNomeProfissionalNoCampo(campo);
+    }
+
+    const feedback =
+        campo.parentElement?.querySelector(".invalid-feedback");
+    const valorAtual = campo.value;
+
+    if (valorAtual.trim() === "") {
+        if (campo.classList.contains("is-invalid")) {
+            aplicarEstadoErroElemento(
+                campo,
+                feedback,
+                "Informe o novo nome do beneficiário."
+            );
+        }
+        return;
+    }
+
+    if (
+        contextoTipo.tipo === "beneficiario" ||
+        contextoTipo.tipo === "empresa"
+    ) {
+        const resultado = avaliarNomeBeneficiarioPorTipo(
+            valorAtual,
+            contextoTipo.tipo
+        );
+
+        if (!resultado.valido) {
+            aplicarEstadoErroElemento(campo, feedback, resultado.mensagem);
+        } else {
+            limparEstadoErroElemento(campo, feedback);
+        }
+        return;
+    }
+
+    const resultadoBase = avaliarNomeBeneficiarioPorTipo(valorAtual, "empresa");
+    if (
+        !resultadoBase.valido &&
+        (
+            /[\u0000-\u001F\u007F-\u009F]/.test(valorAtual) ||
+            /[\p{Extended_Pictographic}\uFE0F]/u.test(valorAtual)
+        )
+    ) {
+        aplicarEstadoErroElemento(campo, feedback, resultadoBase.mensagem);
+    } else if (campo.classList.contains("is-invalid")) {
+        limparEstadoErroElemento(campo, feedback);
+    }
+}
+
+function atualizarValidacaoNomeLinhaCorrecaoPorTipo(card) {
+    if (!card) {
+        return;
+    }
+
+    const checkboxBeneficiario = card.querySelector(
+        '.campo-correcao[value="beneficiario"]'
+    );
+    const campoNovoBeneficiario = card.querySelector(
+        '[data-base-id="novoBeneficiario"], [id^="novoBeneficiario"]'
+    );
+
+    if (
+        !checkboxBeneficiario ||
+        !checkboxBeneficiario.checked ||
+        !campoNovoBeneficiario
+    ) {
+        return;
+    }
+
+    const feedback =
+        campoNovoBeneficiario.parentElement?.querySelector(".invalid-feedback");
+    const contextoTipo = obterTipoParticipanteLinhaCorrecao(card);
+    const valorAtual = campoNovoBeneficiario.value;
+
+    if (valorAtual.trim() === "") {
+        if (campoNovoBeneficiario.classList.contains("is-invalid")) {
+            aplicarEstadoErroElemento(
+                campoNovoBeneficiario,
+                feedback,
+                "Informe o novo nome do beneficiário."
+            );
+        }
+        return;
+    }
+
+    if (
+        contextoTipo.tipo === "beneficiario" ||
+        contextoTipo.tipo === "empresa"
+    ) {
+        const resultado = avaliarNomeBeneficiarioPorTipo(
+            valorAtual,
+            contextoTipo.tipo
+        );
+
+        if (!resultado.valido) {
+            aplicarEstadoErroElemento(
+                campoNovoBeneficiario,
+                feedback,
+                resultado.mensagem
+            );
+        } else {
+            limparEstadoErroElemento(campoNovoBeneficiario, feedback);
+        }
+        return;
+    }
+
+    if (campoNovoBeneficiario.classList.contains("is-invalid")) {
+        const resultadoBase = avaliarNomeBeneficiarioPorTipo(valorAtual, "empresa");
+        if (
+            !resultadoBase.valido &&
+            (
+                /[\u0000-\u001F\u007F-\u009F]/.test(valorAtual) ||
+                /[\p{Extended_Pictographic}\uFE0F]/u.test(valorAtual)
+            )
+        ) {
+            aplicarEstadoErroElemento(
+                campoNovoBeneficiario,
+                feedback,
+                resultadoBase.mensagem
+            );
+        } else {
+            limparEstadoErroElemento(campoNovoBeneficiario, feedback);
+        }
+    }
+}
+
 function limparErroCampoCorrecaoSeValido(campo) {
     if (!campo || !campo.classList.contains("is-invalid")) {
         return;
@@ -2541,11 +2798,46 @@ function limparErroCampoCorrecaoSeValido(campo) {
 }
 
 listaCorrecoesInformacoes.addEventListener(
+    "compositionstart",
+    function (event) {
+        const campoNome = event.target.closest(
+            '[data-base-id="novoBeneficiario"], [id^="novoBeneficiario"]'
+        );
+        if (campoNome) {
+            campoNome.dataset.emComposicao = "true";
+        }
+    }
+);
+
+listaCorrecoesInformacoes.addEventListener(
+    "compositionend",
+    function (event) {
+        const campoNome = event.target.closest(
+            '[data-base-id="novoBeneficiario"], [id^="novoBeneficiario"]'
+        );
+        if (!campoNome) {
+            return;
+        }
+        delete campoNome.dataset.emComposicao;
+        processarEntradaNomeCorrecao(campoNome);
+    }
+);
+
+listaCorrecoesInformacoes.addEventListener(
     "input",
     function (event) {
         const campo = event.target.closest("input, select, textarea");
 
         if (!campo || campo.classList.contains("campo-correcao")) {
+            return;
+        }
+
+        const chave = obterChaveBaseCampoCorrecao(campo);
+        if (chave === "novoBeneficiario") {
+            if (event.isComposing || campo.dataset.emComposicao === "true") {
+                return;
+            }
+            processarEntradaNomeCorrecao(campo);
             return;
         }
 
@@ -2562,7 +2854,17 @@ listaCorrecoesInformacoes.addEventListener(
             return;
         }
 
+        const chave = obterChaveBaseCampoCorrecao(campo);
         limparErroCampoCorrecaoSeValido(campo);
+
+        if (
+            chave === "novoTipoParticipante" ||
+            chave === "tipoParticipanteValidacaoNome"
+        ) {
+            atualizarValidacaoNomeLinhaCorrecaoPorTipo(
+                campo.closest(".card-ajuste")
+            );
+        }
     }
 );
 
@@ -2779,6 +3081,32 @@ function criarBlocoParticipante(indice) {
             feedback.id = `erro-participante-${indice}-${chave}`;
         }
     });
+
+    const ajudas = bloco.querySelectorAll("[data-ajuda-para]");
+    ajudas.forEach((ajuda) => {
+        const chave = ajuda.dataset.ajudaPara;
+        if (chave) {
+            ajuda.id = `ajuda-participante-${indice}-${chave}`;
+        }
+    });
+
+    const campoBeneficiario = bloco.querySelector(
+        '[data-campo-participante="beneficiario"]'
+    );
+    const ajudaBeneficiario = bloco.querySelector(
+        '[data-ajuda-para="beneficiario"]'
+    );
+
+    if (campoBeneficiario) {
+        campoBeneficiario.disabled = true;
+        if (ajudaBeneficiario && ajudaBeneficiario.id) {
+            sincronizarAriaDescribedBy(
+                campoBeneficiario,
+                ajudaBeneficiario.id,
+                true
+            );
+        }
+    }
 
     return bloco;
 }
@@ -3009,6 +3337,122 @@ function atualizarQuantidadeParticipantesPorEntrada(imediato) {
     }, 650);
 }
 
+function processarEntradaNomeParticipante(campo) {
+    if (!campo) {
+        return;
+    }
+
+    const bloco = campo.closest("[data-participante-bloco]");
+    const selectTipo = bloco
+        ? bloco.querySelector('[data-campo-participante="tipoParticipante"]')
+        : null;
+    const tipoParticipante = selectTipo ? selectTipo.value.trim() : "";
+
+    if (tipoParticipante === "beneficiario") {
+        aplicarFiltroNomeProfissionalNoCampo(campo);
+    }
+
+    const valorAtual = campo.value;
+
+    if (valorAtual.trim() === "") {
+        if (campo.classList.contains("is-invalid")) {
+            definirErroCampoParticipantes(
+                campo,
+                "Informe o nome do beneficiário."
+            );
+        }
+        return;
+    }
+
+    if (
+        tipoParticipante === "beneficiario" ||
+        tipoParticipante === "empresa"
+    ) {
+        const resultado = avaliarNomeBeneficiarioPorTipo(
+            valorAtual,
+            tipoParticipante
+        );
+
+        if (!resultado.valido) {
+            definirErroCampoParticipantes(campo, resultado.mensagem);
+        } else {
+            limparErroCampoParticipantes(campo);
+        }
+        return;
+    }
+
+    const resultadoBase = avaliarNomeBeneficiarioPorTipo(valorAtual, "empresa");
+    if (
+        !resultadoBase.valido &&
+        (
+            /[\u0000-\u001F\u007F-\u009F]/.test(valorAtual) ||
+            /[\p{Extended_Pictographic}\uFE0F]/u.test(valorAtual)
+        )
+    ) {
+        definirErroCampoParticipantes(campo, resultadoBase.mensagem);
+    } else if (campo.classList.contains("is-invalid")) {
+        limparErroCampoParticipantes(campo);
+    }
+}
+
+function revalidarNomeParticipanteAoTrocarTipo(bloco, tipo) {
+    if (!bloco) {
+        return;
+    }
+
+    const campoBeneficiario = bloco.querySelector(
+        '[data-campo-participante="beneficiario"]'
+    );
+
+    if (!campoBeneficiario) {
+        return;
+    }
+
+    const valorAtual = campoBeneficiario.value;
+
+    if (valorAtual.trim() === "") {
+        if (campoBeneficiario.classList.contains("is-invalid")) {
+            definirErroCampoParticipantes(
+                campoBeneficiario,
+                "Informe o nome do beneficiário."
+            );
+        }
+        return;
+    }
+
+    if (tipo === "beneficiario" || tipo === "empresa") {
+        const resultado = avaliarNomeBeneficiarioPorTipo(valorAtual, tipo);
+
+        if (!resultado.valido) {
+            definirErroCampoParticipantes(
+                campoBeneficiario,
+                resultado.mensagem
+            );
+        } else {
+            limparErroCampoParticipantes(campoBeneficiario);
+        }
+        return;
+    }
+
+    if (campoBeneficiario.classList.contains("is-invalid")) {
+        const resultadoBase = avaliarNomeBeneficiarioPorTipo(valorAtual, "empresa");
+        if (
+            !resultadoBase.valido &&
+            (
+                /[\u0000-\u001F\u007F-\u009F]/.test(valorAtual) ||
+                /[\p{Extended_Pictographic}\uFE0F]/u.test(valorAtual)
+            )
+        ) {
+            definirErroCampoParticipantes(
+                campoBeneficiario,
+                resultadoBase.mensagem
+            );
+        } else {
+            limparErroCampoParticipantes(campoBeneficiario);
+        }
+    }
+}
+
 function atualizarCamposCondicionaisParticipante(selectTipo) {
     const bloco = selectTipo.closest("[data-participante-bloco]");
 
@@ -3018,7 +3462,29 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
 
     const grupoConselho = bloco.querySelector("[data-grupo-conselho]");
     const grupoCnpj = bloco.querySelector("[data-grupo-cnpj]");
+    const campoBeneficiario = bloco.querySelector(
+        '[data-campo-participante="beneficiario"]'
+    );
+    const ajudaBeneficiario = bloco.querySelector(
+        '[data-ajuda-para="beneficiario"]'
+    );
     const tipo = selectTipo.value;
+
+    if (tipo === "beneficiario" || tipo === "empresa") {
+        if (campoBeneficiario) {
+            campoBeneficiario.disabled = false;
+            if (ajudaBeneficiario && ajudaBeneficiario.id) {
+                sincronizarAriaDescribedBy(
+                    campoBeneficiario,
+                    ajudaBeneficiario.id,
+                    false
+                );
+            }
+        }
+        if (ajudaBeneficiario) {
+            ajudaBeneficiario.classList.add("hidden");
+        }
+    }
 
     if (tipo === "beneficiario") {
         if (grupoConselho) {
@@ -3028,6 +3494,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             grupoCnpj.classList.add("hidden");
             limparCamposDinamicos(grupoCnpj);
         }
+        revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
         atualizarEstadoErroBlocoParticipante(bloco);
         return;
     }
@@ -3040,8 +3507,29 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             grupoConselho.classList.add("hidden");
             limparCamposDinamicos(grupoConselho);
         }
+        revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
         atualizarEstadoErroBlocoParticipante(bloco);
         return;
+    }
+
+    if (campoBeneficiario) {
+        campoBeneficiario.disabled = true;
+        const feedbackBeneficiario =
+            campoBeneficiario.parentElement?.querySelector(".invalid-feedback");
+        limparEstadoErroElemento(campoBeneficiario, feedbackBeneficiario, {
+            removerAriaInvalid: true
+        });
+        if (ajudaBeneficiario && ajudaBeneficiario.id) {
+            sincronizarAriaDescribedBy(
+                campoBeneficiario,
+                ajudaBeneficiario.id,
+                true
+            );
+        }
+    }
+
+    if (ajudaBeneficiario) {
+        ajudaBeneficiario.classList.remove("hidden");
     }
 
     if (grupoConselho) {
@@ -3054,6 +3542,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
         limparCamposDinamicos(grupoCnpj);
     }
 
+    revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
     atualizarEstadoErroBlocoParticipante(bloco);
 }
 
@@ -3130,7 +3619,8 @@ if (formAlteracaoParticipantes) {
         if (
             !campo ||
             campo === quantidadeParticipantes ||
-            campo === valorTotalParticipantes
+            campo === valorTotalParticipantes ||
+            campo.dataset.campoParticipante === "beneficiario"
         ) {
             return;
         }
@@ -3146,7 +3636,8 @@ if (formAlteracaoParticipantes) {
         if (
             !campo ||
             campo === quantidadeParticipantes ||
-            campo === valorTotalParticipantes
+            campo === valorTotalParticipantes ||
+            campo.dataset.campoParticipante === "beneficiario"
         ) {
             return;
         }
@@ -3170,6 +3661,32 @@ if (listaParticipantesAlteracao) {
         atualizarCamposCondicionaisParticipante(selectTipo);
     });
 
+    listaParticipantesAlteracao.addEventListener(
+        "compositionstart",
+        (event) => {
+            const campoBeneficiario = event.target.closest(
+                '[data-campo-participante="beneficiario"]'
+            );
+            if (campoBeneficiario) {
+                campoBeneficiario.dataset.emComposicao = "true";
+            }
+        }
+    );
+
+    listaParticipantesAlteracao.addEventListener(
+        "compositionend",
+        (event) => {
+            const campoBeneficiario = event.target.closest(
+                '[data-campo-participante="beneficiario"]'
+            );
+            if (!campoBeneficiario) {
+                return;
+            }
+            delete campoBeneficiario.dataset.emComposicao;
+            processarEntradaNomeParticipante(campoBeneficiario);
+        }
+    );
+
     listaParticipantesAlteracao.addEventListener("input", (event) => {
         const campoCnpj = event.target.closest(
             '[data-campo-participante="cnpj"]'
@@ -3177,6 +3694,21 @@ if (listaParticipantesAlteracao) {
 
         if (campoCnpj) {
             campoCnpj.value = formatarMascaraCnpj(campoCnpj.value);
+            return;
+        }
+
+        const campoBeneficiario = event.target.closest(
+            '[data-campo-participante="beneficiario"]'
+        );
+
+        if (campoBeneficiario) {
+            if (
+                event.isComposing ||
+                campoBeneficiario.dataset.emComposicao === "true"
+            ) {
+                return;
+            }
+            processarEntradaNomeParticipante(campoBeneficiario);
         }
     });
 }
