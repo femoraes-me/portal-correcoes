@@ -983,21 +983,6 @@
                                 </label>
 
                                 <label
-                                    for="corrigirConselho"
-                                    class="portal-tile"
-                                >
-                                    <input
-                                        class="campo-correcao portal-tile-input"
-                                        type="checkbox"
-                                        value="conselho"
-                                        id="corrigirConselho"
-                                    >
-                                    <span class="portal-tile-text">
-                                        Conselho de Classe
-                                    </span>
-                                </label>
-
-                                <label
                                     for="corrigirCnpj"
                                     class="portal-tile"
                                 >
@@ -1069,21 +1054,6 @@
                                     >
                                     <span class="portal-tile-text">
                                         Tipo de Participante
-                                    </span>
-                                </label>
-
-                                <label
-                                    for="corrigirData"
-                                    class="portal-tile"
-                                >
-                                    <input
-                                        class="campo-correcao portal-tile-input"
-                                        type="checkbox"
-                                        value="data"
-                                        id="corrigirData"
-                                    >
-                                    <span class="portal-tile-text">
-                                        Data
                                     </span>
                                 </label>
 
@@ -1179,13 +1149,50 @@
                             </div>
                         </div>
 
-                        <!-- Conselho de Classe -->
+                        <!-- Conselho de Classe (vinculado ao Nome do Beneficiário quando Profissional da área de saúde) -->
                         <div
                             id="campoNovoConselho"
                             data-campo="conselho"
-                            class="hidden w-full min-w-0 @container"
+                            class="hidden w-full min-w-0 md:col-span-2 @container"
                         >
-                            <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] @min-[480px]:grid-cols-2">
+                            <div class="grupo-conselho grid grid-cols-1 items-start gap-[14px] md:grid-cols-3">
+
+                                <div class="w-full min-w-0">
+                                    <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                        <label
+                                            for="novoConselhoClasse"
+                                            class="portal-label mb-0"
+                                        >
+                                            Conselho de Classe
+                                            <span class="text-[#dc3545]">*</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="btnAjuda-novoConselhoClasse"
+                                            class="portal-help-trigger"
+                                            data-ajuda-botao
+                                            data-ajuda-chave="conselhoClasse"
+                                            aria-label="Ajuda rápida: Conselho de Classe"
+                                            aria-expanded="false"
+                                            aria-controls="popoverAjudaCampo"
+                                        ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                    </div>
+
+                                    <input
+                                        type="text"
+                                        class="peer portal-input"
+                                        id="novoConselhoClasse"
+                                        autocapitalize="characters"
+                                        maxlength="20"
+                                        placeholder="Ex.: CRM, COREN, CRF"
+                                    >
+
+                                    <div
+                                        id="erro-novoConselhoClasse"
+                                        class="invalid-feedback portal-feedback"
+                                        aria-live="polite"
+                                    ></div>
+                                </div>
 
                                 <div class="w-full min-w-0">
                                     <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
@@ -1563,45 +1570,6 @@
                             ></div>
                         </div>
 
-                        <!-- Data -->
-                        <div
-                            id="campoNovaData"
-                            data-campo="data"
-                            class="hidden w-full min-w-0"
-                        >
-                            <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
-                                <label
-                                    for="novaData"
-                                    class="portal-label mb-0"
-                                >
-                                    Nova Data
-                                    <span class="text-[#dc3545]">*</span>
-                                </label>
-                                <button
-                                    type="button"
-                                    id="btnAjuda-novaData"
-                                    class="portal-help-trigger"
-                                    data-ajuda-botao
-                                    data-ajuda-chave="data"
-                                    aria-label="Ajuda rápida: Nova Data"
-                                    aria-expanded="false"
-                                    aria-controls="popoverAjudaCampo"
-                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
-                            </div>
-
-                            <input
-                                type="date"
-                                class="peer portal-input"
-                                id="novaData"
-                            >
-
-                            <div
-                                id="erro-novaData"
-                                class="invalid-feedback portal-feedback"
-                                aria-live="polite"
-                            ></div>
-                        </div>
-
                     </div>
 
                     <!-- Justificativa -->
@@ -1900,7 +1868,7 @@
                                 class="portal-help-trigger"
                                 data-ajuda-botao
                                 data-ajuda-botao-para="tipoParticipante"
-                                data-ajuda-chave="tipoParticipante"
+                                data-ajuda-chave="tipoParticipanteAlteracao"
                                 aria-label="Ajuda rápida: Tipo de Participante"
                                 aria-expanded="false"
                                 aria-controls="popoverAjudaCampo"
@@ -1914,6 +1882,8 @@
                             <option value="">Selecione o tipo de participante</option>
                             <option value="beneficiario">Profissional da área de saúde</option>
                             <option value="empresa">Empresa/Cliente</option>
+                            <option value="colaborador_libbs">Colaborador Libbs</option>
+                            <option value="convidado_negocio">Convidado de Negócio</option>
                         </select>
 
                         <div
@@ -2273,41 +2243,6 @@
 
                         <div
                             data-feedback-para="tipoDespesa"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
-                    </div>
-
-                    <!-- Data -->
-                    <div class="w-full min-w-0">
-                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
-                            <label
-                                data-label-para="data"
-                                class="portal-label mb-0"
-                            >
-                                Data
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
-                            <button
-                                type="button"
-                                class="portal-help-trigger"
-                                data-ajuda-botao
-                                data-ajuda-botao-para="data"
-                                data-ajuda-chave="data"
-                                aria-label="Ajuda rápida: Data"
-                                aria-expanded="false"
-                                aria-controls="popoverAjudaCampo"
-                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
-                        </div>
-
-                        <input
-                            type="date"
-                            data-campo-participante="data"
-                            class="peer portal-input"
-                        >
-
-                        <div
-                            data-feedback-para="data"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>

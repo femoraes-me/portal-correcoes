@@ -415,13 +415,14 @@ const ROTULOS_CAMPO_CORRECAO_REVISAO = {
     uf: "UF",
     valor: "Valor",
     tipoDespesa: "Tipo de Despesa",
-    tipoParticipante: "Tipo de Participante",
-    data: "Data"
+    tipoParticipante: "Tipo de Participante"
 };
 
 const ROTULOS_TIPO_PARTICIPANTE_REVISAO = {
     beneficiario: "Profissional da área de saúde",
-    empresa: "Empresa/Cliente"
+    empresa: "Empresa/Cliente",
+    colaborador_libbs: "Colaborador Libbs",
+    convidado_negocio: "Convidado de Negócio"
 };
 
 const ROTULOS_TIPO_DESPESA_REVISAO = {
@@ -446,20 +447,6 @@ function formatarMoedaBrlRevisao(centavos) {
     }).format(centavos / 100);
 }
 
-function formatarDataBrasileiraRevisao(valorIso) {
-    const texto = String(valorIso || "").trim();
-    if (!texto) {
-        return "—";
-    }
-
-    const matchIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
-    if (matchIso) {
-        return `${matchIso[3]}/${matchIso[2]}/${matchIso[1]}`;
-    }
-
-    return texto;
-}
-
 function formatarDataHoraBrasileiraRevisao(valorDatetime) {
     const texto = String(valorDatetime || "").trim();
     if (!texto) {
@@ -471,7 +458,7 @@ function formatarDataHoraBrasileiraRevisao(valorDatetime) {
         return `${match[3]}/${match[2]}/${match[1]} às ${match[4]}:${match[5]}`;
     }
 
-    return formatarDataBrasileiraRevisao(texto);
+    return texto;
 }
 
 function formatarCnpjRevisao(cnpjSemMascara) {
@@ -671,14 +658,8 @@ function renderizarResumoCorrecaoInformacoes(lote) {
 
         const correcoes = registro.correcoes || {};
 
-        if ("beneficiario" in correcoes) {
-            gridValores.appendChild(
-                criarBlocoDadoResumo("Novo Nome do Beneficiário", correcoes.beneficiario)
-            );
-        }
-
-        if ("conselho" in correcoes && correcoes.conselho) {
-            const textoConselho =
+        if ("beneficiario" in correcoes && "conselho" in correcoes && correcoes.conselho) {
+            const textoConselhoFormatado =
                 correcoes.conselho.conselhoFormatado ||
                 formatarConselho(
                     correcoes.conselho.numeroConselho,
@@ -686,9 +667,97 @@ function renderizarResumoCorrecaoInformacoes(lote) {
                 ) ||
                 "—";
 
-            gridValores.appendChild(
-                criarBlocoDadoResumo("Novo Conselho de Classe", textoConselho, { tabular: true })
+            const painelProfissional = criarElementoTexto(
+                "div",
+                "md:col-span-2 rounded-[10px] border-[1px] border-solid border-[#c7d6ff] bg-[#f8faff] p-[14px]"
             );
+
+            const tituloPainel = criarElementoTexto(
+                "span",
+                "block mb-[10px] text-[12px] leading-[1.35] font-bold tracking-[0.02em] text-[#163bd7]",
+                "DADOS CADASTRAIS DO PROFISSIONAL DE SAÚDE"
+            );
+            painelProfissional.appendChild(tituloPainel);
+
+            const gridProfissional = criarElementoTexto(
+                "div",
+                "grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-3"
+            );
+
+            gridProfissional.appendChild(
+                criarBlocoDadoResumo("Novo Nome do Beneficiário", correcoes.beneficiario)
+            );
+            gridProfissional.appendChild(
+                criarBlocoDadoResumo(
+                    "Conselho de Classe",
+                    correcoes.conselho.conselhoClasse || "—"
+                )
+            );
+            gridProfissional.appendChild(
+                criarBlocoDadoResumo(
+                    "Número do Conselho",
+                    correcoes.conselho.numeroConselho || "—",
+                    { tabular: true }
+                )
+            );
+            gridProfissional.appendChild(
+                criarBlocoDadoResumo(
+                    "UF do Conselho",
+                    correcoes.conselho.estadoConselho || "—"
+                )
+            );
+            gridProfissional.appendChild(
+                criarBlocoDadoResumo(
+                    "Conselho Formatado",
+                    textoConselhoFormatado,
+                    { tabular: true }
+                )
+            );
+
+            painelProfissional.appendChild(gridProfissional);
+            gridValores.appendChild(painelProfissional);
+        } else {
+            if ("beneficiario" in correcoes) {
+                gridValores.appendChild(
+                    criarBlocoDadoResumo("Novo Nome do Beneficiário", correcoes.beneficiario)
+                );
+            }
+
+            if ("conselho" in correcoes && correcoes.conselho) {
+                const textoConselho =
+                    correcoes.conselho.conselhoFormatado ||
+                    formatarConselho(
+                        correcoes.conselho.numeroConselho,
+                        correcoes.conselho.estadoConselho
+                    ) ||
+                    "—";
+
+                if (correcoes.conselho.conselhoClasse) {
+                    gridValores.appendChild(
+                        criarBlocoDadoResumo(
+                            "Conselho de Classe",
+                            correcoes.conselho.conselhoClasse
+                        )
+                    );
+                }
+
+                gridValores.appendChild(
+                    criarBlocoDadoResumo(
+                        "Número do Conselho",
+                        correcoes.conselho.numeroConselho || "—",
+                        { tabular: true }
+                    )
+                );
+                gridValores.appendChild(
+                    criarBlocoDadoResumo(
+                        "UF do Conselho",
+                        correcoes.conselho.estadoConselho || "—"
+                    )
+                );
+                gridValores.appendChild(
+                    criarBlocoDadoResumo("Conselho Formatado", textoConselho, { tabular: true })
+                );
+            }
         }
 
         if ("cnpj" in correcoes) {
@@ -731,16 +800,6 @@ function renderizarResumoCorrecaoInformacoes(lote) {
                 criarBlocoDadoResumo(
                     "Novo Tipo de Participante",
                     obterRotuloTipoParticipanteRevisao(correcoes.tipoParticipante)
-                )
-            );
-        }
-
-        if ("data" in correcoes) {
-            gridValores.appendChild(
-                criarBlocoDadoResumo(
-                    "Nova Data",
-                    formatarDataBrasileiraRevisao(correcoes.data),
-                    { tabular: true }
                 )
             );
         }
@@ -925,14 +984,6 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
                 obterRotuloTipoDespesaRevisao(participante.tipoDespesa)
             )
         );
-        gridDados.appendChild(
-            criarBlocoDadoResumo(
-                "Data",
-                formatarDataBrasileiraRevisao(participante.data),
-                { tabular: true }
-            )
-        );
-
         cardParticipante.appendChild(gridDados);
         listaParticipantes.appendChild(cardParticipante);
     });
@@ -1376,8 +1427,19 @@ function limparEstadoCorrecaoInformacoes() {
             feedback.textContent = "";
         });
 
+    formCorrecaoInformacoes
+        .querySelectorAll(".campo-correcao")
+        .forEach((checkbox) => {
+            checkbox.disabled = false;
+            checkbox.removeAttribute("aria-disabled");
+            delete checkbox.dataset.preservarMarcacaoPorTipo;
+            checkbox.closest(".portal-tile")?.removeAttribute("title");
+        });
+
     resetarBotoesAjudaContainer(formCorrecaoInformacoes);
     sincronizarTipoValidacaoNomeLinha(formCorrecaoInformacoes);
+    sincronizarCamposConselhoLinhaCorrecao(formCorrecaoInformacoes);
+    sincronizarCnpjLinhaCorrecaoPorTipo(formCorrecaoInformacoes);
     renumerarRegistros();
 }
 
@@ -1754,7 +1816,18 @@ function adicionarRegistro() {
 
     });
 
+    novaLinha
+        .querySelectorAll(".campo-correcao")
+        .forEach((checkbox) => {
+            checkbox.disabled = false;
+            checkbox.removeAttribute("aria-disabled");
+            delete checkbox.dataset.preservarMarcacaoPorTipo;
+            checkbox.closest(".portal-tile")?.removeAttribute("title");
+        });
+
     sincronizarTipoValidacaoNomeLinha(novaLinha);
+    sincronizarCamposConselhoLinhaCorrecao(novaLinha);
+    sincronizarCnpjLinhaCorrecaoPorTipo(novaLinha);
 
     // ======================================================
     // BOTÃO REMOVER LINHA
@@ -1821,9 +1894,9 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes = {}) {
 
     const correcoes = {};
 
-    const checkboxesSelecionados = linha.querySelectorAll(
-        ".campo-correcao:checked"
-    );
+    const checkboxesSelecionados = Array.from(
+        linha.querySelectorAll(".campo-correcao:checked")
+    ).filter((checkbox) => !checkbox.disabled);
 
     checkboxesSelecionados.forEach((checkbox) => {
 
@@ -1841,36 +1914,51 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes = {}) {
                     : campo.value.trim();
             }
 
-        } else if (identificadorCampo === "conselho") {
+            if (deveExibirConselhoVinculadoLinhaCorrecao(linha)) {
 
-            const campoNumero = linha.querySelector(
-                '[data-base-id="novoNumeroConselho"], [id^="novoNumeroConselho"]'
-            );
+                const campoConselhoClasse = linha.querySelector(
+                    '[data-base-id="novoConselhoClasse"], [id^="novoConselhoClasse"]'
+                );
 
-            const campoEstado = linha.querySelector(
-                '[data-base-id="novoEstadoConselho"], [id^="novoEstadoConselho"]'
-            );
+                const campoNumero = linha.querySelector(
+                    '[data-base-id="novoNumeroConselho"], [id^="novoNumeroConselho"]'
+                );
 
-            const numeroConselho = campoNumero
-                ? campoNumero.value.trim()
-                : "";
+                const campoEstado = linha.querySelector(
+                    '[data-base-id="novoEstadoConselho"], [id^="novoEstadoConselho"]'
+                );
 
-            const estadoConselho = campoEstado
-                ? campoEstado.value.trim()
-                : "";
+                const conselhoClasse = campoConselhoClasse
+                    ? campoConselhoClasse.value.trim().toUpperCase()
+                    : "";
 
-            // Segurança futura: o backend deve recalcular conselhoFormatado
-            // após revalidar numeroConselho e estadoConselho no servidor.
-            correcoes.conselho = {
-                numeroConselho: numeroConselho,
-                estadoConselho: estadoConselho,
-                conselhoFormatado: formatarConselho(
-                    numeroConselho,
-                    estadoConselho
-                )
-            };
+                const numeroConselho = campoNumero
+                    ? campoNumero.value.trim()
+                    : "";
+
+                const estadoConselho = campoEstado
+                    ? campoEstado.value.trim()
+                    : "";
+
+                // Segurança futura: o backend deve recalcular conselhoFormatado
+                // após revalidar conselhoClasse, numeroConselho e estadoConselho no servidor.
+                correcoes.conselho = {
+                    conselhoClasse: conselhoClasse,
+                    numeroConselho: numeroConselho,
+                    estadoConselho: estadoConselho,
+                    conselhoFormatado: formatarConselho(
+                        numeroConselho,
+                        estadoConselho
+                    )
+                };
+
+            }
 
         } else if (identificadorCampo === "cnpj") {
+
+            if (!cnpjPermitidoLinhaCorrecao(linha)) {
+                return;
+            }
 
             const campo = linha.querySelector(
                 '[data-base-id="novoCnpj"], [id^="novoCnpj"]'
@@ -1921,16 +2009,6 @@ function obterDadosLinhaCorrecaoInformacoes(linha, indice, opcoes = {}) {
 
             if (campo) {
                 correcoes.tipoParticipante = campo.value.trim();
-            }
-
-        } else if (identificadorCampo === "data") {
-
-            const campo = linha.querySelector(
-                '[data-base-id="novaData"], [id^="novaData"]'
-            );
-
-            if (campo) {
-                correcoes.data = campo.value;
             }
 
         }
@@ -1999,18 +2077,13 @@ function obterDadosParticipanteAlteracao(
         .querySelector('[data-campo-participante="tipoDespesa"]')
         ?.value.trim() || "";
 
-    const data = bloco
-        .querySelector('[data-campo-participante="data"]')
-        ?.value || "";
-
     const participante = {
         numero: numeroSequencial,
         nomeBeneficiario: nomeBeneficiario,
         tipoParticipante: tipoParticipante,
         uf: uf,
         valor: valorCalculadoCentavos,
-        tipoDespesa: tipoDespesa,
-        data: data
+        tipoDespesa: tipoDespesa
     };
 
     if (tipoParticipante === "beneficiario") {
@@ -2040,6 +2113,10 @@ function obterDadosParticipanteAlteracao(
             .toUpperCase()
             .replace(/[^A-Z0-9]/g, "");
     }
+    // Pendência de negócio: colaborador_libbs e convidado_negocio são identificados
+    // inicialmente apenas pelo nome completo (sem conselho nem CNPJ). A definição
+    // futura de identificador cadastral único (ex.: matrícula/CPF/e-mail) e o
+    // tratamento específico no reporte ao Portal da Transparência dependem de regra de negócio.
 
     return participante;
 }
@@ -2101,8 +2178,7 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             participante.uf !== "" &&
             Number.isInteger(participante.valor) &&
             participante.valor > 0 &&
-            participante.tipoDespesa !== "" &&
-            participante.data !== "";
+            participante.tipoDespesa !== "";
 
         if (!camposBaseCompletos) {
             return false;
@@ -2123,6 +2199,18 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
                 !("numeroConselho" in participante) &&
                 !("estadoConselho" in participante) &&
                 !("conselhoFormatado" in participante)
+            );
+        }
+
+        if (
+            participante.tipoParticipante === "colaborador_libbs" ||
+            participante.tipoParticipante === "convidado_negocio"
+        ) {
+            return (
+                !("numeroConselho" in participante) &&
+                !("estadoConselho" in participante) &&
+                !("conselhoFormatado" in participante) &&
+                !("cnpj" in participante)
             );
         }
 
@@ -2303,6 +2391,49 @@ document.addEventListener(
 // CAMPOS DINÂMICOS - CORREÇÃO DE INFORMAÇÕES
 // ======================================================
 
+function limparApenasErrosContainer(containerCampo, opcoes = {}) {
+    if (!containerCampo) {
+        return;
+    }
+
+    const { fecharPopoverSeAtivo = true } = opcoes;
+
+    const campos = containerCampo.querySelectorAll(
+        "input, select, textarea"
+    );
+
+    campos.forEach((campo) => {
+        const feedback =
+            campo.parentElement?.querySelector(".invalid-feedback");
+
+        limparEstadoErroElemento(campo, feedback, {
+            removerAriaInvalid: true
+        });
+    });
+
+    containerCampo.querySelectorAll(
+        ".is-invalid"
+    ).forEach((elemento) => {
+        elemento.classList.remove("is-invalid");
+        elemento.removeAttribute("aria-invalid");
+        elemento.removeAttribute("aria-describedby");
+    });
+
+    containerCampo.querySelectorAll(
+        ".invalid-feedback"
+    ).forEach((feedback) => {
+        feedback.textContent = "";
+    });
+
+    const possuiAjudaAberta = Boolean(
+        containerCampo.querySelector('[data-ajuda-botao][aria-expanded="true"]')
+    );
+    resetarBotoesAjudaContainer(containerCampo);
+    if (fecharPopoverSeAtivo && possuiAjudaAberta) {
+        fecharPopoverAjudaAtivo();
+    }
+}
+
 function limparCamposDinamicos(containerCampo) {
 
     const campos = containerCampo.querySelectorAll(
@@ -2399,13 +2530,104 @@ function sincronizarTipoValidacaoNomeLinha(card) {
     }
 
     if (!deveExibir && selectTipoValidacao) {
-        selectTipoValidacao.selectedIndex = 0;
+        if (!checkboxBeneficiario || !checkboxBeneficiario.checked) {
+            selectTipoValidacao.selectedIndex = 0;
+        }
         const feedback =
             selectTipoValidacao.parentElement?.querySelector(".invalid-feedback");
         limparEstadoErroElemento(selectTipoValidacao, feedback, {
             removerAriaInvalid: true
         });
     }
+}
+
+function sincronizarCamposConselhoLinhaCorrecao(card) {
+    if (!card) {
+        return;
+    }
+
+    const containerConselho = card.querySelector(
+        '[data-base-id="campoNovoConselho"], [id^="campoNovoConselho"]'
+    );
+
+    if (!containerConselho) {
+        return;
+    }
+
+    const deveExibir = deveExibirConselhoVinculadoLinhaCorrecao(card);
+    const estavaOculto = containerConselho.classList.contains("hidden");
+
+    if (deveExibir) {
+        containerConselho.classList.remove("hidden");
+    } else {
+        containerConselho.classList.add("hidden");
+        limparApenasErrosContainer(containerConselho, {
+            fecharPopoverSeAtivo: !estavaOculto
+        });
+    }
+}
+
+function sincronizarCnpjLinhaCorrecaoPorTipo(card) {
+    if (!card) {
+        return;
+    }
+
+    const checkboxCnpj = card.querySelector(
+        '.campo-correcao[value="cnpj"]'
+    );
+    const containerCnpj = card.querySelector(
+        '[data-campo="cnpj"]'
+    );
+
+    if (!checkboxCnpj || !containerCnpj) {
+        return;
+    }
+
+    const cnpjPermitido = cnpjPermitidoLinhaCorrecao(card);
+    const tileCnpj = checkboxCnpj.closest(".portal-tile");
+
+    if (!cnpjPermitido) {
+        if (!checkboxCnpj.disabled) {
+            checkboxCnpj.dataset.preservarMarcacaoPorTipo = checkboxCnpj.checked
+                ? "true"
+                : "false";
+        }
+
+        const estavaOculto = containerCnpj.classList.contains("hidden");
+        checkboxCnpj.checked = false;
+        checkboxCnpj.disabled = true;
+        checkboxCnpj.setAttribute("aria-disabled", "true");
+        if (tileCnpj) {
+            tileCnpj.setAttribute(
+                "title",
+                "CNPJ não se aplica a Profissional da área de saúde."
+            );
+        }
+
+        containerCnpj.classList.add("hidden");
+        limparApenasErrosContainer(containerCnpj, {
+            fecharPopoverSeAtivo: !estavaOculto
+        });
+    } else {
+        const estavaDesabilitado = checkboxCnpj.disabled;
+        checkboxCnpj.disabled = false;
+        checkboxCnpj.removeAttribute("aria-disabled");
+        if (tileCnpj) {
+            tileCnpj.removeAttribute("title");
+        }
+
+        if (
+            estavaDesabilitado &&
+            checkboxCnpj.dataset.preservarMarcacaoPorTipo === "true"
+        ) {
+            checkboxCnpj.checked = true;
+        }
+        delete checkboxCnpj.dataset.preservarMarcacaoPorTipo;
+
+        containerCnpj.classList.toggle("hidden", !checkboxCnpj.checked);
+    }
+
+    limparErroGrupoCorrecaoSeValido(card);
 }
 
 listaCorrecoesInformacoes.addEventListener(
@@ -2439,9 +2661,23 @@ listaCorrecoesInformacoes.addEventListener(
         } else {
             containerCampo.classList.add("hidden");
             limparCamposDinamicos(containerCampo);
+            if (checkbox.value === "cnpj") {
+                delete checkbox.dataset.preservarMarcacaoPorTipo;
+            }
+            if (checkbox.value === "beneficiario") {
+                const containerConselho = card.querySelector(
+                    '[data-base-id="campoNovoConselho"], [id^="campoNovoConselho"]'
+                );
+                if (containerConselho) {
+                    containerConselho.classList.add("hidden");
+                    limparCamposDinamicos(containerConselho);
+                }
+            }
         }
 
         sincronizarTipoValidacaoNomeLinha(card);
+        sincronizarCamposConselhoLinhaCorrecao(card);
+        sincronizarCnpjLinhaCorrecaoPorTipo(card);
 
         if (
             checkbox.value === "tipoParticipante" ||
@@ -2629,6 +2865,10 @@ function avaliarCampoIndividualCorrecao(campo) {
         return { valido: true, mensagem: "" };
     }
 
+    if (chave === "novoConselhoClasse") {
+        return validarConselhoClasse(valor);
+    }
+
     if (chave === "novoNumeroConselho") {
         return validarNumeroConselho(valor);
     }
@@ -2662,15 +2902,6 @@ function avaliarCampoIndividualCorrecao(campo) {
 
     if (chave === "novoTipoParticipante") {
         return avaliarNovoTipoParticipante(valor);
-    }
-
-    if (chave === "novaData") {
-        const badInput = Boolean(
-            campo &&
-            campo.validity &&
-            campo.validity.badInput
-        );
-        return avaliarNovaData(valor, badInput);
     }
 
     return null;
@@ -2926,9 +3157,10 @@ listaCorrecoesInformacoes.addEventListener(
             chave === "novoTipoParticipante" ||
             chave === "tipoParticipanteValidacaoNome"
         ) {
-            atualizarValidacaoNomeLinhaCorrecaoPorTipo(
-                campo.closest(".card-ajuste")
-            );
+            const card = campo.closest(".card-ajuste");
+            sincronizarCamposConselhoLinhaCorrecao(card);
+            sincronizarCnpjLinhaCorrecaoPorTipo(card);
+            atualizarValidacaoNomeLinhaCorrecaoPorTipo(card);
         }
     }
 );
@@ -2993,7 +3225,8 @@ function blocoParticipanteTemDados(bloco) {
     return Array.from(campos).some((campo) => {
         if (
             campo.readOnly ||
-            campo.dataset.campoParticipante === "valor"
+            campo.dataset.campoParticipante === "valor" ||
+            campo.closest(".hidden")
         ) {
             return false;
         }
@@ -3425,7 +3658,11 @@ function processarEntradaNomeParticipante(campo) {
         : null;
     const tipoParticipante = selectTipo ? selectTipo.value.trim() : "";
 
-    if (tipoParticipante === "beneficiario") {
+    if (
+        tipoParticipante === "beneficiario" ||
+        tipoParticipante === "colaborador_libbs" ||
+        tipoParticipante === "convidado_negocio"
+    ) {
         aplicarFiltroNomeProfissionalNoCampo(campo);
     }
 
@@ -3441,10 +3678,7 @@ function processarEntradaNomeParticipante(campo) {
         return;
     }
 
-    if (
-        tipoParticipante === "beneficiario" ||
-        tipoParticipante === "empresa"
-    ) {
+    if (TIPOS_PARTICIPANTE_ALTERACAO.includes(tipoParticipante)) {
         const resultado = avaliarNomeBeneficiarioPorTipo(
             valorAtual,
             tipoParticipante
@@ -3497,7 +3731,7 @@ function revalidarNomeParticipanteAoTrocarTipo(bloco, tipo) {
         return;
     }
 
-    if (tipo === "beneficiario" || tipo === "empresa") {
+    if (TIPOS_PARTICIPANTE_ALTERACAO.includes(tipo)) {
         const resultado = avaliarNomeBeneficiarioPorTipo(valorAtual, tipo);
 
         if (!resultado.valido) {
@@ -3545,9 +3779,10 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
     const ajudaBeneficiario = bloco.querySelector(
         '[data-ajuda-para="beneficiario"]'
     );
-    const tipo = selectTipo.value;
+    const tipo = selectTipo.value.trim();
+    const tipoReconhecido = TIPOS_PARTICIPANTE_ALTERACAO.includes(tipo);
 
-    if (tipo === "beneficiario" || tipo === "empresa") {
+    if (tipoReconhecido) {
         if (campoBeneficiario) {
             campoBeneficiario.disabled = false;
             if (ajudaBeneficiario && ajudaBeneficiario.id) {
@@ -3568,8 +3803,11 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             grupoConselho.classList.remove("hidden");
         }
         if (grupoCnpj) {
+            const cnpjEstavaOculto = grupoCnpj.classList.contains("hidden");
             grupoCnpj.classList.add("hidden");
-            limparCamposDinamicos(grupoCnpj);
+            limparApenasErrosContainer(grupoCnpj, {
+                fecharPopoverSeAtivo: !cnpjEstavaOculto
+            });
         }
         revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
         atualizarEstadoErroBlocoParticipante(bloco);
@@ -3581,8 +3819,34 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             grupoCnpj.classList.remove("hidden");
         }
         if (grupoConselho) {
+            const conselhoEstavaOculto = grupoConselho.classList.contains("hidden");
             grupoConselho.classList.add("hidden");
-            limparCamposDinamicos(grupoConselho);
+            limparApenasErrosContainer(grupoConselho, {
+                fecharPopoverSeAtivo: !conselhoEstavaOculto
+            });
+        }
+        revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
+        atualizarEstadoErroBlocoParticipante(bloco);
+        return;
+    }
+
+    if (
+        tipo === "colaborador_libbs" ||
+        tipo === "convidado_negocio"
+    ) {
+        if (grupoConselho) {
+            const conselhoEstavaOculto = grupoConselho.classList.contains("hidden");
+            grupoConselho.classList.add("hidden");
+            limparApenasErrosContainer(grupoConselho, {
+                fecharPopoverSeAtivo: !conselhoEstavaOculto
+            });
+        }
+        if (grupoCnpj) {
+            const cnpjEstavaOculto = grupoCnpj.classList.contains("hidden");
+            grupoCnpj.classList.add("hidden");
+            limparApenasErrosContainer(grupoCnpj, {
+                fecharPopoverSeAtivo: !cnpjEstavaOculto
+            });
         }
         revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
         atualizarEstadoErroBlocoParticipante(bloco);
@@ -3610,13 +3874,19 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
     }
 
     if (grupoConselho) {
+        const conselhoEstavaOculto = grupoConselho.classList.contains("hidden");
         grupoConselho.classList.add("hidden");
-        limparCamposDinamicos(grupoConselho);
+        limparApenasErrosContainer(grupoConselho, {
+            fecharPopoverSeAtivo: !conselhoEstavaOculto
+        });
     }
 
     if (grupoCnpj) {
+        const cnpjEstavaOculto = grupoCnpj.classList.contains("hidden");
         grupoCnpj.classList.add("hidden");
-        limparCamposDinamicos(grupoCnpj);
+        limparApenasErrosContainer(grupoCnpj, {
+            fecharPopoverSeAtivo: !cnpjEstavaOculto
+        });
     }
 
     revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);

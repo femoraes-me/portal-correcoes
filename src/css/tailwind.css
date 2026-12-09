@@ -498,6 +498,29 @@
     color: #dc3545;
   }
 
+  .portal-tile:has(:disabled) {
+    cursor: not-allowed;
+    border-color: #e2e8f0;
+    background-color: #f1f5f9;
+    opacity: 0.65;
+  }
+
+  .portal-tile:has(:disabled):hover,
+  .portal-tile:has(:disabled):active {
+    border-color: #e2e8f0;
+    background-color: #f1f5f9;
+  }
+
+  .portal-tile-input:disabled {
+    cursor: not-allowed;
+    border-color: #cbd5e1;
+    background-color: #e2e8f0;
+  }
+
+  .portal-tile-input:disabled ~ .portal-tile-text {
+    color: #64748b;
+  }
+
   .portal-btn-secondary,
   .portal-btn-primary,
   .portal-btn-danger {

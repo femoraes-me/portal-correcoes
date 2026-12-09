@@ -20,6 +20,12 @@ const AJUDAS_CAMPOS = {
             "Informe o nome completo do profissional (apenas letras, acentos e espaços) ou a razão social da empresa (letras, números, espaços e símbolos usuais como &, ponto, hífen, apóstrofo e barra).",
         exemplo: "João da Costa"
     },
+    conselhoClasse: {
+        titulo: "Conselho de Classe",
+        descricao:
+            "Informe a sigla do conselho profissional vinculado ao profissional da área de saúde.",
+        exemplo: "CRM"
+    },
     numeroConselho: {
         titulo: "Número do Conselho",
         descricao:
@@ -35,7 +41,7 @@ const AJUDAS_CAMPOS = {
     cnpj: {
         titulo: "CNPJ",
         descricao:
-            "Informe o CNPJ da empresa, numérico ou alfanumérico com 14 caracteres (obrigatório para Empresa/Cliente). A máscara é aplicada automaticamente.",
+            "Informe o CNPJ da empresa, numérico ou alfanumérico com 14 caracteres (aplicável apenas a Empresa/Cliente). A máscara é aplicada automaticamente.",
         exemplo: "12.345.678/0001-95"
     },
     uf: {
@@ -76,14 +82,14 @@ const AJUDAS_CAMPOS = {
     tipoParticipante: {
         titulo: "Tipo de Participante",
         descricao:
-            "Escolha Profissional da área de saúde (exige Conselho de Classe e UF) ou Empresa/Cliente (exige CNPJ).",
+            "Escolha Profissional da área de saúde (com Conselho de Classe, número e UF quando aplicável; não utiliza CNPJ) ou Empresa/Cliente (permite razão social com números/símbolos e CNPJ quando aplicável).",
         exemplo: "Profissional da área de saúde"
     },
-    data: {
-        titulo: "Data",
+    tipoParticipanteAlteracao: {
+        titulo: "Tipo de Participante",
         descricao:
-            "Selecione ou informe uma data válida de calendário.",
-        exemplo: "15/11/2026"
+            "Escolha Profissional da área de saúde (exige Conselho e UF), Empresa/Cliente (exige CNPJ), Colaborador Libbs ou Convidado de Negócio (informando apenas o nome completo).",
+        exemplo: "Colaborador Libbs"
     },
     justificativaCorrecao: {
         titulo: "Justificativa",

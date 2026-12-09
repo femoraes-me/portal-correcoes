@@ -113,19 +113,30 @@ function avaliarNomeBeneficiarioPorTipo(valor, tipoParticipante) {
         };
     }
 
-    if (tipo !== "beneficiario" && tipo !== "empresa") {
+    const rotulosPessoaFisica = {
+        beneficiario: "Profissional da área de saúde",
+        colaborador_libbs: "Colaborador Libbs",
+        convidado_negocio: "Convidado de Negócio"
+    };
+
+    const ehPessoaFisica = Object.prototype.hasOwnProperty.call(
+        rotulosPessoaFisica,
+        tipo
+    );
+
+    if (!ehPessoaFisica && tipo !== "empresa") {
         return {
             valido: false,
             mensagem: "Selecione o tipo de participante para validar o nome."
         };
     }
 
-    if (tipo === "beneficiario") {
+    if (ehPessoaFisica) {
         if (!/^[\p{L} ]+$/u.test(texto) || !/\p{L}/u.test(texto)) {
             return {
                 valido: false,
                 mensagem:
-                    "Para Profissional da área de saúde, informe apenas letras, acentos e espaços (sem números ou símbolos)."
+                    `Para ${rotulosPessoaFisica[tipo]}, informe apenas letras, acentos e espaços (sem números ou símbolos).`
             };
         }
 
@@ -200,6 +211,32 @@ function obterTipoParticipanteLinhaCorrecao(linha) {
         tipo: campoTipoValidacao ? campoTipoValidacao.value.trim() : "",
         elementoTipo: campoTipoValidacao
     };
+}
+
+function deveExibirConselhoVinculadoLinhaCorrecao(linha) {
+    if (!linha) {
+        return false;
+    }
+
+    const checkboxBeneficiario = linha.querySelector(
+        '.campo-correcao[value="beneficiario"]'
+    );
+
+    if (!checkboxBeneficiario || !checkboxBeneficiario.checked) {
+        return false;
+    }
+
+    const contextoTipo = obterTipoParticipanteLinhaCorrecao(linha);
+    return contextoTipo.tipo === "beneficiario";
+}
+
+function cnpjPermitidoLinhaCorrecao(linha) {
+    if (!linha) {
+        return true;
+    }
+
+    const contextoTipo = obterTipoParticipanteLinhaCorrecao(linha);
+    return contextoTipo.tipo !== "beneficiario";
 }
 
 
@@ -344,87 +381,6 @@ function avaliarCnpj(valor, mensagemVazio = "Informe o novo CNPJ.") {
 }
 
 // ======================================================
-// DATA
-// ======================================================
-function validarDataReal(ano, mes, dia) {
-    if (
-        !Number.isInteger(ano) ||
-        !Number.isInteger(mes) ||
-        !Number.isInteger(dia)
-    ) {
-        return false;
-    }
-
-    if (ano < 1000 || ano > 9999 || mes < 1 || mes > 12 || dia < 1 || dia > 31) {
-        return false;
-    }
-
-    const data = new Date(ano, mes - 1, dia);
-
-    return (
-        data.getFullYear() === ano &&
-        data.getMonth() === mes - 1 &&
-        data.getDate() === dia
-    );
-}
-
-function avaliarNovaData(
-    valor,
-    badInput = false,
-    mensagemVazio = "Informe a nova data."
-) {
-    if (badInput) {
-        return {
-            valido: false,
-            mensagem: "Informe uma data válida."
-        };
-    }
-
-    const texto = String(valor || "").trim();
-
-    if (texto === "") {
-        return {
-            valido: false,
-            mensagem: mensagemVazio
-        };
-    }
-
-    let ano;
-    let mes;
-    let dia;
-
-    const matchIso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
-    const matchBr = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
-
-    if (matchIso) {
-        ano = Number(matchIso[1]);
-        mes = Number(matchIso[2]);
-        dia = Number(matchIso[3]);
-    } else if (matchBr) {
-        dia = Number(matchBr[1]);
-        mes = Number(matchBr[2]);
-        ano = Number(matchBr[3]);
-    } else {
-        return {
-            valido: false,
-            mensagem: "Informe uma data válida."
-        };
-    }
-
-    if (!validarDataReal(ano, mes, dia)) {
-        return {
-            valido: false,
-            mensagem: "Informe uma data válida."
-        };
-    }
-
-    return {
-        valido: true,
-        mensagem: ""
-    };
-}
-
-// ======================================================
 // TIPO DE OBJETO
 // ======================================================
 function validarTipoObjeto(valor) {
@@ -475,15 +431,18 @@ function avaliarNovoTipoDespesa(
     };
 }
 
+const TIPOS_PARTICIPANTE_ALTERACAO = [
+    "beneficiario",
+    "empresa",
+    "colaborador_libbs",
+    "convidado_negocio"
+];
+
 function avaliarNovoTipoParticipante(
     valor,
-    mensagemVazio = "Selecione o novo tipo de participante."
+    mensagemVazio = "Selecione o novo tipo de participante.",
+    tiposPermitidos = ["beneficiario", "empresa"]
 ) {
-    const tiposPermitidos = [
-        "beneficiario",
-        "empresa"
-    ];
-
     const tipoParticipante = (valor || "").trim();
 
     if (tipoParticipante === "") {
@@ -503,6 +462,59 @@ function avaliarNovoTipoParticipante(
     return {
         valido: true,
         mensagem: ""
+    };
+}
+
+function avaliarTipoParticipanteAlteracao(
+    valor,
+    mensagemVazio = "Selecione o tipo de participante."
+) {
+    return avaliarNovoTipoParticipante(
+        valor,
+        mensagemVazio,
+        TIPOS_PARTICIPANTE_ALTERACAO
+    );
+}
+
+const CLASSIFICACAO_PARTICIPANTE_ALTERACAO = Object.freeze({
+    beneficiario: Object.freeze({
+        participaRateio: true,
+        elegibilidadeReporte: "pendente_definicao"
+    }),
+    empresa: Object.freeze({
+        participaRateio: true,
+        elegibilidadeReporte: "pendente_definicao"
+    }),
+    colaborador_libbs: Object.freeze({
+        participaRateio: true,
+        elegibilidadeReporte: "nao_elegivel"
+    }),
+    convidado_negocio: Object.freeze({
+        participaRateio: true,
+        elegibilidadeReporte: "nao_elegivel"
+    })
+});
+
+/**
+ * Classificação técnica interna para finalidade no rateio e elegibilidade ao reporte.
+ * Não deve ser exposta na interface nem adicionada ao payload JSON desta etapa;
+ * futuras integrações poderão reutilizá-la no backend após definição das regras de reporte.
+ */
+function obterClassificacaoParticipante(tipoParticipante) {
+    const tipo = String(tipoParticipante || "").trim();
+
+    if (
+        Object.prototype.hasOwnProperty.call(
+            CLASSIFICACAO_PARTICIPANTE_ALTERACAO,
+            tipo
+        )
+    ) {
+        return { ...CLASSIFICACAO_PARTICIPANTE_ALTERACAO[tipo] };
+    }
+
+    return {
+        participaRateio: false,
+        elegibilidadeReporte: "pendente_definicao"
     };
 }
 
@@ -559,6 +571,37 @@ function avaliarNovaUf(
 // ======================================================
 // CONSELHO PROFISSIONAL
 // ======================================================
+function validarConselhoClasse(valor) {
+    const textoBruto = String(valor || "");
+    const conselho = textoBruto.trim();
+
+    if (conselho === "") {
+        return {
+            valido: false,
+            mensagem: "Informe o Conselho de Classe."
+        };
+    }
+
+    if (/[\u0000-\u001F\u007F-\u009F]/.test(textoBruto)) {
+        return {
+            valido: false,
+            mensagem: "O Conselho de Classe contém caracteres de controle não permitidos."
+        };
+    }
+
+    if (/[\p{Extended_Pictographic}\uFE0F]/u.test(textoBruto)) {
+        return {
+            valido: false,
+            mensagem: "O Conselho de Classe não pode conter emojis."
+        };
+    }
+
+    return {
+        valido: true,
+        mensagem: ""
+    };
+}
+
 function validarNumeroConselho(valor) {
     const numero = String(valor || "").trim();
 
@@ -622,9 +665,17 @@ function validarCamposCorrecaoSelecionados(
         return false;
     }
 
-    const camposSelecionados = linha.querySelectorAll(
-        ".campo-correcao:checked"
-    );
+    const camposSelecionados = Array.from(
+        linha.querySelectorAll(".campo-correcao:checked")
+    ).filter((checkbox) => {
+        if (checkbox.disabled) {
+            return false;
+        }
+        if (checkbox.value === "cnpj" && !cnpjPermitidoLinhaCorrecao(linha)) {
+            return false;
+        }
+        return true;
+    });
 
     return camposSelecionados.length > 0;
 }
@@ -977,9 +1028,13 @@ function validarCorrecaoInformacoes() {
             }
         }
 
-        const checkboxConselho = linha.querySelector(
-            '.campo-correcao[value="conselho"]'
+        const campoConselhoClasse = linha.querySelector(
+            '[data-base-id="novoConselhoClasse"], [id^="novoConselhoClasse"]'
         );
+
+        const feedbackConselhoClasse = campoConselhoClasse
+            ? campoConselhoClasse.parentElement.querySelector(".invalid-feedback")
+            : null;
 
         const campoNumeroConselho = linha.querySelector(
             '[data-base-id="novoNumeroConselho"], [id^="novoNumeroConselho"]'
@@ -997,9 +1052,11 @@ function validarCorrecaoInformacoes() {
             ? campoEstadoConselho.parentElement.querySelector(".invalid-feedback")
             : null;
 
-        const conselhoAtivo = Boolean(
-            checkboxConselho && checkboxConselho.checked
-        );
+        const conselhoAtivo = deveExibirConselhoVinculadoLinhaCorrecao(linha);
+
+        limparEstadoErroElemento(campoConselhoClasse, feedbackConselhoClasse, {
+            removerAriaInvalid: !conselhoAtivo
+        });
 
         limparEstadoErroElemento(campoNumeroConselho, feedbackNumeroConselho, {
             removerAriaInvalid: !conselhoAtivo
@@ -1011,6 +1068,10 @@ function validarCorrecaoInformacoes() {
 
         if (conselhoAtivo) {
 
+            const conselhoClasse = campoConselhoClasse
+                ? campoConselhoClasse.value
+                : "";
+
             const numeroConselho = campoNumeroConselho
                 ? campoNumeroConselho.value
                 : "";
@@ -1018,6 +1079,22 @@ function validarCorrecaoInformacoes() {
             const estadoConselho = campoEstadoConselho
                 ? campoEstadoConselho.value
                 : "";
+
+            const resultadoConselhoClasse = validarConselhoClasse(conselhoClasse);
+
+            if (!resultadoConselhoClasse.valido) {
+
+                aplicarEstadoErroElemento(
+                    campoConselhoClasse,
+                    feedbackConselhoClasse,
+                    resultadoConselhoClasse.mensagem
+                );
+
+                erros.push(
+                    `Linha ${numeroLinha}: ${resultadoConselhoClasse.mensagem}`
+                );
+
+            }
 
             const resultadoNumero = validarNumeroConselho(numeroConselho);
 
@@ -1065,7 +1142,13 @@ function validarCorrecaoInformacoes() {
             ? campoNovoCnpj.parentElement.querySelector(".invalid-feedback")
             : null;
 
-        const cnpjAtivo = Boolean(checkboxCnpj && checkboxCnpj.checked);
+        const cnpjPermitido = cnpjPermitidoLinhaCorrecao(linha);
+        const cnpjAtivo = Boolean(
+            checkboxCnpj &&
+            checkboxCnpj.checked &&
+            !checkboxCnpj.disabled &&
+            cnpjPermitido
+        );
 
         limparEstadoErroElemento(campoNovoCnpj, feedbackCnpj, {
             removerAriaInvalid: !cnpjAtivo
@@ -1264,54 +1347,6 @@ function validarCorrecaoInformacoes() {
 
                 erros.push(
                     `Linha ${numeroLinha}: ${resultadoTipoParticipante.mensagem}`
-                );
-
-            }
-
-        }
-
-        const checkboxData = linha.querySelector(
-            '.campo-correcao[value="data"]'
-        );
-
-        const campoNovaData = linha.querySelector(
-            '[data-base-id="novaData"], [id^="novaData"]'
-        );
-
-        const feedbackData = campoNovaData
-            ? campoNovaData.parentElement.querySelector(".invalid-feedback")
-            : null;
-
-        const dataAtiva = Boolean(checkboxData && checkboxData.checked);
-
-        limparEstadoErroElemento(campoNovaData, feedbackData, {
-            removerAriaInvalid: !dataAtiva
-        });
-
-        if (dataAtiva) {
-
-            const dataInformada = campoNovaData
-                ? campoNovaData.value
-                : "";
-
-            const badInput = Boolean(
-                campoNovaData &&
-                campoNovaData.validity &&
-                campoNovaData.validity.badInput
-            );
-
-            const resultadoData = avaliarNovaData(dataInformada, badInput);
-
-            if (!resultadoData.valido) {
-
-                aplicarEstadoErroElemento(
-                    campoNovaData,
-                    feedbackData,
-                    resultadoData.mensagem
-                );
-
-                erros.push(
-                    `Linha ${numeroLinha}: ${resultadoData.mensagem}`
                 );
 
             }
@@ -1607,9 +1642,6 @@ function validarAlteracaoParticipantes() {
         const campoTipoDespesa = bloco.querySelector(
             '[data-campo-participante="tipoDespesa"]'
         );
-        const campoData = bloco.querySelector(
-            '[data-campo-participante="data"]'
-        );
 
         [
             campoBeneficiario,
@@ -1619,8 +1651,7 @@ function validarAlteracaoParticipantes() {
             campoCnpj,
             campoUf,
             campoValor,
-            campoTipoDespesa,
-            campoData
+            campoTipoDespesa
         ].forEach(limparEstadoCampo);
 
         // Tipo de Participante
@@ -1628,7 +1659,7 @@ function validarAlteracaoParticipantes() {
             ? campoTipoParticipante.value.trim()
             : "";
 
-        const resultadoTipoParticipante = avaliarNovoTipoParticipante(
+        const resultadoTipoParticipante = avaliarTipoParticipanteAlteracao(
             tipoParticipante,
             "Selecione o tipo de participante."
         );
@@ -1645,7 +1676,7 @@ function validarAlteracaoParticipantes() {
             ? campoBeneficiario.value
             : "";
 
-        if (tipoParticipante === "beneficiario" || tipoParticipante === "empresa") {
+        if (TIPOS_PARTICIPANTE_ALTERACAO.includes(tipoParticipante)) {
             if (!campoBeneficiario || nomeBeneficiario.trim() === "") {
                 registrarErroParticipante(
                     campoBeneficiario,
@@ -1724,7 +1755,7 @@ function validarAlteracaoParticipantes() {
             }
         }
 
-        // Campos comuns (UF, Valor readonly calculado, Tipo de Despesa e Data)
+        // Campos comuns (UF, Valor readonly calculado e Tipo de Despesa)
         const resultadoUf = avaliarNovaUf(
             campoUf ? campoUf.value : "",
             "Selecione a UF.",
@@ -1783,25 +1814,6 @@ function validarAlteracaoParticipantes() {
             registrarErroParticipante(
                 campoTipoDespesa,
                 resultadoTipoDespesa.mensagem
-            );
-        }
-
-        const badInputData = Boolean(
-            campoData &&
-            campoData.validity &&
-            campoData.validity.badInput
-        );
-
-        const resultadoData = avaliarNovaData(
-            campoData ? campoData.value : "",
-            badInputData,
-            "Informe a data."
-        );
-
-        if (!resultadoData.valido) {
-            registrarErroParticipante(
-                campoData,
-                resultadoData.mensagem
             );
         }
 
@@ -1883,6 +1895,7 @@ if (typeof module !== "undefined" && module.exports) {
         sanitizarNomeProfissionalSaude,
         avaliarNomeBeneficiarioPorTipo,
         validarNomeBeneficiario,
-        avaliarNovoTipoParticipante
+        avaliarNovoTipoParticipante,
+        obterClassificacaoParticipante
     };
 }
