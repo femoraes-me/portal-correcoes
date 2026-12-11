@@ -843,6 +843,10 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
         "grid grid-cols-1 gap-[12px] sm:grid-cols-2 lg:grid-cols-3"
     );
 
+    const tipoDespesaGeral =
+        solicitacao.participantes[0]?.tipoDespesa ||
+        (tipoDespesaParticipantes ? tipoDespesaParticipantes.value.trim() : "");
+
     gridGeral.appendChild(
         criarBlocoDadoResumo(
             "Tipo de alteração",
@@ -862,6 +866,12 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
             "Valor Total do Lançamento",
             formatarMoedaBrlRevisao(solicitacao.valorTotal),
             { destaque: true, tabular: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Tipo de Despesa",
+            obterRotuloTipoDespesaRevisao(tipoDespesaGeral)
         )
     );
     gridGeral.appendChild(
@@ -976,12 +986,6 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
                 "Valor individual calculado",
                 formatarMoedaBrlRevisao(participante.valor),
                 { destaque: true, tabular: true }
-            )
-        );
-        gridDados.appendChild(
-            criarBlocoDadoResumo(
-                "Tipo de Despesa",
-                obterRotuloTipoDespesaRevisao(participante.tipoDespesa)
             )
         );
         cardParticipante.appendChild(gridDados);
@@ -1321,9 +1325,19 @@ const valorTotalParticipantes =
         "valorTotalParticipantes"
     );
 
-const quantidadeParticipantes =
+const tipoDespesaParticipantes =
     document.getElementById(
-        "quantidadeParticipantes"
+        "tipoDespesaParticipantes"
+    );
+
+const contadorParticipantesAlteracao =
+    document.getElementById(
+        "contadorParticipantesAlteracao"
+    );
+
+const btnAdicionarParticipante =
+    document.getElementById(
+        "btnAdicionarParticipante"
     );
 
 const listaParticipantesAlteracao =
@@ -1444,7 +1458,6 @@ function limparEstadoCorrecaoInformacoes() {
 }
 
 function limparEstadoAlteracaoParticipantes() {
-    clearTimeout(timerReducaoParticipantes);
     confirmacaoDescartePendente = null;
     elementoFocoAnteriorModal = null;
 
@@ -1466,9 +1479,9 @@ function limparEstadoAlteracaoParticipantes() {
         limparErroCampoParticipantes(valorTotalParticipantes);
     }
 
-    if (quantidadeParticipantes) {
-        quantidadeParticipantes.value = "";
-        limparErroCampoParticipantes(quantidadeParticipantes);
+    if (tipoDespesaParticipantes) {
+        tipoDespesaParticipantes.selectedIndex = 0;
+        limparErroCampoParticipantes(tipoDespesaParticipantes);
     }
 
     if (justificativaParticipantes) {
@@ -1476,12 +1489,7 @@ function limparEstadoAlteracaoParticipantes() {
         limparErroCampoParticipantes(justificativaParticipantes);
     }
 
-    if (listaParticipantesAlteracao) {
-        listaParticipantesAlteracao.replaceChildren();
-        listaParticipantesAlteracao.classList.add("hidden");
-    }
-
-    quantidadeParticipantesAtual = 0;
+    inicializarParticipantesAlteracao();
 
     if (formAlteracaoParticipantes) {
         formAlteracaoParticipantes
@@ -1573,6 +1581,8 @@ function inicializarFormulario() {
     preencherDataSolicitacao();
 
     renumerarRegistros();
+
+    inicializarParticipantesAlteracao();
 
     irParaEtapa(1, { rolar: false });
 
@@ -2052,7 +2062,7 @@ function obterDadosParticipanteAlteracao(
     valorCalculadoCentavos,
     opcoes = {}
 ) {
-    const { normalizarNomes = true } = opcoes;
+    const { normalizarNomes = true, tipoDespesa: tipoDespesaOpcao = "" } = opcoes;
 
     const numeroSequencial =
         Number(bloco.dataset.participanteIndice) || (indice + 1);
@@ -2073,9 +2083,9 @@ function obterDadosParticipanteAlteracao(
         .querySelector('[data-campo-participante="uf"]')
         ?.value.trim() || "";
 
-    const tipoDespesa = bloco
-        .querySelector('[data-campo-participante="tipoDespesa"]')
-        ?.value.trim() || "";
+    const tipoDespesa =
+        tipoDespesaOpcao ||
+        (tipoDespesaParticipantes ? tipoDespesaParticipantes.value.trim() : "");
 
     const participante = {
         numero: numeroSequencial,
@@ -2122,7 +2132,7 @@ function obterDadosParticipanteAlteracao(
 }
 
 function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
-    if (!listaParticipantesAlteracao || !valorTotalParticipantes || !quantidadeParticipantes) {
+    if (!listaParticipantesAlteracao || !valorTotalParticipantes || !tipoDespesaParticipantes) {
         return null;
     }
 
@@ -2132,17 +2142,16 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
         )
     );
 
-    const analiseQuantidade = avaliarQuantidadeParticipantes(
-        quantidadeParticipantes.value
-    );
+    const quantidadeAutomatica = blocos.length;
+    const tipoDespesaGeral = tipoDespesaParticipantes.value.trim();
 
     const valorTotalCentavos = converterValorParaCentavos(
         valorTotalParticipantes.value
     );
 
     if (
-        !analiseQuantidade.valido ||
-        analiseQuantidade.valor !== blocos.length ||
+        quantidadeAutomatica <= 0 ||
+        !avaliarNovoTipoDespesa(tipoDespesaGeral).valido ||
         valorTotalCentavos === null ||
         valorTotalCentavos <= 0
     ) {
@@ -2151,7 +2160,7 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
 
     const rateio = calcularRateioParticipantesCentavos(
         valorTotalCentavos,
-        analiseQuantidade.valor
+        quantidadeAutomatica
     );
 
     if (!rateio.valido || rateio.valoresCentavos.length !== blocos.length) {
@@ -2163,7 +2172,10 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             bloco,
             indice,
             rateio.valoresCentavos[indice],
-            opcoes
+            {
+                ...opcoes,
+                tipoDespesa: tipoDespesaGeral
+            }
         )
     );
 
@@ -2219,7 +2231,7 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
 
     if (
         !todosCompletos ||
-        participantes.length !== analiseQuantidade.valor ||
+        participantes.length !== quantidadeAutomatica ||
         somaValores !== valorTotalCentavos
     ) {
         return null;
@@ -2233,7 +2245,7 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             ? codigoConcurParticipantes.value.trim()
             : "",
         valorTotal: valorTotalCentavos,
-        quantidadeParticipantes: analiseQuantidade.valor,
+        quantidadeParticipantes: quantidadeAutomatica,
         participantes: participantes,
         justificativa: justificativaParticipantes
             ? justificativaParticipantes.value.trim()
@@ -3170,7 +3182,6 @@ listaCorrecoesInformacoes.addEventListener(
 // ======================================================
 
 let quantidadeParticipantesAtual = 0;
-let timerReducaoParticipantes = null;
 let confirmacaoDescartePendente = null;
 let elementoFocoAnteriorModal = null;
 
@@ -3321,20 +3332,9 @@ function recalcularRateioParticipantes() {
     });
 }
 
-function criarBlocoParticipante(indice) {
-    if (!templateParticipanteAlteracao) {
-        return null;
-    }
-
-    const fragmento =
-        templateParticipanteAlteracao.content.cloneNode(true);
-
-    const bloco = fragmento.querySelector(
-        "[data-participante-bloco]"
-    );
-
+function atualizarIdentificadoresBlocoParticipante(bloco, indice) {
     if (!bloco) {
-        return null;
+        return;
     }
 
     bloco.dataset.participanteIndice = String(indice);
@@ -3351,6 +3351,20 @@ function criarBlocoParticipante(indice) {
     );
     if (titulo) {
         titulo.textContent = `Participante ${indice}`;
+    }
+
+    const badgeErro = bloco.querySelector(
+        "[data-participante-erro]"
+    );
+    if (badgeErro && !badgeErro.classList.contains("hidden") && badgeErro.textContent.trim() !== "") {
+        badgeErro.textContent = `Participante ${indice} com erro de preenchimento`;
+    }
+
+    const btnRemover = bloco.querySelector(
+        "[data-remover-participante]"
+    );
+    if (btnRemover) {
+        btnRemover.setAttribute("aria-label", `Remover Participante ${indice}`);
     }
 
     const labels = bloco.querySelectorAll("[data-label-para]");
@@ -3394,6 +3408,47 @@ function criarBlocoParticipante(indice) {
         if (chave) {
             botao.id = `btnAjuda-participante-${indice}-${chave}`;
         }
+    });
+
+    const elementosDescribedBy = bloco.querySelectorAll("[aria-describedby]");
+    elementosDescribedBy.forEach((elemento) => {
+        const tokensAtualizados = (elemento.getAttribute("aria-describedby") || "")
+            .split(/\s+/)
+            .map((token) => token.trim())
+            .filter(Boolean)
+            .map((token) =>
+                token.replace(
+                    /^(erro|ajuda)-participante-\d+-(.+)$/,
+                    `$1-participante-${indice}-$2`
+                )
+            );
+
+        if (tokensAtualizados.length > 0) {
+            elemento.setAttribute("aria-describedby", tokensAtualizados.join(" "));
+        }
+    });
+}
+
+function criarBlocoParticipante(indice) {
+    if (!templateParticipanteAlteracao) {
+        return null;
+    }
+
+    const fragmento =
+        templateParticipanteAlteracao.content.cloneNode(true);
+
+    const bloco = fragmento.querySelector(
+        "[data-participante-bloco]"
+    );
+
+    if (!bloco) {
+        return null;
+    }
+
+    atualizarIdentificadoresBlocoParticipante(bloco, indice);
+
+    const botoesAjuda = bloco.querySelectorAll("[data-ajuda-botao-para]");
+    botoesAjuda.forEach((botao) => {
         botao.setAttribute("aria-expanded", "false");
     });
 
@@ -3418,40 +3473,100 @@ function criarBlocoParticipante(indice) {
     return bloco;
 }
 
-function aplicarQuantidadeParticipantes(novaQuantidade) {
+function renumerarParticipantesAlteracao() {
     if (!listaParticipantesAlteracao) {
         return;
     }
 
-    const blocosAtuais = Array.from(
+    const blocos = Array.from(
         listaParticipantesAlteracao.querySelectorAll(
             "[data-participante-bloco]"
         )
     );
 
-    if (novaQuantidade > blocosAtuais.length) {
-        for (let i = blocosAtuais.length + 1; i <= novaQuantidade; i += 1) {
-            const novoBloco = criarBlocoParticipante(i);
-            if (novoBloco) {
-                listaParticipantesAlteracao.appendChild(novoBloco);
+    const total = blocos.length;
+    quantidadeParticipantesAtual = total;
+
+    blocos.forEach((bloco, indice) => {
+        atualizarIdentificadoresBlocoParticipante(bloco, indice + 1);
+
+        const btnRemover = bloco.querySelector("[data-remover-participante]");
+        if (btnRemover) {
+            const impedirRemocao = total <= 1;
+            btnRemover.disabled = impedirRemocao;
+            btnRemover.setAttribute("aria-disabled", impedirRemocao ? "true" : "false");
+            if (impedirRemocao) {
+                btnRemover.setAttribute("title", "É necessário manter pelo menos 1 participante.");
+            } else {
+                btnRemover.removeAttribute("title");
             }
         }
-    } else if (novaQuantidade < blocosAtuais.length) {
-        fecharPopoverAjudaAtivo();
-        for (let i = blocosAtuais.length - 1; i >= novaQuantidade; i -= 1) {
-            blocosAtuais[i].remove();
-        }
+    });
+
+    if (contadorParticipantesAlteracao) {
+        contadorParticipantesAlteracao.textContent =
+            total === 1 ? "1 participante" : `${total} participantes`;
+    }
+}
+
+function inicializarParticipantesAlteracao() {
+    if (!listaParticipantesAlteracao) {
+        return;
     }
 
-    quantidadeParticipantesAtual = novaQuantidade;
+    listaParticipantesAlteracao.replaceChildren();
+    listaParticipantesAlteracao.classList.remove("hidden");
 
-    if (novaQuantidade > 0) {
-        listaParticipantesAlteracao.classList.remove("hidden");
-    } else {
-        listaParticipantesAlteracao.classList.add("hidden");
+    const primeiroBloco = criarBlocoParticipante(1);
+    if (primeiroBloco) {
+        listaParticipantesAlteracao.appendChild(primeiroBloco);
     }
 
+    renumerarParticipantesAlteracao();
     recalcularRateioParticipantes();
+}
+
+function adicionarParticipanteAlteracao() {
+    if (!listaParticipantesAlteracao) {
+        return null;
+    }
+
+    const blocosAtuais = listaParticipantesAlteracao.querySelectorAll(
+        "[data-participante-bloco]"
+    );
+    const proximoIndice = blocosAtuais.length + 1;
+    const novoBloco = criarBlocoParticipante(proximoIndice);
+
+    if (!novoBloco) {
+        return null;
+    }
+
+    listaParticipantesAlteracao.appendChild(novoBloco);
+    listaParticipantesAlteracao.classList.remove("hidden");
+    renumerarParticipantesAlteracao();
+    recalcularRateioParticipantes();
+
+    return novoBloco;
+}
+
+function removerBlocoParticipanteConfirmado(bloco) {
+    if (!listaParticipantesAlteracao || !bloco) {
+        return false;
+    }
+
+    const blocosAtuais = listaParticipantesAlteracao.querySelectorAll(
+        "[data-participante-bloco]"
+    );
+
+    if (blocosAtuais.length <= 1) {
+        return false;
+    }
+
+    fecharPopoverAjudaAtivo();
+    bloco.remove();
+    renumerarParticipantesAlteracao();
+    recalcularRateioParticipantes();
+    return true;
 }
 
 function obterElementosFocaveisModalDescarte() {
@@ -3473,15 +3588,15 @@ function obterElementosFocaveisModalDescarte() {
     ).filter((elemento) => !elemento.closest(".hidden"));
 }
 
-function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
+function abrirModalDescarteParticipantes(bloco, elementoAcionador) {
     fecharPopoverAjudaAtivo();
 
     if (!modalConfirmarDescarteParticipantes) {
-        aplicarQuantidadeParticipantes(novaQuantidade);
+        removerBlocoParticipanteConfirmado(bloco);
         return;
     }
 
-    const elementoAtivo = document.activeElement;
+    const elementoAtivo = elementoAcionador || document.activeElement;
 
     if (!confirmacaoDescartePendente) {
         elementoFocoAnteriorModal =
@@ -3494,16 +3609,15 @@ function abrirModalDescarteParticipantes(novaQuantidade, indicesComDados) {
     }
 
     confirmacaoDescartePendente = {
-        novaQuantidade: novaQuantidade
+        bloco: bloco
     };
 
     if (mensagemModalDescarteParticipantes) {
-        const listaNomes = indicesComDados
-            .map((numero) => `Participante ${numero}`)
-            .join(", ");
+        const numeroParticipante =
+            Number(bloco?.dataset?.participanteIndice) || 1;
 
         mensagemModalDescarteParticipantes.textContent =
-            `Existem dados preenchidos que serão perdidos ao reduzir a quantidade (${listaNomes}). Deseja descartar esses participantes?`;
+            `Existem dados preenchidos que serão perdidos ao remover o Participante ${numeroParticipante}. Deseja descartar este participante?`;
     }
 
     modalConfirmarDescarteParticipantes.classList.remove("hidden");
@@ -3531,15 +3645,8 @@ function fecharModalDescarteParticipantes(confirmado) {
 
     modalConfirmarDescarteParticipantes.classList.add("hidden");
 
-    if (confirmado && pendencia) {
-        aplicarQuantidadeParticipantes(pendencia.novaQuantidade);
-        limparErroCampoParticipantes(quantidadeParticipantes);
-    } else if (quantidadeParticipantes) {
-        quantidadeParticipantes.value =
-            quantidadeParticipantesAtual > 0
-                ? String(quantidadeParticipantesAtual)
-                : "";
-        limparErroCampoParticipantes(quantidadeParticipantes);
+    if (confirmado && pendencia && pendencia.bloco) {
+        removerBlocoParticipanteConfirmado(pendencia.bloco);
     }
 
     if (
@@ -3549,102 +3656,30 @@ function fecharModalDescarteParticipantes(confirmado) {
         !elementoRetorno.closest(".hidden")
     ) {
         elementoRetorno.focus();
-    } else if (quantidadeParticipantes) {
-        quantidadeParticipantes.focus();
+    } else if (btnAdicionarParticipante) {
+        btnAdicionarParticipante.focus();
     }
 }
 
-function processarReducaoParticipantes(novaQuantidade) {
-    if (!listaParticipantesAlteracao) {
-        return;
+function solicitarRemocaoParticipante(bloco, elementoAcionador) {
+    if (!listaParticipantesAlteracao || !bloco) {
+        return false;
     }
 
-    const blocosAtuais = Array.from(
-        listaParticipantesAlteracao.querySelectorAll(
-            "[data-participante-bloco]"
-        )
+    const blocosAtuais = listaParticipantesAlteracao.querySelectorAll(
+        "[data-participante-bloco]"
     );
 
-    const indicesComDados = [];
-
-    for (let i = novaQuantidade; i < blocosAtuais.length; i += 1) {
-        if (blocoParticipanteTemDados(blocosAtuais[i])) {
-            indicesComDados.push(i + 1);
-        }
+    if (blocosAtuais.length <= 1) {
+        return false;
     }
 
-    if (indicesComDados.length > 0) {
-        abrirModalDescarteParticipantes(
-            novaQuantidade,
-            indicesComDados
-        );
-        return;
+    if (blocoParticipanteTemDados(bloco)) {
+        abrirModalDescarteParticipantes(bloco, elementoAcionador);
+        return false;
     }
 
-    aplicarQuantidadeParticipantes(novaQuantidade);
-}
-
-function atualizarQuantidadeParticipantesPorEntrada(imediato) {
-    if (!quantidadeParticipantes) {
-        return;
-    }
-
-    clearTimeout(timerReducaoParticipantes);
-
-    const texto = quantidadeParticipantes.value.trim();
-    const analise = avaliarQuantidadeParticipantes(texto);
-
-    if (analise.vazio) {
-        if (imediato) {
-            if (quantidadeParticipantesAtual > 0) {
-                definirErroCampoParticipantes(
-                    quantidadeParticipantes,
-                    "Informe a quantidade total de participantes (mínimo 1)."
-                );
-            } else {
-                limparErroCampoParticipantes(quantidadeParticipantes);
-            }
-        } else {
-            limparErroCampoParticipantes(quantidadeParticipantes);
-        }
-        return;
-    }
-
-    if (!analise.valido) {
-        definirErroCampoParticipantes(
-            quantidadeParticipantes,
-            analise.mensagem
-        );
-        return;
-    }
-
-    limparErroCampoParticipantes(quantidadeParticipantes);
-
-    const novaQuantidade = analise.valor;
-
-    if (novaQuantidade === quantidadeParticipantesAtual) {
-        return;
-    }
-
-    if (novaQuantidade > quantidadeParticipantesAtual) {
-        aplicarQuantidadeParticipantes(novaQuantidade);
-        return;
-    }
-
-    if (imediato) {
-        if (confirmacaoDescartePendente) {
-            return;
-        }
-        processarReducaoParticipantes(novaQuantidade);
-        return;
-    }
-
-    timerReducaoParticipantes = setTimeout(() => {
-        if (confirmacaoDescartePendente) {
-            return;
-        }
-        processarReducaoParticipantes(novaQuantidade);
-    }, 650);
+    return removerBlocoParticipanteConfirmado(bloco);
 }
 
 function processarEntradaNomeParticipante(campo) {
@@ -3894,30 +3929,8 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
 }
 
 function sincronizarQuantidadeParticipantesAntesEnvio() {
-    clearTimeout(timerReducaoParticipantes);
-
     if (confirmacaoDescartePendente) {
         return false;
-    }
-
-    const analiseQuantidade = avaliarQuantidadeParticipantes(
-        quantidadeParticipantes ? quantidadeParticipantes.value : ""
-    );
-
-    if (!analiseQuantidade.valido) {
-        return true;
-    }
-
-    if (analiseQuantidade.valor > quantidadeParticipantesAtual) {
-        aplicarQuantidadeParticipantes(analiseQuantidade.valor);
-        return true;
-    }
-
-    if (analiseQuantidade.valor < quantidadeParticipantesAtual) {
-        processarReducaoParticipantes(analiseQuantidade.valor);
-        if (confirmacaoDescartePendente) {
-            return false;
-        }
     }
 
     return true;
@@ -3942,20 +3955,9 @@ if (valorTotalParticipantes) {
     });
 }
 
-if (quantidadeParticipantes) {
-    quantidadeParticipantes.addEventListener("input", () => {
-        atualizarQuantidadeParticipantesPorEntrada(false);
-    });
-
-    quantidadeParticipantes.addEventListener("change", () => {
-        atualizarQuantidadeParticipantesPorEntrada(true);
-    });
-
-    quantidadeParticipantes.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-            event.preventDefault();
-            atualizarQuantidadeParticipantesPorEntrada(true);
-        }
+if (btnAdicionarParticipante) {
+    btnAdicionarParticipante.addEventListener("click", () => {
+        adicionarParticipanteAlteracao();
     });
 }
 
@@ -3965,7 +3967,6 @@ if (formAlteracaoParticipantes) {
 
         if (
             !campo ||
-            campo === quantidadeParticipantes ||
             campo === valorTotalParticipantes ||
             campo.dataset.campoParticipante === "beneficiario"
         ) {
@@ -3982,7 +3983,6 @@ if (formAlteracaoParticipantes) {
 
         if (
             !campo ||
-            campo === quantidadeParticipantes ||
             campo === valorTotalParticipantes ||
             campo.dataset.campoParticipante === "beneficiario"
         ) {
@@ -3996,6 +3996,18 @@ if (formAlteracaoParticipantes) {
 }
 
 if (listaParticipantesAlteracao) {
+    listaParticipantesAlteracao.addEventListener("click", (event) => {
+        const btnRemover = event.target.closest("[data-remover-participante]");
+        if (!btnRemover) {
+            return;
+        }
+
+        const bloco = btnRemover.closest("[data-participante-bloco]");
+        if (bloco) {
+            solicitarRemocaoParticipante(bloco, btnRemover);
+        }
+    });
+
     listaParticipantesAlteracao.addEventListener("change", (event) => {
         const selectTipo = event.target.closest(
             '[data-campo-participante="tipoParticipante"]'

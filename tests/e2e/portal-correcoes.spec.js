@@ -163,8 +163,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-8");
         await page.locator("#valorTotalParticipantes").fill("15000");
-        await page.locator("#quantidadeParticipantes").fill("2");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        await page.locator("#btnAdicionarParticipante").tap();
         await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(2);
 
         // Clicar em Sair encerra o estado demonstrativo, retorna ao login e limpa dados anteriores
@@ -191,8 +191,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await expect(page.locator("#codigoConcurParticipantes")).toHaveValue("");
         await expect(page.locator("#valorTotalParticipantes")).toHaveValue("");
-        await expect(page.locator("#quantidadeParticipantes")).toHaveValue("");
-        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(0);
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("");
+        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(1);
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
 
         // Garantir que os formulários continuam funcionando perfeitamente no novo acesso
         await page.locator("#btnVoltarIdentificacao").tap();
@@ -573,17 +574,20 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#etapaPreenchimento")).toBeVisible();
 
         await expect(page.locator("#valorTotalParticipantes")).toHaveAttribute("inputmode", "numeric");
-        await expect(page.locator("#quantidadeParticipantes")).toHaveAttribute("inputmode", "numeric");
+        await expect(page.locator("#quantidadeParticipantes")).toHaveCount(0);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-2");
         await page.locator("#valorTotalParticipantes").fill("10000");
         await expect(page.locator("#valorTotalParticipantes")).toHaveValue("R$ 100,00");
 
-        await page.locator("#quantidadeParticipantes").fill("3");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
-
         const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        await expect(blocos).toHaveCount(1);
+        await page.locator("#btnAdicionarParticipante").click();
+        await page.locator("#btnAdicionarParticipante").click();
+
         await expect(blocos).toHaveCount(3);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("3 participantes");
         expect(await obterIdsDuplicados(page)).toEqual([]);
 
         // Rateio automático com soma exata (33,34 + 33,33 + 33,33 = 100,00)
@@ -604,13 +608,13 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             "Selecione primeiro o Tipo de Participante."
         );
 
-        // Preencher Participante 3 (selecionando Tipo antes do Nome) e testar modal de confirmação + focus trap + retorno de foco
+        // Preencher Participante 3 (selecionando Tipo antes do Nome) e testar remoção com modal de confirmação + focus trap + retorno de foco
         await page.locator("#participante-3-tipoParticipante").selectOption("beneficiario");
         await expect(page.locator("#participante-3-beneficiario")).toBeEnabled();
         await page.locator("#participante-3-beneficiario").fill("Marina Souza");
-        await page.locator("#quantidadeParticipantes").focus();
-        await page.locator("#quantidadeParticipantes").fill("2");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        const btnRemoverP3 = blocos.nth(2).locator("[data-remover-participante]");
+        await btnRemoverP3.focus();
+        await btnRemoverP3.click();
 
         const modal = page.locator("#modalConfirmarDescarteParticipantes");
         const btnCancelar = page.locator("#btnCancelarDescarteParticipantes");
@@ -627,18 +631,18 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.keyboard.press("Shift+Tab");
         await expect(btnConfirmarDescarte).toBeFocused();
 
-        // Escape fecha modal, restaura 3 e devolve foco ao campo de quantidade
+        // Escape fecha modal, mantém 3 participantes e devolve foco ao botão Remover
         await page.keyboard.press("Escape");
         await expect(modal).toBeHidden();
-        await expect(page.locator("#quantidadeParticipantes")).toBeFocused();
-        await expect(page.locator("#quantidadeParticipantes")).toHaveValue("3");
+        await expect(btnRemoverP3).toBeFocused();
+        await expect(blocos).toHaveCount(3);
 
-        // Confirmar descarte reduz para 2 e recalcula para R$ 50,00 cada
-        await page.locator("#quantidadeParticipantes").fill("2");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        // Confirmar descarte remove apenas o Participante 3 e recalcula para R$ 50,00 cada
+        await btnRemoverP3.click();
         await expect(modal).toBeVisible();
         await btnConfirmarDescarte.click();
         await expect(blocos).toHaveCount(2);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("2 participantes");
         await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
         await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
 
@@ -676,11 +680,13 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             "Selecione a UF do conselho."
         );
 
+        // Selecionar Tipo de Despesa único em Informações gerais
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+
         // Preencher Participante 1 (Profissional da área de saúde)
         await page.locator("#participante-1-numeroConselho").fill("009876");
         await page.locator("#participante-1-estadoConselho").selectOption("RJ");
         await page.locator("#participante-1-uf").selectOption("RJ");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
 
         // Preencher Participante 2 (selecionar Empresa/Cliente primeiro e depois Nome + CNPJ alfanumérico)
         const cnpjEmpresa = calcularCnpjAlfanumericoValido("98XYZ1230001");
@@ -689,7 +695,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-2-beneficiario").fill("Clínica Alpha 24h Ltda");
         await page.locator("#participante-2-cnpj").fill(cnpjEmpresa);
         await page.locator("#participante-2-uf").selectOption("SP");
-        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
 
         await page.locator("#justificativaParticipantes").fill("Inclusão de instituição coparticipante");
 
@@ -697,6 +702,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#btnRevisarSolicitacao").click();
         await expect(page.locator("#etapaRevisao")).toBeVisible();
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("KNK7YI-2");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Tipo de Despesa");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Aulas, Palestras e Consultorias");
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("João da Costa");
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Profissional da área de saúde");
         await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Clínica Alpha 24h Ltda");
@@ -736,7 +743,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "empresa",
             uf: "SP",
             valor: 5000,
-            tipoDespesa: "educacao_continuada",
+            tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
         });
         expect(requisicoesPost).toEqual([]);
@@ -902,14 +909,12 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-5");
         await page.locator("#valorTotalParticipantes").fill("5000");
-        await page.locator("#quantidadeParticipantes").fill("1");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
         await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
         await page.locator("#participante-1-beneficiario").fill("Carlos Lima");
         await page.locator("#participante-1-numeroConselho").fill("12345");
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
         await page.locator("#justificativaParticipantes").fill("Nova solicitação após conclusão");
 
         await page.locator("#btnRevisarSolicitacao").tap();
@@ -930,7 +935,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#solicitante")).toHaveValue("demo@example.invalid");
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await expect(page.locator("#codigoConcurParticipantes")).toHaveValue("");
-        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(0);
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("");
+        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(1);
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
 
         expect(requisicoesNaoGet).toEqual([]);
         expect(errosPagina).toEqual([]);
@@ -1075,8 +1082,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-7");
         await page.locator("#valorTotalParticipantes").fill("10000");
-        await page.locator("#quantidadeParticipantes").fill("2");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("educacao_continuada");
+        await page.locator("#btnAdicionarParticipante").tap();
 
         const nomeP1 = page.locator("#participante-1-beneficiario");
         const tipoP1 = page.locator("#participante-1-tipoParticipante");
@@ -1099,7 +1106,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         const cnpjValido = calcularCnpjAlfanumericoValido("12ABC3450001");
         await page.locator("#participante-1-cnpj").fill(cnpjValido);
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("educacao_continuada");
 
         // Participante 2: Profissional da área de saúde com MAIÚSCULAS e acento
         const nomeP2 = page.locator("#participante-2-beneficiario");
@@ -1108,7 +1114,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-2-numeroConselho").fill("654321");
         await page.locator("#participante-2-estadoConselho").selectOption("RJ");
         await page.locator("#participante-2-uf").selectOption("RJ");
-        await page.locator("#participante-2-tipoDespesa").selectOption("aulas_palestras_consultorias");
         await page.locator("#justificativaParticipantes").fill("Validação de nomes e normalização");
 
         await page.locator("#btnRevisarSolicitacao").tap();
@@ -1153,8 +1158,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-9");
         await page.locator("#valorTotalParticipantes").fill("15000");
-        await page.locator("#quantidadeParticipantes").fill("3");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
 
         const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
         await expect(blocos).toHaveCount(3);
@@ -1229,9 +1235,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-1-numeroConselho").fill("123456");
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
 
-        // Trocar Participante 1 para Empresa/Cliente: mantém nome, oculta Conselho preservando valores, exibe CNPJ e preserva UF/Despesa
+        // Trocar Participante 1 para Empresa/Cliente: mantém nome, oculta Conselho preservando valores, exibe CNPJ e preserva UF/Despesa geral
         await tipoP1.selectOption("empresa");
         await expect(nomeP1).toBeEnabled();
         await expect(nomeP1).toHaveValue("João da Costa");
@@ -1240,7 +1245,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#participante-1-numeroConselho")).toHaveValue("123456");
         await expect(page.locator("#participante-1-estadoConselho")).toHaveValue("SP");
         await expect(page.locator("#participante-1-uf")).toHaveValue("SP");
-        await expect(page.locator("#participante-1-tipoDespesa")).toHaveValue("aulas_palestras_consultorias");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("aulas_palestras_consultorias");
 
         // Digitar razão social com números e símbolos empresariais permitidos
         await nomeP1.fill("Clínica Alpha 24h Ltda");
@@ -1270,7 +1275,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-2-numeroConselho").fill("654321");
         await page.locator("#participante-2-estadoConselho").selectOption("RJ");
         await page.locator("#participante-2-uf").selectOption("RJ");
-        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
 
         // Participante 3: Empresa/Cliente com & e maiúsculas
         await page.locator("#participante-3-tipoParticipante").selectOption("empresa");
@@ -1279,7 +1283,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         const cnpjP3 = calcularCnpjAlfanumericoValido("99DEF6780001");
         await page.locator("#participante-3-cnpj").fill(cnpjP3);
         await page.locator("#participante-3-uf").selectOption("MG");
-        await page.locator("#participante-3-tipoDespesa").selectOption("refeicoes");
 
         await page.locator("#justificativaParticipantes").fill("Validação da nova ordem Tipo antes de Nome em múltiplos participantes");
 
@@ -1503,8 +1506,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-4");
         await page.locator("#valorTotalParticipantes").fill("20000");
-        await page.locator("#quantidadeParticipantes").fill("2");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#btnAdicionarParticipante").tap();
         await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(2);
         expect(await obterIdsDuplicados(page)).toEqual([]);
 
@@ -1515,7 +1517,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         const idsAjudaParticipantes = [
             "btnAjuda-codigoConcurParticipantes",
             "btnAjuda-valorTotalParticipantes",
-            "btnAjuda-quantidadeParticipantes",
+            "btnAjuda-tipoDespesaParticipantes",
             "btnAjuda-justificativaParticipantes",
             "btnAjuda-participante-1-tipoParticipante",
             "btnAjuda-participante-1-beneficiario",
@@ -1523,7 +1525,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             "btnAjuda-participante-1-estadoConselho",
             "btnAjuda-participante-1-uf",
             "btnAjuda-participante-1-valor",
-            "btnAjuda-participante-1-tipoDespesa",
             "btnAjuda-participante-2-cnpj"
         ];
 
@@ -1712,8 +1713,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-6");
         await page.locator("#valorTotalParticipantes").fill("30000");
-        await page.locator("#quantidadeParticipantes").fill("3");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
 
         // Participante 1: Profissional da área de saúde (BA + 0025846 -> BA0025846)
         await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
@@ -1721,7 +1723,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-1-numeroConselho").fill("0025846");
         await page.locator("#participante-1-estadoConselho").selectOption("BA");
         await page.locator("#participante-1-uf").selectOption("BA");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
 
         // Participante 2: Profissional da área de saúde (SP + 12345 -> SP12345 sem zeros extras)
         await page.locator("#participante-2-tipoParticipante").selectOption("beneficiario");
@@ -1729,7 +1730,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-2-numeroConselho").fill("12345");
         await page.locator("#participante-2-estadoConselho").selectOption("SP");
         await page.locator("#participante-2-uf").selectOption("SP");
-        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
 
         // Participante 3: Empresa/Cliente (sem campos de Conselho)
         const cnpjEmpresa = calcularCnpjAlfanumericoValido("45XYZ8900001");
@@ -1737,7 +1737,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-3-beneficiario").fill("Instituto Saúde & Vida Ltda");
         await page.locator("#participante-3-cnpj").fill(cnpjEmpresa);
         await page.locator("#participante-3-uf").selectOption("MG");
-        await page.locator("#participante-3-tipoDespesa").selectOption("refeicoes");
 
         await page.locator("#justificativaParticipantes").fill("Padronização do formato corporativo de conselho");
 
@@ -1783,7 +1782,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "beneficiario",
             uf: "SP",
             valor: 10000,
-            tipoDespesa: "educacao_continuada",
+            tipoDespesa: "aulas_palestras_consultorias",
             numeroConselho: "12345",
             estadoConselho: "SP",
             conselhoFormatado: "SP12345"
@@ -1795,7 +1794,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "empresa",
             uf: "MG",
             valor: 10000,
-            tipoDespesa: "refeicoes",
+            tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
         });
         expect("numeroConselho" in payloadParticipantes.participantes[2]).toBe(false);
@@ -1892,8 +1891,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-10");
         await page.locator("#valorTotalParticipantes").fill("10000");
-        await page.locator("#quantidadeParticipantes").fill("1");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("hospedagens");
 
         await expect(page.locator('[data-campo-participante="data"], [data-label-para="data"]')).toHaveCount(0);
 
@@ -1902,7 +1900,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-1-numeroConselho").fill("004321");
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("hospedagens");
         await page.locator("#justificativaParticipantes").fill("Participante sem campo de data editável");
 
         await page.locator("#btnRevisarSolicitacao").tap();
@@ -2290,8 +2287,10 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-21");
         await page.locator("#valorTotalParticipantes").fill("20000");
-        await page.locator("#quantidadeParticipantes").fill("5");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        for (let i = 0; i < 4; i += 1) {
+            await page.locator("#btnAdicionarParticipante").tap();
+        }
 
         const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
         await expect(blocos).toHaveCount(5);
@@ -2312,7 +2311,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-1-numeroConselho").fill("123"); // inválido (menor que 5 dígitos)
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
 
         // Provocar erro em Conselho de P1 e alternar para Colaborador Libbs
         await page.locator("#btnRevisarSolicitacao").tap();
@@ -2352,7 +2350,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-2-beneficiario").fill("Clínica Horizonte 24h & Vida");
         await page.locator("#participante-2-cnpj").fill(cnpjEmpresa);
         await page.locator("#participante-2-uf").selectOption("RJ");
-        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
 
         // T03: Participante 3 -> Colaborador Libbs (somente letras, acentos e espaços; sem conselho e sem CNPJ)
         await page.locator("#participante-3-tipoParticipante").selectOption("colaborador_libbs");
@@ -2361,7 +2358,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-3-beneficiario").fill("Rafael123!@# Andrade");
         await expect(page.locator("#participante-3-beneficiario")).toHaveValue("Rafael Andrade");
         await page.locator("#participante-3-uf").selectOption("SP");
-        await page.locator("#participante-3-tipoDespesa").selectOption("refeicoes");
 
         // T04: Participante 4 -> Convidado de Negócio (somente letras, acentos e espaços; sem conselho e sem CNPJ)
         await page.locator("#participante-4-tipoParticipante").selectOption("convidado_negocio");
@@ -2370,13 +2366,11 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-4-beneficiario").fill("Beatriz99!@# Nogueira");
         await expect(page.locator("#participante-4-beneficiario")).toHaveValue("Beatriz Nogueira");
         await page.locator("#participante-4-uf").selectOption("MG");
-        await page.locator("#participante-4-tipoDespesa").selectOption("hospedagens");
 
         // T08: Preencher Participante 5 (Colaborador Libbs) e testar remoção com confirmação preservando os 4 restantes
         await page.locator("#participante-5-tipoParticipante").selectOption("colaborador_libbs");
         await page.locator("#participante-5-beneficiario").fill("Teste Descartar");
-        await page.locator("#quantidadeParticipantes").fill("4");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await blocos.nth(4).locator("[data-remover-participante]").tap();
         await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeVisible();
         await page.locator("#btnConfirmarDescarteParticipantes").click();
         await expect(blocos).toHaveCount(4);
@@ -2458,7 +2452,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "empresa",
             uf: "RJ",
             valor: 5000,
-            tipoDespesa: "educacao_continuada",
+            tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
         });
 
@@ -2468,7 +2462,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "colaborador_libbs",
             uf: "SP",
             valor: 5000,
-            tipoDespesa: "refeicoes"
+            tipoDespesa: "aulas_palestras_consultorias"
         });
         expect("numeroConselho" in payload.participantes[2]).toBe(false);
         expect("estadoConselho" in payload.participantes[2]).toBe(false);
@@ -2481,7 +2475,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             tipoParticipante: "convidado_negocio",
             uf: "MG",
             valor: 5000,
-            tipoDespesa: "hospedagens"
+            tipoDespesa: "aulas_palestras_consultorias"
         });
         expect("numeroConselho" in payload.participantes[3]).toBe(false);
         expect("estadoConselho" in payload.participantes[3]).toBe(false);
@@ -2586,8 +2580,10 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-23");
         await page.locator("#valorTotalParticipantes").fill("10000");
-        await page.locator("#quantidadeParticipantes").fill("4");
-        await page.locator("#quantidadeParticipantes").dispatchEvent("change");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        for (let i = 0; i < 3; i += 1) {
+            await page.locator("#btnAdicionarParticipante").tap();
+        }
 
         for (const indice of [1, 2, 3, 4]) {
             await expect(page.locator(`#participante-${indice}-valor`)).toHaveValue("R$ 25,00");
@@ -2599,24 +2595,20 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#participante-1-numeroConselho").fill("0011223");
         await page.locator("#participante-1-estadoConselho").selectOption("SP");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#participante-1-tipoDespesa").selectOption("aulas_palestras_consultorias");
 
         const cnpjValido = calcularCnpjAlfanumericoValido("12ABC3450001");
         await page.locator("#participante-2-tipoParticipante").selectOption("empresa");
         await page.locator("#participante-2-beneficiario").fill("Empresa Parceira 24h");
         await page.locator("#participante-2-cnpj").fill(cnpjValido);
         await page.locator("#participante-2-uf").selectOption("RJ");
-        await page.locator("#participante-2-tipoDespesa").selectOption("educacao_continuada");
 
         await page.locator("#participante-3-tipoParticipante").selectOption("colaborador_libbs");
         await page.locator("#participante-3-beneficiario").fill("Lucas Ferreira");
         await page.locator("#participante-3-uf").selectOption("SP");
-        await page.locator("#participante-3-tipoDespesa").selectOption("refeicoes");
 
         await page.locator("#participante-4-tipoParticipante").selectOption("convidado_negocio");
         await page.locator("#participante-4-beneficiario").fill("Patricia Duarte");
         await page.locator("#participante-4-uf").selectOption("MG");
-        await page.locator("#participante-4-tipoDespesa").selectOption("hospedagens");
 
         await page.locator("#justificativaParticipantes").fill("Validação de classificação interna sem impacto externo");
 
@@ -2654,6 +2646,223 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         }
 
         expect(payload.participantes.map((p) => p.valor)).toEqual([2500, 2500, 2500, 2500]);
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
+
+    test("Etapa 3.1A: Informações gerais com Tipo de Despesa único, adição/remoção direta de cartões, proteção do último cartão, renumeração, Revisão, JSON e responsividade", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        const dataSolicitacao = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacao).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // T16: Correção de informações permanece inalterada (inclusive tipoDespesa próprio por linha)
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator("#listaCorrecoesInformacoes .campo-correcao[value='tipoDespesa']")).toHaveCount(1);
+        await page.locator("#btnVoltarIdentificacao").tap();
+
+        // Entrar em Alteração de participantes
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+
+        // T01 & T03: Estado inicial sem #quantidadeParticipantes, 1 cartão vazio e apenas 1 seletor de Tipo de Despesa em Informações gerais
+        await expect(page.locator("#quantidadeParticipantes")).toHaveCount(0);
+        await expect(page.locator('#formAlteracaoParticipantes [data-campo-participante="tipoDespesa"]')).toHaveCount(0);
+        await expect(page.locator("#tipoDespesaParticipantes")).toBeVisible();
+        await expect(page.locator("#tipoDespesaParticipantes option")).toHaveCount(9);
+
+        const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        await expect(blocos).toHaveCount(1);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
+        await expect(page.locator("#participante-1-beneficiario")).toBeDisabled();
+
+        // T06: Não permite remover o último cartão restante
+        const btnRemoverUnico = blocos.first().locator("[data-remover-participante]");
+        await expect(btnRemoverUnico).toBeDisabled();
+        await expect(btnRemoverUnico).toHaveAttribute("aria-disabled", "true");
+        const boxBtnAdicionar = await page.locator("#btnAdicionarParticipante").boundingBox();
+        const boxBtnRemover = await btnRemoverUnico.boundingBox();
+        expect(boxBtnAdicionar.height).toBeGreaterThanOrEqual(48);
+        expect(boxBtnRemover.height).toBeGreaterThanOrEqual(44);
+
+        // T12: Tipo de Despesa geral obrigatório bloqueia Revisão se não selecionado
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-31");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+        await page.locator("#participante-1-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-1-beneficiario").fill("Carla Mendes");
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#justificativaParticipantes").fill("Ajuste de participantes etapa 3.1A");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("Selecione o tipo de despesa.");
+        await expect(page.locator("#tipoDespesaParticipantes")).toBeFocused();
+
+        // Selecionar Tipo de Despesa geral limpa o erro imediatamente
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "false");
+        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("");
+
+        // T02 & T04: Adicionar cartões cria novos cartões vazios sem copiar dados e mantém Tipo de Despesa geral
+        await page.locator("#btnAdicionarParticipante").tap();
+        await expect(blocos).toHaveCount(2);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("2 participantes");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("refeicoes");
+        await expect(page.locator("#participante-1-beneficiario")).toHaveValue("Carla Mendes");
+        await expect(page.locator("#participante-2-tipoParticipante")).toHaveValue("");
+        await expect(page.locator("#participante-2-beneficiario")).toBeDisabled();
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+
+        // Adicionar 3º cartão, preencher Participante 2 e Participante 3, depois testar remoção de cartão vazio e cartão preenchido do meio
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
+        await expect(blocos).toHaveCount(4);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("4 participantes");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 25,00");
+
+        // Cartão 4 está vazio: remover deve excluir imediatamente sem modal
+        await blocos.nth(3).locator("[data-remover-participante]").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeHidden();
+        await expect(blocos).toHaveCount(3);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("3 participantes");
+        expect(await obterIdsDuplicados(page)).toEqual([]);
+
+        // Preencher Participante 2 (que será removido) e Participante 3 (que passará a ser o 2)
+        await page.locator("#participante-2-tipoParticipante").selectOption("convidado_negocio");
+        await page.locator("#participante-2-beneficiario").fill("Remover Este");
+        await page.locator("#participante-2-uf").selectOption("MG");
+
+        await page.locator("#participante-3-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-3-beneficiario").fill("Dr. Roberto Alves");
+        await page.locator("#participante-3-numeroConselho").fill("0077889");
+        await page.locator("#participante-3-estadoConselho").selectOption("RJ");
+        await page.locator("#participante-3-uf").selectOption("RJ");
+
+        // T05 & T07: Remover Participante 2 preenchido -> cancelar preserva todos os 3
+        await blocos.nth(1).locator("[data-remover-participante]").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeVisible();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toContainText("Participante 2");
+        await page.locator("#btnCancelarDescarteParticipantes").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeHidden();
+        await expect(blocos).toHaveCount(3);
+        await expect(page.locator("#participante-2-beneficiario")).toHaveValue("Remover Este");
+
+        // Confirmar remoção do Participante 2 -> exclui apenas ele, preserva 1 e antigo 3 renumerado para 2, recalcula rateio e IDs únicos
+        await blocos.nth(1).locator("[data-remover-participante]").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeVisible();
+        await page.locator("#btnConfirmarDescarteParticipantes").tap();
+        await expect(blocos).toHaveCount(2);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("2 participantes");
+        expect(await obterIdsDuplicados(page)).toEqual([]);
+
+        await expect(page.locator("#participante-1-beneficiario")).toHaveValue("Carla Mendes");
+        await expect(page.locator("#participante-2-tipoParticipante")).toHaveValue("beneficiario");
+        await expect(page.locator("#participante-2-beneficiario")).toHaveValue("Dr Roberto Alves");
+        await expect(page.locator("#participante-2-numeroConselho")).toHaveValue("0077889");
+        await expect(page.locator("#participante-2-estadoConselho")).toHaveValue("RJ");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("refeicoes");
+
+        // Responsividade iPad retrato, iPad paisagem e mobile sem rolagem horizontal
+        for (const vp of [
+            { width: 768, height: 1024 },
+            { width: 1024, height: 768 },
+            { width: 390, height: 844 }
+        ]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+        }
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // T13 & T14: Revisão exibe Tipo de Despesa uma única vez no resumo geral, não dentro de cada participante
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        const resumo = page.locator("#conteudoRevisaoSolicitacao");
+        const artigosParticipantes = resumo.locator("article");
+        await expect(artigosParticipantes).toHaveCount(2);
+        await expect(resumo).toContainText("Tipo de Despesa");
+        await expect(resumo).toContainText("Refeições");
+        await expect(artigosParticipantes.nth(0)).not.toContainText("Tipo de Despesa");
+        await expect(artigosParticipantes.nth(1)).not.toContainText("Tipo de Despesa");
+        await expect(artigosParticipantes.nth(1)).toContainText("RJ0077889");
+
+        // T15: JSON mantém contrato exato sem novas propriedades na raiz e com tipoDespesa replicado nos participantes
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(Object.keys(payload).sort()).toEqual([
+            "codigoConcur",
+            "dataSolicitacao",
+            "justificativa",
+            "participantes",
+            "quantidadeParticipantes",
+            "solicitante",
+            "tipoAlteracao",
+            "valorTotal"
+        ]);
+        expect("tipoDespesa" in payload).toBe(false);
+        expect(payload).toMatchObject({
+            solicitante: "demo@example.invalid",
+            dataSolicitacao,
+            tipoAlteracao: "alteracao_participantes",
+            codigoConcur: "KNK7YI-31",
+            valorTotal: 10000,
+            quantidadeParticipantes: 2,
+            justificativa: "Ajuste de participantes etapa 3.1A"
+        });
+        expect(payload.participantes).toEqual([
+            {
+                numero: 1,
+                nomeBeneficiario: "carla mendes",
+                tipoParticipante: "colaborador_libbs",
+                uf: "SP",
+                valor: 5000,
+                tipoDespesa: "refeicoes"
+            },
+            {
+                numero: 2,
+                nomeBeneficiario: "dr roberto alves",
+                tipoParticipante: "beneficiario",
+                uf: "RJ",
+                valor: 5000,
+                tipoDespesa: "refeicoes",
+                numeroConselho: "0077889",
+                estadoConselho: "RJ",
+                conselhoFormatado: "RJ0077889"
+            }
+        ]);
+
+        expect(requisicoesNaoGet).toEqual([]);
         expect(errosPagina).toEqual([]);
         await context.close();
     });

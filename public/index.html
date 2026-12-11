@@ -1642,148 +1642,204 @@
                         <span>ALTERAÇÃO DE PARTICIPANTES</span>
                     </div>
                     <p class="m-0 mt-[5px] text-[14px] leading-[1.5] text-[#475569]">
-                        Informe o código do lançamento e a quantidade total final de participantes para montar a composição completa após a alteração.
+                        Informe os dados gerais do lançamento e adicione os cartões individuais para montar a composição completa após a alteração.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12 md:gap-[20px]">
+                <div class="flex flex-col gap-[22px]">
 
-                    <!-- Código CONCUR do lançamento -->
-                    <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
-                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
-                            <label
-                                for="codigoConcurParticipantes"
-                                class="portal-label mb-0"
-                            >
-                                Código CONCUR do lançamento
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
-                            <button
-                                type="button"
-                                id="btnAjuda-codigoConcurParticipantes"
-                                class="portal-help-trigger"
-                                data-ajuda-botao
-                                data-ajuda-chave="codigoConcurLancamento"
-                                aria-label="Ajuda rápida: Código CONCUR do lançamento"
-                                aria-expanded="false"
-                                aria-controls="popoverAjudaCampo"
-                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
-                        </div>
+                    <!-- A. INFORMAÇÕES GERAIS -->
+                    <div class="rounded-[12px] border-[1px] border-solid border-[#dbe3ef] bg-[#f8fafc] p-[16px] md:p-[20px]">
+                        <h3 class="m-0 mb-[14px] text-[13px] leading-[1.35] font-bold tracking-[0.04em] text-[#334155] uppercase">
+                            Informações gerais
+                        </h3>
 
-                        <input
-                            type="text"
-                            class="peer portal-input"
-                            id="codigoConcurParticipantes"
-                            placeholder="Ex.: KNK7YI-1"
-                        >
+                        <div class="grid grid-cols-1 gap-[18px] md:grid-cols-12 md:gap-[20px]">
 
-                        <div
-                            id="erro-codigoConcurParticipantes"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
+                            <!-- Código CONCUR do lançamento -->
+                            <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
+                                <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                    <label
+                                        for="codigoConcurParticipantes"
+                                        class="portal-label mb-0"
+                                    >
+                                        Código CONCUR do lançamento
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
+                                    <button
+                                        type="button"
+                                        id="btnAjuda-codigoConcurParticipantes"
+                                        class="portal-help-trigger"
+                                        data-ajuda-botao
+                                        data-ajuda-chave="codigoConcurLancamento"
+                                        aria-label="Ajuda rápida: Código CONCUR do lançamento"
+                                        aria-expanded="false"
+                                        aria-controls="popoverAjudaCampo"
+                                    ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                </div>
 
-                        <div class="portal-help">
-                            Informe apenas o código do lançamento (sem identificador individual da linha).
-                        </div>
-                    </div>
-
-                    <!-- Valor Total do Lançamento -->
-                    <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
-                        <div class="mb-[6px] flex min-h-[26px] flex-wrap items-center justify-between gap-[6px]">
-                            <div class="flex min-w-0 items-center gap-[4px]">
-                                <label
-                                    for="valorTotalParticipantes"
-                                    class="portal-label mb-0"
+                                <input
+                                    type="text"
+                                    class="peer portal-input"
+                                    id="codigoConcurParticipantes"
+                                    placeholder="Ex.: KNK7YI-1"
                                 >
-                                    Valor Total do Lançamento
-                                    <span class="text-[#dc3545]">*</span>
-                                </label>
-                                <button
-                                    type="button"
-                                    id="btnAjuda-valorTotalParticipantes"
-                                    class="portal-help-trigger"
-                                    data-ajuda-botao
-                                    data-ajuda-chave="valorTotalLancamento"
-                                    aria-label="Ajuda rápida: Valor Total do Lançamento"
-                                    aria-expanded="false"
-                                    aria-controls="popoverAjudaCampo"
-                                ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+
+                                <div
+                                    id="erro-codigoConcurParticipantes"
+                                    class="invalid-feedback portal-feedback"
+                                    aria-live="polite"
+                                ></div>
+
+                                <div class="portal-help">
+                                    Informe apenas o código do lançamento (sem identificador individual da linha).
+                                </div>
                             </div>
-                            <span class="text-[11.5px] font-semibold text-[#163bd7]">
-                                Rateio automático
-                            </span>
-                        </div>
 
-                        <input
-                            type="text"
-                            inputmode="numeric"
-                            class="peer portal-input portal-input-destaque"
-                            id="valorTotalParticipantes"
-                            placeholder="R$ 0,00"
-                        >
+                            <!-- Valor Total do Lançamento -->
+                            <div class="w-full min-w-0 md:col-span-6 lg:col-span-4">
+                                <div class="mb-[6px] flex min-h-[26px] flex-wrap items-center justify-between gap-[6px]">
+                                    <div class="flex min-w-0 items-center gap-[4px]">
+                                        <label
+                                            for="valorTotalParticipantes"
+                                            class="portal-label mb-0"
+                                        >
+                                            Valor Total do Lançamento
+                                            <span class="text-[#dc3545]">*</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="btnAjuda-valorTotalParticipantes"
+                                            class="portal-help-trigger"
+                                            data-ajuda-botao
+                                            data-ajuda-chave="valorTotalLancamento"
+                                            aria-label="Ajuda rápida: Valor Total do Lançamento"
+                                            aria-expanded="false"
+                                            aria-controls="popoverAjudaCampo"
+                                        ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                    </div>
+                                    <span class="text-[11.5px] font-semibold text-[#163bd7]">
+                                        Rateio automático
+                                    </span>
+                                </div>
 
-                        <div
-                            id="erro-valorTotalParticipantes"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
+                                <input
+                                    type="text"
+                                    inputmode="numeric"
+                                    class="peer portal-input portal-input-destaque"
+                                    id="valorTotalParticipantes"
+                                    placeholder="R$ 0,00"
+                                >
 
-                        <div class="portal-help">
-                            Dividido automaticamente em partes iguais entre os participantes.
+                                <div
+                                    id="erro-valorTotalParticipantes"
+                                    class="invalid-feedback portal-feedback"
+                                    aria-live="polite"
+                                ></div>
+
+                                <div class="portal-help">
+                                    Dividido automaticamente em partes iguais entre os participantes.
+                                </div>
+                            </div>
+
+                            <!-- Tipo de Despesa único -->
+                            <div class="w-full min-w-0 md:col-span-12 lg:col-span-4">
+                                <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                                    <label
+                                        for="tipoDespesaParticipantes"
+                                        class="portal-label mb-0"
+                                    >
+                                        Tipo de Despesa
+                                        <span class="text-[#dc3545]">*</span>
+                                    </label>
+                                    <button
+                                        type="button"
+                                        id="btnAjuda-tipoDespesaParticipantes"
+                                        class="portal-help-trigger"
+                                        data-ajuda-botao
+                                        data-ajuda-chave="tipoDespesa"
+                                        aria-label="Ajuda rápida: Tipo de Despesa"
+                                        aria-expanded="false"
+                                        aria-controls="popoverAjudaCampo"
+                                    ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                                </div>
+
+                                <select
+                                    id="tipoDespesaParticipantes"
+                                    class="peer portal-select"
+                                >
+                                    <option value="">Selecione o tipo de despesa</option>
+                                    <option value="aulas_palestras_consultorias">Aulas, Palestras e Consultorias</option>
+                                    <option value="brindes">Brindes</option>
+                                    <option value="educacao_continuada">Educação Continuada</option>
+                                    <option value="hospedagens">Hospedagens</option>
+                                    <option value="inscricoes_eventos">Inscrições em Eventos</option>
+                                    <option value="refeicoes">Refeições</option>
+                                    <option value="transportes_passagens">Transportes / Passagens</option>
+                                    <option value="brindes_presentes">Brindes / Presentes</option>
+                                </select>
+
+                                <div
+                                    id="erro-tipoDespesaParticipantes"
+                                    class="invalid-feedback portal-feedback"
+                                    aria-live="polite"
+                                ></div>
+
+                                <div class="portal-help">
+                                    Aplicável a todos os participantes desta solicitação.
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
-                    <!-- Quantidade total de participantes -->
-                    <div class="w-full min-w-0 md:col-span-12 lg:col-span-4">
-                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
-                            <label
-                                for="quantidadeParticipantes"
-                                class="portal-label mb-0"
+                    <!-- B. PARTICIPANTES -->
+                    <div class="flex flex-col gap-[16px]">
+                        <div class="flex flex-wrap items-center justify-between gap-[10px]">
+                            <h3 class="m-0 text-[13px] leading-[1.35] font-bold tracking-[0.04em] text-[#334155] uppercase">
+                                Participantes
+                            </h3>
+                            <div
+                                id="contadorParticipantesAlteracao"
+                                class="inline-flex items-center rounded-[8px] border-[1px] border-solid border-[#c7d6ff] bg-[#eef3ff] px-[12px] py-[6px] text-[13px] font-bold text-[#163bd7] tabular-nums"
+                                aria-live="polite"
                             >
-                                Quantidade total de participantes
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
+                                1 participante
+                            </div>
+                        </div>
+
+                        <!-- Lista dinâmica de participantes -->
+                        <div
+                            id="listaParticipantesAlteracao"
+                            class="flex w-full min-w-0 flex-col gap-[18px]"
+                        ></div>
+
+                        <div>
                             <button
                                 type="button"
-                                id="btnAjuda-quantidadeParticipantes"
-                                class="portal-help-trigger"
-                                data-ajuda-botao
-                                data-ajuda-chave="quantidadeParticipantes"
-                                aria-label="Ajuda rápida: Quantidade total de participantes"
-                                aria-expanded="false"
-                                aria-controls="popoverAjudaCampo"
-                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
-                        </div>
-
-                        <input
-                            type="text"
-                            inputmode="numeric"
-                            maxlength="2"
-                            class="peer portal-input tabular-nums"
-                            id="quantidadeParticipantes"
-                            placeholder="Ex.: 2"
-                        >
-
-                        <div
-                            id="erro-quantidadeParticipantes"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
-
-                        <div class="portal-help">
-                            Composição final completa após a alteração (mínimo 1).
+                                id="btnAdicionarParticipante"
+                                class="portal-btn-secondary w-full sm:w-auto"
+                            >
+                                <svg
+                                    class="h-[18px] w-[18px] shrink-0 text-[#00a824]"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.25"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 5v14" />
+                                    <path d="M5 12h14" />
+                                </svg>
+                                <span>Adicionar participante</span>
+                            </button>
                         </div>
                     </div>
-
-                    <!-- Lista dinâmica de participantes -->
-                    <div
-                        id="listaParticipantesAlteracao"
-                        class="hidden [&.hidden]:hidden flex w-full min-w-0 flex-col gap-[18px] md:col-span-12"
-                    ></div>
 
                     <!-- Justificativa da alteração -->
-                    <div class="w-full min-w-0 md:col-span-12">
+                    <div class="w-full min-w-0">
                         <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
                             <label
                                 for="justificativaParticipantes"
@@ -1846,9 +1902,19 @@
                             aria-live="polite"
                         ></span>
                     </div>
-                    <span class="text-[12.5px] font-medium text-[#475569]">
-                        Composição final do lançamento
-                    </span>
+                    <div class="flex flex-wrap items-center gap-[10px]">
+                        <span class="text-[12.5px] font-medium text-[#475569]">
+                            Composição final do lançamento
+                        </span>
+                        <button
+                            type="button"
+                            data-remover-participante
+                            class="inline-flex min-h-[44px] cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] border-[1px] border-solid border-[#dc2626] bg-[#ffffff] px-[14px] py-[8px] text-center text-[13.5px] leading-[1.35] font-semibold text-[#dc2626] select-none touch-manipulation transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out hover:border-[#dc2626] hover:bg-[#dc2626] hover:text-[#ffffff] focus:shadow-[0_0_0_3px_rgba(220,38,38,0.18)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]/50 active:border-[#b91c1c] active:bg-[#b91c1c] active:text-[#ffffff] disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-[#cbd5e1] disabled:bg-[#f8fafc] disabled:text-[#94a3b8] disabled:opacity-70"
+                            aria-label="Remover Participante 1"
+                        >
+                            Remover
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 gap-[16px] md:grid-cols-2 md:gap-[18px]">
@@ -2199,50 +2265,6 @@
 
                         <div
                             data-feedback-para="valor"
-                            class="invalid-feedback portal-feedback"
-                            aria-live="polite"
-                        ></div>
-                    </div>
-
-                    <!-- Tipo de Despesa -->
-                    <div class="w-full min-w-0">
-                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
-                            <label
-                                data-label-para="tipoDespesa"
-                                class="portal-label mb-0"
-                            >
-                                Tipo de Despesa
-                                <span class="text-[#dc3545]">*</span>
-                            </label>
-                            <button
-                                type="button"
-                                class="portal-help-trigger"
-                                data-ajuda-botao
-                                data-ajuda-botao-para="tipoDespesa"
-                                data-ajuda-chave="tipoDespesa"
-                                aria-label="Ajuda rápida: Tipo de Despesa"
-                                aria-expanded="false"
-                                aria-controls="popoverAjudaCampo"
-                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
-                        </div>
-
-                        <select
-                            data-campo-participante="tipoDespesa"
-                            class="peer portal-select"
-                        >
-                            <option value="">Selecione o tipo de despesa</option>
-                            <option value="aulas_palestras_consultorias">Aulas, Palestras e Consultorias</option>
-                            <option value="brindes">Brindes</option>
-                            <option value="educacao_continuada">Educação Continuada</option>
-                            <option value="hospedagens">Hospedagens</option>
-                            <option value="inscricoes_eventos">Inscrições em Eventos</option>
-                            <option value="refeicoes">Refeições</option>
-                            <option value="transportes_passagens">Transportes / Passagens</option>
-                            <option value="brindes_presentes">Brindes / Presentes</option>
-                        </select>
-
-                        <div
-                            data-feedback-para="tipoDespesa"
                             class="invalid-feedback portal-feedback"
                             aria-live="polite"
                         ></div>

@@ -1454,8 +1454,8 @@ function validarAlteracaoParticipantes() {
     const campoValorTotal = document.getElementById(
         "valorTotalParticipantes"
     );
-    const campoQuantidade = document.getElementById(
-        "quantidadeParticipantes"
+    const campoTipoDespesaGeral = document.getElementById(
+        "tipoDespesaParticipantes"
     );
     const listaParticipantes = document.getElementById(
         "listaParticipantesAlteracao"
@@ -1542,13 +1542,23 @@ function validarAlteracaoParticipantes() {
         campoValorTotal.dataset.centavos = String(resultadoValorTotal.centavos);
     }
 
-    // 3. Quantidade total de participantes (> 0 e correspondente aos blocos)
-    limparEstadoCampo(campoQuantidade);
+    // 3. Tipo de Despesa único nas Informações Gerais (obrigatório)
+    limparEstadoCampo(campoTipoDespesaGeral);
 
-    const resultadoQuantidade = avaliarQuantidadeParticipantes(
-        campoQuantidade ? campoQuantidade.value : ""
+    const resultadoTipoDespesaGeral = avaliarNovoTipoDespesa(
+        campoTipoDespesaGeral ? campoTipoDespesaGeral.value : "",
+        "Selecione o tipo de despesa."
     );
 
+    if (!resultadoTipoDespesaGeral.valido) {
+        registrarErroCampo(
+            campoTipoDespesaGeral,
+            resultadoTipoDespesaGeral.mensagem,
+            resultadoTipoDespesaGeral.mensagem
+        );
+    }
+
+    // 4. Quantidade automática derivada dos cartões cadastrados (mínimo 1)
     const blocos = listaParticipantes
         ? Array.from(
             listaParticipantes.querySelectorAll(
@@ -1557,37 +1567,22 @@ function validarAlteracaoParticipantes() {
         )
         : [];
 
-    if (!resultadoQuantidade.valido) {
-        registrarErroCampo(
-            campoQuantidade,
-            resultadoQuantidade.mensagem,
-            resultadoQuantidade.mensagem
-        );
-    } else if (blocos.length !== resultadoQuantidade.valor) {
-        const mensagemDivergencia =
-            "A quantidade de participantes deve corresponder exatamente aos blocos exibidos.";
+    const quantidadeAutomatica = blocos.length;
 
-        registrarErroCampo(
-            campoQuantidade,
-            mensagemDivergencia,
-            mensagemDivergencia
-        );
+    if (quantidadeAutomatica <= 0) {
+        erros.push("Adicione pelo menos um participante.");
     }
 
-    // 4. Suficiência mínima do Valor Total (pelo menos R$ 0,01 por participante)
-    const quantidadeBlocosConsistente =
-        resultadoQuantidade.valido &&
-        blocos.length === resultadoQuantidade.valor;
-
+    // 5. Suficiência mínima do Valor Total (pelo menos R$ 0,01 por participante)
     const rateioPossivel =
         resultadoValorTotal.valido &&
-        quantidadeBlocosConsistente &&
-        resultadoValorTotal.centavos >= resultadoQuantidade.valor;
+        quantidadeAutomatica > 0 &&
+        resultadoValorTotal.centavos >= quantidadeAutomatica;
 
     if (
         resultadoValorTotal.valido &&
-        resultadoQuantidade.valido &&
-        resultadoValorTotal.centavos < resultadoQuantidade.valor
+        quantidadeAutomatica > 0 &&
+        resultadoValorTotal.centavos < quantidadeAutomatica
     ) {
         const mensagemInsuficiente =
             "O Valor Total é insuficiente para atribuir pelo menos R$ 0,01 a cada participante.";
@@ -1639,9 +1634,6 @@ function validarAlteracaoParticipantes() {
         const campoValor = bloco.querySelector(
             '[data-campo-participante="valor"]'
         );
-        const campoTipoDespesa = bloco.querySelector(
-            '[data-campo-participante="tipoDespesa"]'
-        );
 
         [
             campoBeneficiario,
@@ -1650,8 +1642,7 @@ function validarAlteracaoParticipantes() {
             campoEstadoConselho,
             campoCnpj,
             campoUf,
-            campoValor,
-            campoTipoDespesa
+            campoValor
         ].forEach(limparEstadoCampo);
 
         // Tipo de Participante
@@ -1803,18 +1794,6 @@ function validarAlteracaoParticipantes() {
                 }
                 somaCentavosParticipantes += resultadoValor.centavos;
             }
-        }
-
-        const resultadoTipoDespesa = avaliarNovoTipoDespesa(
-            campoTipoDespesa ? campoTipoDespesa.value : "",
-            "Selecione o tipo de despesa."
-        );
-
-        if (!resultadoTipoDespesa.valido) {
-            registrarErroParticipante(
-                campoTipoDespesa,
-                resultadoTipoDespesa.mensagem
-            );
         }
 
         // Identificação visual do participante com erro
