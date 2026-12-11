@@ -78,6 +78,7 @@ function exibirFormularioPorTipo(eventoOuTipo) {
             formAlteracaoParticipantes.classList.remove("hidden");
         }
 
+        sincronizarVisibilidadeSecaoParticipantes();
         btnAdicionar.classList.add("hidden");
         acoesFormulario.classList.remove("hidden");
 
@@ -1348,6 +1349,11 @@ const valorTotalParticipantes =
 const tipoDespesaParticipantes =
     document.getElementById(
         "tipoDespesaParticipantes"
+    );
+
+const secaoParticipantesAlteracao =
+    document.getElementById(
+        "secaoParticipantesAlteracao"
     );
 
 const contadorParticipantesAlteracao =
@@ -3607,6 +3613,40 @@ function renumerarParticipantesAlteracao() {
     }
 }
 
+function sincronizarVisibilidadeSecaoParticipantes() {
+    if (!secaoParticipantesAlteracao) {
+        return false;
+    }
+
+    const tipoDespesa = tipoDespesaParticipantes
+        ? tipoDespesaParticipantes.value.trim()
+        : "";
+    const exibir =
+        typeof avaliarNovoTipoDespesa === "function"
+            ? avaliarNovoTipoDespesa(tipoDespesa).valido
+            : tipoDespesa !== "";
+    const estavaOculta =
+        secaoParticipantesAlteracao.classList.contains("hidden");
+
+    secaoParticipantesAlteracao.classList.toggle("hidden", !exibir);
+    secaoParticipantesAlteracao.setAttribute(
+        "aria-hidden",
+        exibir ? "false" : "true"
+    );
+
+    if (!exibir) {
+        limparApenasErrosContainer(secaoParticipantesAlteracao, {
+            fecharPopoverSeAtivo: !estavaOculta
+        });
+    } else if (estavaOculta) {
+        limparApenasErrosContainer(secaoParticipantesAlteracao, {
+            fecharPopoverSeAtivo: false
+        });
+    }
+
+    return exibir;
+}
+
 function inicializarParticipantesAlteracao() {
     if (!listaParticipantesAlteracao) {
         return;
@@ -3622,6 +3662,7 @@ function inicializarParticipantesAlteracao() {
 
     renumerarParticipantesAlteracao();
     recalcularRateioParticipantes();
+    sincronizarVisibilidadeSecaoParticipantes();
 }
 
 function adicionarParticipanteAlteracao() {
@@ -4239,7 +4280,11 @@ if (btnAdicionarParticipante) {
 
 if (tipoDespesaParticipantes) {
     tipoDespesaParticipantes.addEventListener("change", () => {
-        atualizarQuantidadeCondicionalTodosParticipantes();
+        const possuiTipoDespesaValido =
+            sincronizarVisibilidadeSecaoParticipantes();
+        if (possuiTipoDespesaValido) {
+            atualizarQuantidadeCondicionalTodosParticipantes();
+        }
         recalcularRateioParticipantes();
     });
 }

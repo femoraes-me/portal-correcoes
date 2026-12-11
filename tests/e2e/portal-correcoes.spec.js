@@ -575,11 +575,14 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await expect(page.locator("#valorTotalParticipantes")).toHaveAttribute("inputmode", "numeric");
         await expect(page.locator("#quantidadeParticipantes")).toHaveCount(0);
-        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
+        await expect(page.locator("#secaoParticipantesAlteracao")).toBeHidden();
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-2");
         await page.locator("#valorTotalParticipantes").fill("10000");
         await expect(page.locator("#valorTotalParticipantes")).toHaveValue("R$ 100,00");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
+        await expect(page.locator("#secaoParticipantesAlteracao")).toBeVisible();
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
 
         const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
         await expect(blocos).toHaveCount(1);
@@ -679,9 +682,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#erro-participante-1-estadoConselho")).toHaveText(
             "Selecione a UF do conselho."
         );
-
-        // Selecionar Tipo de Despesa único em Informações gerais
-        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
 
         // Preencher Participante 1 (Profissional da área de saúde)
         await page.locator("#participante-1-numeroConselho").fill("009876");
@@ -1508,6 +1508,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
 
         await page.locator("#codigoConcurParticipantes").fill("KNK7YI-4");
         await page.locator("#valorTotalParticipantes").fill("20000");
+        await page.locator("#tipoDespesaParticipantes").selectOption("aulas_palestras_consultorias");
         await page.locator("#btnAdicionarParticipante").tap();
         await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(2);
         expect(await obterIdsDuplicados(page)).toEqual([]);
@@ -2698,14 +2699,34 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         // Entrar em Alteração de participantes
         await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
 
-        // T01 & T03: Estado inicial sem #quantidadeParticipantes, 1 cartão vazio e apenas 1 seletor de Tipo de Despesa em Informações gerais
+        // T01 & T03: Estado inicial sem #quantidadeParticipantes, apenas 1 seletor de Tipo de Despesa em Informações gerais e Participantes oculto até seleção de Tipo de Despesa
         await expect(page.locator("#quantidadeParticipantes")).toHaveCount(0);
         await expect(page.locator('#formAlteracaoParticipantes [data-campo-participante="tipoDespesa"]')).toHaveCount(0);
         await expect(page.locator("#tipoDespesaParticipantes")).toBeVisible();
         await expect(page.locator("#tipoDespesaParticipantes option")).toHaveCount(9);
+        await expect(page.locator("#secaoParticipantesAlteracao")).toBeHidden();
 
         const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
         await expect(blocos).toHaveCount(1);
+
+        // T12: Tipo de Despesa geral obrigatório bloqueia Revisão se não selecionado
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-31");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+        await page.locator("#justificativaParticipantes").fill("Ajuste de participantes etapa 3.1A");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("Selecione o tipo de despesa.");
+        await expect(page.locator("#tipoDespesaParticipantes")).toBeFocused();
+        await expect(page.locator("#secaoParticipantesAlteracao")).toBeHidden();
+
+        // Selecionar Tipo de Despesa geral limpa o erro imediatamente e revela Participante 1
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "false");
+        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("");
+        await expect(page.locator("#secaoParticipantesAlteracao")).toBeVisible();
+
         await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
         await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
         await expect(page.locator("#participante-1-beneficiario")).toBeDisabled();
@@ -2719,24 +2740,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(boxBtnAdicionar.height).toBeGreaterThanOrEqual(48);
         expect(boxBtnRemover.height).toBeGreaterThanOrEqual(44);
 
-        // T12: Tipo de Despesa geral obrigatório bloqueia Revisão se não selecionado
-        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-31");
-        await page.locator("#valorTotalParticipantes").fill("10000");
         await page.locator("#participante-1-tipoParticipante").selectOption("colaborador_libbs");
         await page.locator("#participante-1-beneficiario").fill("Carla Mendes");
         await page.locator("#participante-1-uf").selectOption("SP");
-        await page.locator("#justificativaParticipantes").fill("Ajuste de participantes etapa 3.1A");
-
-        await page.locator("#btnRevisarSolicitacao").tap();
-        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
-        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "true");
-        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("Selecione o tipo de despesa.");
-        await expect(page.locator("#tipoDespesaParticipantes")).toBeFocused();
-
-        // Selecionar Tipo de Despesa geral limpa o erro imediatamente
-        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
-        await expect(page.locator("#tipoDespesaParticipantes")).toHaveAttribute("aria-invalid", "false");
-        await expect(page.locator("#erro-tipoDespesaParticipantes")).toHaveText("");
 
         // T02 & T04: Adicionar cartões cria novos cartões vazios sem copiar dados e mantém Tipo de Despesa geral
         await page.locator("#btnAdicionarParticipante").tap();
@@ -3410,9 +3416,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#participante-1-valor")).toHaveAttribute("readonly", "");
 
         // T02, T03, T05 & Cenário E: 3 participantes (1, 1, 1) com R$ 0,01 -> [R$ 0,01, R$ 0,00, R$ 0,00]
-        await page.locator("#btnAdicionarParticipante").tap();
-        await page.locator("#btnAdicionarParticipante").tap();
         await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
         await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
         await page.locator("#participante-1-beneficiario").fill("Dra Helena Costa");
         await page.locator("#participante-1-numeroConselho").fill("0012345");
@@ -3646,8 +3652,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.locator("#justificativaParticipantes").fill("Auditoria financeira etapa 3.3");
 
         // Cenário G: R$ 1,00 (100 centavos) com [1, 99] -> [R$ 0,01, R$ 0,99]
-        await page.locator("#btnAdicionarParticipante").tap();
         await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        await page.locator("#btnAdicionarParticipante").tap();
         await page.locator("#valorTotalParticipantes").fill("100");
         await page.locator("#participante-1-quantidadeRateio").fill("1");
         await page.locator("#participante-2-quantidadeRateio").fill("99");
@@ -4001,6 +4007,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.keyboard.press("Escape");
 
         // T06 & T07: Descrição dos 4 tipos e regra de Colaborador Libbs / Convidado de Negócio + Empresa/Cliente
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
         await page.locator("#btnAjuda-participante-1-tipoParticipante").tap();
         await expect(popover).toBeVisible();
         await expect(popover).toContainText("Profissional da área de saúde");
@@ -4019,7 +4026,6 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await page.keyboard.press("Escape");
 
         // T01, T02, T03 & T04: Ajuda rápida de quantidadeRateio (Brindes, Brindes / Presentes, Empresa/Cliente pessoas e fixo 1)
-        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
         await page.locator("#btnAjuda-participante-1-quantidadeRateio").tap();
         await expect(popover).toBeVisible();
         await expect(popover).toContainText("Brindes ou Brindes / Presentes");
@@ -4216,5 +4222,472 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(errosPagina).toEqual([]);
         await context.close();
     });
+
+    test("Etapa 4.3: auditoria final iPad (retrato, paisagem, 834x1194) e mobile (390px, 320px) — responsividade, áreas de toque, fonte >= 16px, ajuda, modais, muitos cartões e fluxos", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const jsonsCorrecao = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length < 2) {
+                return;
+            }
+            if (texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            } else if (texto.includes("JSON gerado (Correção de informações):")) {
+                jsonsCorrecao.push(await args[1].jsonValue());
+            }
+        });
+
+        const viewportsAuditoria = [
+            { width: 768, height: 1024 },
+            { width: 1024, height: 768 },
+            { width: 834, height: 1194 },
+            { width: 390, height: 844 },
+            { width: 320, height: 568 }
+        ];
+
+        async function verificarViewportsSemOverflow() {
+            for (const vp of viewportsAuditoria) {
+                await page.setViewportSize(vp);
+                await verificarSemRolagemHorizontal(page);
+            }
+            await page.setViewportSize({ width: 768, height: 1024 });
+        }
+
+        await page.goto("/");
+
+        // T01-T07: Tela de login demonstrativo em todos os 5 viewports e área de toque >= 48px
+        await verificarViewportsSemOverflow();
+        const boxEntrar = await page.locator("#btnEntrarCorporativo").boundingBox();
+        expect(boxEntrar.height).toBeGreaterThanOrEqual(48);
+
+        await entrarEmModoDemonstracao(page, true);
+
+        // Etapa 1: Identificação em todos os 5 viewports + área de toque + dataSolicitacao automática
+        await verificarViewportsSemOverflow();
+        const boxSair = await page.locator("#btnSairPortal").boundingBox();
+        const boxAvancar1 = await page.locator("#btnAvancarEtapa1").boundingBox();
+        expect(boxSair.height).toBeGreaterThanOrEqual(48);
+        expect(boxAvancar1.height).toBeGreaterThanOrEqual(48);
+        const dataSolicitacaoInicial = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacaoInicial).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // Fluxo Correção de informações: verificar campos, fontes >= 16px, ajuda rápida e responsividade em 320px e 834x1194
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await verificarViewportsSemOverflow();
+
+        await page.locator("#codigoLinha-1").fill("KNK7YI-1.1");
+        await page.locator("#listaCorrecoesInformacoes .card-ajuste").first().locator('label:has(.campo-correcao[value="valor"])').tap();
+        await page.locator("#novoValorCorrecao-1").fill("12500");
+        await page.locator("#justificativaCorrecao-1").fill("Auditoria responsiva iPad");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await verificarViewportsSemOverflow();
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        await verificarViewportsSemOverflow();
+        expect(jsonsCorrecao).toHaveLength(1);
+
+        // Nova solicitação -> iniciar Alteração de participantes
+        await page.locator("#btnNovaSolicitacao").tap();
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+
+        // T08: Verificar font-size >= 16px (previne auto-zoom Safari iPadOS/iOS) e inputmodes adequados
+        const fontesCampos = await page.evaluate(() => {
+            const seletores = [
+                "#codigoConcurParticipantes",
+                "#valorTotalParticipantes",
+                "#tipoDespesaParticipantes",
+                "#justificativaParticipantes",
+                "#participante-1-tipoParticipante",
+                "#participante-1-beneficiario",
+                "#participante-1-uf",
+                "#participante-1-valor"
+            ];
+            return seletores.map((sel) => {
+                const el = document.querySelector(sel);
+                return Number.parseFloat(window.getComputedStyle(el).fontSize);
+            });
+        });
+        for (const tamanhoFonte of fontesCampos) {
+            expect(tamanhoFonte).toBeGreaterThanOrEqual(16);
+        }
+
+        // T07: Áreas de toque dos botões de ajuda (>= 44px) e ações principais (>= 48px)
+        const boxAjudaDespesa = await page.locator("#btnAjuda-tipoDespesaParticipantes").boundingBox();
+        const boxVoltarId = await page.locator("#btnVoltarIdentificacao").boundingBox();
+        const boxRevisar = await page.locator("#btnRevisarSolicitacao").boundingBox();
+        expect(boxAjudaDespesa.width).toBeGreaterThanOrEqual(44);
+        expect(boxAjudaDespesa.height).toBeGreaterThanOrEqual(44);
+        expect(boxVoltarId.height).toBeGreaterThanOrEqual(48);
+        expect(boxRevisar.height).toBeGreaterThanOrEqual(48);
+
+        // T12: Ajuda rápida em 320px (mobile compacto) e 834x1194 (iPad maior) dentro da viewport + fechamento
+        for (const vp of [{ width: 320, height: 568 }, { width: 834, height: 1194 }]) {
+            await page.setViewportSize(vp);
+            await page.locator("#btnAjuda-valorTotalParticipantes").tap();
+            const popover = page.locator("#popoverAjudaCampo");
+            await expect(popover).toBeVisible();
+            const boxPop = await popover.boundingBox();
+            const boxFecharPop = await page.locator("#btnFecharPopoverAjuda").boundingBox();
+            expect(boxFecharPop.width).toBeGreaterThanOrEqual(44);
+            expect(boxFecharPop.height).toBeGreaterThanOrEqual(44);
+            expect(boxPop.x).toBeGreaterThanOrEqual(0);
+            expect(boxPop.y).toBeGreaterThanOrEqual(0);
+            expect(boxPop.x + boxPop.width).toBeLessThanOrEqual(vp.width);
+            expect(boxPop.y + boxPop.height).toBeLessThanOrEqual(vp.height);
+            await page.locator("#btnFecharPopoverAjuda").tap();
+            await expect(popover).toBeHidden();
+        }
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // T09, T10, T11, T13: Selecionar Tipo de Despesa para revelar Participantes, validar áreas de toque, adicionar 6 cartões, rolar e testar modal
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-43");
+        await page.locator("#valorTotalParticipantes").fill("42000");
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+
+        const boxRemoverP1 = await page.locator("[data-participante-bloco]").first().locator("[data-remover-participante]").boundingBox();
+        const boxAddPart = await page.locator("#btnAdicionarParticipante").boundingBox();
+        expect(boxRemoverP1.height).toBeGreaterThanOrEqual(44);
+        expect(boxAddPart.height).toBeGreaterThanOrEqual(48);
+
+        for (let i = 0; i < 5; i += 1) {
+            await page.locator("#btnAdicionarParticipante").tap();
+        }
+        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(6);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("6 participantes");
+
+        // Preencher 6º cartão, rolar até ele e testar modal em 320px e 834x1194 (sem overflow, foco no cancelar e retorno ao botão Remover)
+        const card6 = page.locator("#listaParticipantesAlteracao [data-participante-bloco]").nth(5);
+        await card6.scrollIntoViewIfNeeded();
+        await page.locator("#participante-6-tipoParticipante").selectOption("empresa");
+        await page.locator("#participante-6-beneficiario").fill("Empresa Temporária SA");
+
+        const btnRemover6 = card6.locator("[data-remover-participante]");
+        await page.setViewportSize({ width: 320, height: 568 });
+        await btnRemover6.tap();
+        const modalDescarte = page.locator("#modalConfirmarDescarteParticipantes");
+        await expect(modalDescarte).toBeVisible();
+        await verificarSemRolagemHorizontal(page);
+        const boxModal = await modalDescarte.locator("> div").boundingBox();
+        expect(boxModal.x).toBeGreaterThanOrEqual(0);
+        expect(boxModal.x + boxModal.width).toBeLessThanOrEqual(320);
+        await expect(page.locator("#btnCancelarDescarteParticipantes")).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(modalDescarte).toBeHidden();
+        await expect(btnRemover6).toBeFocused();
+
+        // Remover 6º cartão confirmando no modal -> restam 5 cartões
+        await btnRemover6.tap();
+        await page.locator("#btnConfirmarDescarteParticipantes").tap();
+        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(5);
+
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // Preencher 5 participantes (4 tipos) com quantidades 2, 1, 1, 2, 1 (total 7 partes sobre R$ 420,00 -> R$ 120 / R$ 60 / R$ 60 / R$ 120 / R$ 60)
+        const cnpjAlnum = calcularCnpjAlfanumericoValido("12ABC3450001");
+        await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-1-beneficiario").fill("Dra Camila Nogueira");
+        await page.locator("#participante-1-numeroConselho").fill("0011223");
+        await page.locator("#participante-1-estadoConselho").selectOption("BA");
+        await page.locator("#participante-1-uf").selectOption("BA");
+        await page.locator("#participante-1-quantidadeRateio").fill("2");
+
+        await page.locator("#participante-2-tipoParticipante").selectOption("empresa");
+        await page.locator("#participante-2-beneficiario").fill("Instituto Saúde & Vida");
+        await page.locator("#participante-2-cnpj").fill(cnpjAlnum);
+        await page.locator("#participante-2-uf").selectOption("SP");
+        await page.locator("#participante-2-quantidadeRateio").fill("1");
+
+        await page.locator("#participante-3-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-3-beneficiario").fill("Bruno Almeida");
+        await page.locator("#participante-3-uf").selectOption("SP");
+        await page.locator("#participante-3-quantidadeRateio").fill("1");
+
+        await page.locator("#participante-4-tipoParticipante").selectOption("convidado_negocio");
+        await page.locator("#participante-4-beneficiario").fill("Patrícia Gomes");
+        await page.locator("#participante-4-uf").selectOption("RJ");
+        await page.locator("#participante-4-quantidadeRateio").fill("2");
+
+        await page.locator("#participante-5-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-5-beneficiario").fill("Dr Eduardo Tavares");
+        await page.locator("#participante-5-numeroConselho").fill("0099887");
+        await page.locator("#participante-5-estadoConselho").selectOption("MG");
+        await page.locator("#participante-5-uf").selectOption("MG");
+        await page.locator("#participante-5-quantidadeRateio").fill("1");
+
+        await page.locator("#justificativaParticipantes").fill("Auditoria completa multi-viewport Etapa 4.3");
+
+        // Conferir ajuda rápida em cartão clonado (Participante 5)
+        await page.locator("#btnAjuda-participante-5-quantidadeRateio").tap();
+        await expect(page.locator("#popoverAjudaCampo")).toBeVisible();
+        await expect(page.locator("#popoverAjudaCampo")).toContainText("Brindes ou Brindes / Presentes");
+        await page.keyboard.press("Escape");
+
+        // Verificar responsividade da Etapa 2 com 5 cartões preenchidos em todos os 5 viewports
+        await verificarViewportsSemOverflow();
+
+        // Revisão, retorno sem perda, confirmação e conclusão nos 5 viewports
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await verificarViewportsSemOverflow();
+
+        await page.locator("#btnVoltarPreenchimento").tap();
+        await expect(page.locator("#participante-4-quantidadeRateio")).toHaveValue("2");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 120,00");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        await verificarViewportsSemOverflow();
+
+        expect(jsonsParticipantes).toHaveLength(1);
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload.valorTotal).toBe(42000);
+        expect(payload.quantidadeParticipantes).toBe(5);
+        expect(payload.participantes.map((p) => p.valor)).toEqual([12000, 6000, 6000, 12000, 6000]);
+        expect(payload.participantes.reduce((acc, p) => acc + p.valor, 0)).toBe(42000);
+
+        expect(requisicoesNaoGet).toEqual([]);
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
+
+    test("Exibição condicional da seção Participantes: ocultação inicial, liberação por Tipo de Despesa, preservação ao alternar/limpar, foco por Tab, Nova solicitação e iPad", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        const dataSolicitacao = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacao).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // Correção de informações permanece intacta e sem dependência da seção Participantes
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator("#listaCorrecoesInformacoes")).toBeVisible();
+        await page.locator("#btnVoltarIdentificacao").tap();
+
+        // Entrar em Alteração de participantes com Tipo de Despesa vazio
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+
+        const secaoParticipantes = page.locator("#secaoParticipantesAlteracao");
+        const selectTipoDespesa = page.locator("#tipoDespesaParticipantes");
+        const contador = page.locator("#contadorParticipantesAlteracao");
+        const lista = page.locator("#listaParticipantesAlteracao");
+        const btnAdicionar = page.locator("#btnAdicionarParticipante");
+
+        // T01 & T02: Seção Participantes completamente oculta inicialmente (título, contador, cartões e botão), mantendo 1 cartão interno
+        await expect(selectTipoDespesa).toHaveValue("");
+        await expect(secaoParticipantes).toBeHidden();
+        await expect(secaoParticipantes).toHaveAttribute("aria-hidden", "true");
+        await expect(contador).toBeHidden();
+        await expect(lista).toBeHidden();
+        await expect(btnAdicionar).toBeHidden();
+        await expect(lista.locator("[data-participante-bloco]")).toHaveCount(1);
+
+        // Responsividade no iPad retrato e paisagem com Participantes oculto
+        for (const vp of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+        }
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // Ordem de Tab pula diretamente da ajuda/Tipo de Despesa para Justificativa sem entrar na seção oculta
+        await selectTipoDespesa.focus();
+        await page.keyboard.press("Tab"); // btnAjuda-tipoDespesaParticipantes
+        await page.keyboard.press("Tab"); // justificativaParticipantes
+        await expect(page.locator("#justificativaParticipantes")).toBeFocused();
+        const focoDentroSecaoOculta = await page.evaluate(() =>
+            Boolean(document.activeElement && document.activeElement.closest("#secaoParticipantesAlteracao"))
+        );
+        expect(focoDentroSecaoOculta).toBe(false);
+
+        // T03: Tentar avançar sem Tipo de Despesa bloqueia Revisão e mantém Participantes oculto
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-50");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+        await page.locator("#justificativaParticipantes").fill("Exibição condicional de participantes");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(selectTipoDespesa).toHaveAttribute("aria-invalid", "true");
+        await expect(selectTipoDespesa).toBeFocused();
+        await expect(secaoParticipantes).toBeHidden();
+
+        // T04: Selecionar Tipo de Despesa válido revela imediatamente Participantes limpo (sem erros prematuros nos cartões)
+        await selectTipoDespesa.selectOption("brindes");
+        await expect(secaoParticipantes).toBeVisible();
+        await expect(secaoParticipantes).toHaveAttribute("aria-hidden", "false");
+        await expect(contador).toBeVisible();
+        await expect(contador).toHaveText("1 participante");
+        await expect(lista).toBeVisible();
+        await expect(btnAdicionar).toBeVisible();
+        await expect(secaoParticipantes.locator(".is-invalid")).toHaveCount(0);
+        await expect(page.locator("#participante-1-quantidadeRateio")).toBeVisible();
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("1");
+
+        // Preencher 2 participantes com quantidades customizadas (2 e 3 -> R$ 40,00 e R$ 60,00)
+        const cnpjValido = calcularCnpjAlfanumericoValido("12ABC3450001");
+        await page.locator("#participante-1-tipoParticipante").selectOption("empresa");
+        await page.locator("#participante-1-beneficiario").fill("Clínica Vida 24h");
+        await page.locator("#participante-1-cnpj").fill(cnpjValido);
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#participante-1-quantidadeRateio").fill("2");
+
+        await btnAdicionar.tap();
+        await expect(contador).toHaveText("2 participantes");
+        await page.locator("#participante-2-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-2-beneficiario").fill("Bruno Souza");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+        await page.locator("#participante-2-quantidadeRateio").fill("3");
+
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 40,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 60,00");
+
+        // Alternar entre tipos de despesa válidos mantém seção visível, preserva dados e aplica regras de quantidade
+        await selectTipoDespesa.selectOption("refeicoes");
+        await expect(secaoParticipantes).toBeVisible();
+        await expect(page.locator("#participante-1-beneficiario")).toHaveValue("Clínica Vida 24h");
+        await expect(page.locator("#participante-1-quantidadeRateio")).toBeVisible();
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("1"); // mudança de contexto brindes -> empresa_pessoas
+        await expect(page.locator("#participante-2-quantidadeRateio")).toBeHidden(); // fixo 1
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+
+        // Voltar para brindes preserva quantidade 3 de P2 (contexto anterior brindes!) e ajusta rateio
+        await selectTipoDespesa.selectOption("brindes");
+        await page.locator("#participante-1-quantidadeRateio").fill("2");
+        await expect(page.locator("#participante-2-quantidadeRateio")).toHaveValue("3");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 40,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 60,00");
+
+        // Abrir ajuda dentro de Participantes e limpar Tipo de Despesa para "" -> fecha popover, oculta seção e preserva dados internos
+        await page.locator("#btnAjuda-participante-1-quantidadeRateio").tap();
+        await expect(page.locator("#popoverAjudaCampo")).toBeVisible();
+
+        await selectTipoDespesa.selectOption("");
+        await expect(page.locator("#popoverAjudaCampo")).toBeHidden();
+        await expect(secaoParticipantes).toBeHidden();
+        await expect(secaoParticipantes).toHaveAttribute("aria-hidden", "true");
+        await expect(lista.locator("[data-participante-bloco]")).toHaveCount(2);
+
+        // Tentar avançar após voltar para "" bloqueia Revisão
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(selectTipoDespesa).toHaveAttribute("aria-invalid", "true");
+        await expect(secaoParticipantes).toBeHidden();
+
+        // Selecionar brindes_presentes reexibe seção com todos os dados e quantidades preservados
+        await selectTipoDespesa.selectOption("brindes_presentes");
+        await expect(secaoParticipantes).toBeVisible();
+        await expect(contador).toHaveText("2 participantes");
+        await expect(page.locator("#participante-1-beneficiario")).toHaveValue("Clínica Vida 24h");
+        await expect(page.locator("#participante-1-cnpj")).toHaveValue(`12.ABC.345/0001-${cnpjValido.slice(12)}`);
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("2");
+        await expect(page.locator("#participante-2-beneficiario")).toHaveValue("Bruno Souza");
+        await expect(page.locator("#participante-2-quantidadeRateio")).toHaveValue("3");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 40,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 60,00");
+
+        // Responsividade no iPad retrato e paisagem com Participantes visível
+        for (const vp of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+        }
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // Avançar, confirmar e validar JSON inalterado
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload).toMatchObject({
+            solicitante: "demo@example.invalid",
+            dataSolicitacao,
+            tipoAlteracao: "alteracao_participantes",
+            codigoConcur: "KNK7YI-50",
+            valorTotal: 10000,
+            quantidadeParticipantes: 2,
+            justificativa: "Exibição condicional de participantes"
+        });
+        expect(payload.participantes).toEqual([
+            {
+                numero: 1,
+                nomeBeneficiario: "clinica vida 24h",
+                tipoParticipante: "empresa",
+                uf: "SP",
+                quantidadeRateio: 2,
+                valor: 4000,
+                tipoDespesa: "brindes_presentes",
+                cnpj: cnpjValido
+            },
+            {
+                numero: 2,
+                nomeBeneficiario: "bruno souza",
+                tipoParticipante: "colaborador_libbs",
+                uf: "RJ",
+                quantidadeRateio: 3,
+                valor: 6000,
+                tipoDespesa: "brindes_presentes"
+            }
+        ]);
+
+        // Nova solicitação limpa Tipo de Despesa, oculta Participantes novamente e reinicia 1 cartão interno vazio
+        await page.locator("#btnNovaSolicitacao").tap();
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await expect(selectTipoDespesa).toHaveValue("");
+        await expect(secaoParticipantes).toBeHidden();
+        await expect(lista.locator("[data-participante-bloco]")).toHaveCount(1);
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
+        await expect(page.locator("#participante-1-beneficiario")).toBeDisabled();
+
+        expect(requisicoesNaoGet).toEqual([]);
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
 });
+
 
