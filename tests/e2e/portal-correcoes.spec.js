@@ -4047,4 +4047,174 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(errosPagina).toEqual([]);
         await context.close();
     });
+
+    test("Etapa 4.2: auditoria de revisão, validação antes da conclusão, proteção contra duplicidade, retorno sem perda e nova solicitação em Alteração de participantes", async ({ browser }) => {
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        const dataSolicitacao = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacao).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // Preencher Alteração de participantes com Brindes / Presentes, 2 participantes e quantidades customizadas
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-42");
+        await page.locator("#valorTotalParticipantes").fill("30000");
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+
+        await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-1-beneficiario").fill("Dr Marcos Vinícius");
+        await page.locator("#participante-1-numeroConselho").fill("0043210");
+        await page.locator("#participante-1-estadoConselho").selectOption("SP");
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#participante-1-quantidadeRateio").fill("2");
+
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#participante-2-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-2-beneficiario").fill("Fernanda Costa");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+        await page.locator("#participante-2-quantidadeRateio").fill("1");
+
+        await page.locator("#justificativaParticipantes").fill("Auditoria Etapa 4.2");
+
+        // Rateio proporcional 2:1 de R$ 300,00 -> R$ 200,00 e R$ 100,00
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 200,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 100,00");
+
+        // Avançar para Revisão e validar apresentação completa antes de confirmar
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#btnConfirmarSolicitacao")).toHaveText("Confirmar solicitação");
+        const resumo = page.locator("#conteudoRevisaoSolicitacao");
+        await expect(resumo).toContainText("KNK7YI-42");
+        await expect(resumo).toContainText("R$ 300,00");
+        await expect(resumo).toContainText("Brindes / Presentes");
+        await expect(resumo).toContainText("2 participantes");
+        await expect(resumo).toContainText("SP0043210");
+        await expect(resumo).toContainText("Auditoria Etapa 4.2");
+
+        // T04 & T10: Simular inconsistência antes da confirmação e clicar em Confirmar solicitação
+        await page.evaluate(() => {
+            const campoJustificativa = document.getElementById("justificativaParticipantes");
+            if (campoJustificativa) {
+                campoJustificativa.value = "";
+            }
+        });
+        await page.locator("#btnConfirmarSolicitacao").tap();
+
+        // Deve impedir conclusão, retornar para Etapa 2, focar campo inválido, preservar dados válidos e manter botão Confirmar habilitado
+        await expect(page.locator("#etapaConclusao")).toBeHidden();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(page.locator("#justificativaParticipantes")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#justificativaParticipantes")).toBeFocused();
+        await expect(page.locator("#participante-1-beneficiario")).toHaveValue("Dr Marcos Vinícius");
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("2");
+        await expect(page.locator("#participante-2-beneficiario")).toHaveValue("Fernanda Costa");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 200,00");
+        await expect(page.locator("#btnConfirmarSolicitacao")).toBeEnabled();
+        expect(jsonsParticipantes).toHaveLength(0);
+
+        // Corrigir justificativa, voltar à Revisão e testar retorno + preservação + duplo clique / teclado
+        await page.locator("#justificativaParticipantes").fill("Auditoria Etapa 4.2 validada");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+
+        // T08 & T09: Duplo clique / toque rápido em Confirmar solicitação gera apenas 1 conclusão e 1 JSON
+        await page.locator("#btnConfirmarSolicitacao").dblclick();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        await expect(page.locator("#etapaConclusao")).toBeFocused();
+        await expect(page.locator("#etapaRevisao")).toBeHidden();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        const payload1 = JSON.parse(jsonsParticipantes[0]);
+        expect(payload1).toMatchObject({
+            solicitante: "demo@example.invalid",
+            dataSolicitacao: dataSolicitacao,
+            tipoAlteracao: "alteracao_participantes",
+            codigoConcur: "KNK7YI-42",
+            valorTotal: 30000,
+            quantidadeParticipantes: 2,
+            justificativa: "Auditoria Etapa 4.2 validada"
+        });
+        expect(payload1.participantes[0].quantidadeRateio).toBe(2);
+        expect(payload1.participantes[0].valor).toBe(20000);
+        expect(payload1.participantes[1].quantidadeRateio).toBe(1);
+        expect(payload1.participantes[1].valor).toBe(10000);
+
+        // T12, T13, T14 & T15: Nova solicitação limpa dados anteriores de Alteração de participantes e reinicia 1 cartão com quantidade padrão 1 e ARIA preservado
+        await page.locator("#btnNovaSolicitacao").tap();
+        await expect(page.locator("#etapaIdentificacao")).toBeVisible();
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+
+        await expect(page.locator("#codigoConcurParticipantes")).toHaveValue("");
+        await expect(page.locator("#valorTotalParticipantes")).toHaveValue("");
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("");
+        await expect(page.locator("#justificativaParticipantes")).toHaveValue("");
+        await expect(page.locator("#listaParticipantesAlteracao [data-participante-bloco]")).toHaveCount(1);
+        await expect(page.locator("#contadorParticipantesAlteracao")).toHaveText("1 participante");
+        await expect(page.locator("#participante-1-tipoParticipante")).toHaveValue("");
+        await expect(page.locator("#participante-1-beneficiario")).toBeDisabled();
+        await expect(page.locator("#participante-1-beneficiario")).toHaveAttribute(
+            "aria-describedby",
+            "ajuda-participante-1-beneficiario"
+        );
+        await expect(page.locator("#participante-1-valor")).toHaveValue("");
+        await expect(page.locator("#formAlteracaoParticipantes .is-invalid")).toHaveCount(0);
+
+        // Selecionar Brindes no novo ciclo deve iniciar com quantidade padrão 1 (não 2 do ciclo anterior)
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("1");
+
+        // Completar novo ciclo confirmando via teclado (Enter no botão Confirmar solicitação)
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-43");
+        await page.locator("#valorTotalParticipantes").fill("8000");
+        await page.locator("#participante-1-tipoParticipante").selectOption("convidado_negocio");
+        await page.locator("#participante-1-beneficiario").fill("Rafael Mendes");
+        await page.locator("#participante-1-uf").selectOption("MG");
+        await page.locator("#justificativaParticipantes").fill("Confirmação por teclado após nova solicitação");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await page.locator("#btnConfirmarSolicitacao").focus();
+        await page.keyboard.press("Enter");
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(2);
+
+        // Responsividade sem rolagem horizontal na Conclusão (retrato e paisagem)
+        for (const vp of [
+            { width: 768, height: 1024 },
+            { width: 1024, height: 768 }
+        ]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+        }
+
+        expect(requisicoesNaoGet).toEqual([]);
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
 });
+
