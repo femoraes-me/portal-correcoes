@@ -731,6 +731,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "joao da costa",
             tipoParticipante: "beneficiario",
             uf: "RJ",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias",
             numeroConselho: "009876",
@@ -742,6 +743,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "clinica alpha 24h ltda",
             tipoParticipante: "empresa",
             uf: "SP",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
@@ -1769,6 +1771,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "helena santos",
             tipoParticipante: "beneficiario",
             uf: "BA",
+            quantidadeRateio: 1,
             valor: 10000,
             tipoDespesa: "aulas_palestras_consultorias",
             numeroConselho: "0025846",
@@ -1781,6 +1784,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "marcos oliveira",
             tipoParticipante: "beneficiario",
             uf: "SP",
+            quantidadeRateio: 1,
             valor: 10000,
             tipoDespesa: "aulas_palestras_consultorias",
             numeroConselho: "12345",
@@ -1793,6 +1797,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "instituto saude & vida ltda",
             tipoParticipante: "empresa",
             uf: "MG",
+            quantidadeRateio: 1,
             valor: 10000,
             tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
@@ -2439,6 +2444,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "marina silva",
             tipoParticipante: "beneficiario",
             uf: "SP",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias",
             numeroConselho: "0045678",
@@ -2451,6 +2457,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "clinica horizonte 24h & vida",
             tipoParticipante: "empresa",
             uf: "RJ",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias",
             cnpj: cnpjEmpresa
@@ -2461,6 +2468,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "rafael jose andrade",
             tipoParticipante: "colaborador_libbs",
             uf: "SP",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias"
         });
@@ -2474,6 +2482,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
             nomeBeneficiario: "beatriz conceicao nogueira",
             tipoParticipante: "convidado_negocio",
             uf: "MG",
+            quantidadeRateio: 1,
             valor: 5000,
             tipoDespesa: "aulas_palestras_consultorias"
         });
@@ -2846,6 +2855,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
                 nomeBeneficiario: "carla mendes",
                 tipoParticipante: "colaborador_libbs",
                 uf: "SP",
+                quantidadeRateio: 1,
                 valor: 5000,
                 tipoDespesa: "refeicoes"
             },
@@ -2854,6 +2864,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
                 nomeBeneficiario: "dr roberto alves",
                 tipoParticipante: "beneficiario",
                 uf: "RJ",
+                quantidadeRateio: 1,
                 valor: 5000,
                 tipoDespesa: "refeicoes",
                 numeroConselho: "0077889",
@@ -3077,9 +3088,9 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#participante-2-quantidadeRateio")).toBeHidden();
         expect(await blocos.nth(1).getAttribute("data-quantidade-rateio")).toBe("1");
 
-        // T16: Rateio permanece estritamente igualitário (R$ 100,00 / 2 = R$ 50,00 cada, mesmo com P1 quantidade = 3)
-        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
-        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+        // T16 (atualizado Etapa 3.2): Rateio proporcional às quantidades [3, 1] -> R$ 75,00 e R$ 25,00
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 75,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 25,00");
 
         // Responsividade sem rolagem horizontal
         for (const vp of [
@@ -3095,7 +3106,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         // Avançar para Revisão, voltar para confirmar preservação entre etapas e depois concluir
         await page.locator("#btnRevisarSolicitacao").tap();
         await expect(page.locator("#etapaRevisao")).toBeVisible();
-        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("R$ 50,00");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("R$ 75,00");
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("R$ 25,00");
 
         await page.locator("#btnVoltarPreenchimento").tap();
         await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("3");
@@ -3106,15 +3118,17 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#etapaConclusao")).toBeVisible();
         expect(jsonsParticipantes).toHaveLength(1);
 
-        // T17 & T19: JSON mantém contrato exato sem propriedades de quantidade individual e preserva dataSolicitacao
+        // T17 & T19 (atualizado Etapa 3.2): JSON inclui quantidadeRateio sem propriedades extras e preserva dataSolicitacao
         const payload = JSON.parse(jsonsParticipantes[0]);
         expect(payload.dataSolicitacao).toBe(dataSolicitacao);
         expect(payload.valorTotal).toBe(10000);
         expect(payload.quantidadeParticipantes).toBe(2);
-        expect(payload.participantes.map((p) => p.valor)).toEqual([5000, 5000]);
+        expect(payload.participantes.map((p) => p.valor)).toEqual([7500, 2500]);
+        expect(payload.participantes.map((p) => p.quantidadeRateio)).toEqual([3, 1]);
 
+        expect("quantidadeRateio" in payload).toBe(false);
+        expect("quantidadeTotalRateio" in payload).toBe(false);
         for (const propProibida of [
-            "quantidadeRateio",
             "quantidadeItens",
             "quantidadePessoas"
         ]) {
@@ -3238,14 +3252,14 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(await blocos.nth(0).getAttribute("data-quantidade-rateio")).toBe("1");
         expect(await blocos.nth(1).getAttribute("data-quantidade-rateio")).toBe("1");
 
-        // Retornar para brindes_presentes mantendo valores de brindes e validar rateio igualitário + JSON intacto
+        // Retornar para brindes_presentes mantendo valores de brindes e validar rateio proporcional + JSON
         await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
         await expect(qtyP1).toHaveValue("5");
         await expect(qtyP2).toHaveValue("3");
 
-        // T10: Rateio permanece estritamente igualitário
-        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
-        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+        // T10 (atualizado Etapa 3.2): Rateio proporcional às quantidades [5, 3] -> R$ 62,50 e R$ 37,50
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 62,50");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 37,50");
 
         await page.locator("#btnRevisarSolicitacao").tap();
         await expect(page.locator("#etapaRevisao")).toBeVisible();
@@ -3254,7 +3268,7 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         await expect(page.locator("#etapaConclusao")).toBeVisible();
         expect(jsonsParticipantes).toHaveLength(1);
 
-        // T11: JSON mantém exatamente o contrato atual sem propriedades novas
+        // T11 (atualizado Etapa 3.2): JSON mantém contrato com quantidadeRateio e sem propriedades extras
         const payload = JSON.parse(jsonsParticipantes[0]);
         expect(payload.valorTotal).toBe(10000);
         expect(payload.quantidadeParticipantes).toBe(2);
@@ -3264,7 +3278,8 @@ test.describe("Portal de Correções — Suíte E2E", () => {
                 nomeBeneficiario: "marina costa",
                 tipoParticipante: "colaborador_libbs",
                 uf: "SP",
-                valor: 5000,
+                quantidadeRateio: 5,
+                valor: 6250,
                 tipoDespesa: "brindes_presentes"
             },
             {
@@ -3272,17 +3287,300 @@ test.describe("Portal de Correções — Suíte E2E", () => {
                 nomeBeneficiario: "rafael souza",
                 tipoParticipante: "convidado_negocio",
                 uf: "RJ",
-                valor: 5000,
+                quantidadeRateio: 3,
+                valor: 3750,
                 tipoDespesa: "brindes_presentes"
             }
         ]);
-        for (const propProibida of ["quantidadeRateio", "quantidadeItens", "quantidadePessoas"]) {
+        expect("quantidadeRateio" in payload).toBe(false);
+        expect("quantidadeTotalRateio" in payload).toBe(false);
+        for (const propProibida of ["quantidadeItens", "quantidadePessoas"]) {
             expect(propProibida in payload).toBe(false);
             for (const participante of payload.participantes) {
                 expect(propProibida in participante).toBe(false);
             }
         }
 
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
+
+    test("Etapa 3.2: rateio proporcional por quantidade, algoritmo de centavos residuais (cenários A-F), recálculo automático, Revisão e JSON", async ({ browser }) => {
+        const {
+            calcularRateioParticipantesCentavos,
+            avaliarNovoValor
+        } = require("../../public/js/validacoes.js");
+
+        // Cenários obrigatórios A-F no algoritmo puro
+        expect(calcularRateioParticipantesCentavos(10000, [1, 1, 1])).toEqual({
+            valido: true,
+            valoresCentavos: [3334, 3333, 3333],
+            mensagem: ""
+        });
+        expect(calcularRateioParticipantesCentavos(5, [1, 1, 1])).toEqual({
+            valido: true,
+            valoresCentavos: [2, 2, 1],
+            mensagem: ""
+        });
+        expect(calcularRateioParticipantesCentavos(10000, [3, 1])).toEqual({
+            valido: true,
+            valoresCentavos: [7500, 2500],
+            mensagem: ""
+        });
+        expect(calcularRateioParticipantesCentavos(10000, [5, 3, 2])).toEqual({
+            valido: true,
+            valoresCentavos: [5000, 3000, 2000],
+            mensagem: ""
+        });
+        expect(calcularRateioParticipantesCentavos(1, [1, 1, 1])).toEqual({
+            valido: true,
+            valoresCentavos: [1, 0, 0],
+            mensagem: ""
+        });
+        expect(calcularRateioParticipantesCentavos(11, [2, 1, 1])).toEqual({
+            valido: true,
+            valoresCentavos: [6, 3, 2],
+            mensagem: ""
+        });
+
+        // T13: Limites numéricos seguros com BigInt interno e bloqueio de entradas inválidas
+        const rateioMaxSafe = calcularRateioParticipantesCentavos(Number.MAX_SAFE_INTEGER, [3, 1]);
+        expect(rateioMaxSafe.valido).toBe(true);
+        expect(rateioMaxSafe.valoresCentavos).toEqual([6755399441055744, 2251799813685247]);
+        expect(rateioMaxSafe.valoresCentavos[0] + rateioMaxSafe.valoresCentavos[1]).toBe(Number.MAX_SAFE_INTEGER);
+
+        for (const entradaInvalida of [
+            [NaN, [1]],
+            [Infinity, [1]],
+            [-1, [1]],
+            [100.5, [1]],
+            [100, []],
+            [100, [1, 0]],
+            [100, [1, -2]],
+            [100, [1, 1.5]],
+            [100, [1, NaN]]
+        ]) {
+            expect(calcularRateioParticipantesCentavos(entradaInvalida[0], entradaInvalida[1]).valido).toBe(false);
+        }
+        expect(avaliarNovoValor("99999999999999999").valido).toBe(false);
+
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        // T18: Preservação de dataSolicitacao
+        const dataSolicitacao = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacao).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // T17 & T19: Correção de informações intacta e sem edição da data do lançamento
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator('#listaCorrecoesInformacoes .campo-correcao[value="data"]')).toHaveCount(0);
+        await expect(page.locator("#listaCorrecoesInformacoes [data-campo-participante='quantidadeRateio']")).toHaveCount(0);
+        await page.locator("#btnVoltarIdentificacao").tap();
+
+        // Entrar em Alteração de participantes
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-32");
+        await expect(page.locator("#dataLancamentoParticipantes")).toHaveCount(0);
+
+        // Campos de valor individual permanecem readonly
+        await expect(page.locator("#participante-1-valor")).toHaveAttribute("readonly", "");
+
+        // T02, T03, T05 & Cenário E: 3 participantes (1, 1, 1) com R$ 0,01 -> [R$ 0,01, R$ 0,00, R$ 0,00]
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-1-beneficiario").fill("Dra Helena Costa");
+        await page.locator("#participante-1-numeroConselho").fill("0012345");
+        await page.locator("#participante-1-estadoConselho").selectOption("SP");
+        await page.locator("#participante-1-uf").selectOption("SP");
+
+        await page.locator("#participante-2-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-2-beneficiario").fill("Marcos Paulo Lima");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+
+        await page.locator("#participante-3-tipoParticipante").selectOption("convidado_negocio");
+        await page.locator("#participante-3-beneficiario").fill("Patricia Almeida");
+        await page.locator("#participante-3-uf").selectOption("MG");
+
+        await page.locator("#justificativaParticipantes").fill("Rateio proporcional etapa 3.2");
+
+        await page.locator("#valorTotalParticipantes").fill("1");
+        await expect(page.locator("#valorTotalParticipantes")).toHaveValue("R$ 0,01");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 0,01");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 0,00");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 0,00");
+
+        // Cenário B (T04 & T05): R$ 0,05 com [1, 1, 1] -> [R$ 0,02, R$ 0,02, R$ 0,01]
+        await page.locator("#valorTotalParticipantes").fill("5");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 0,02");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 0,02");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 0,01");
+
+        // T09 & T10 & Cenário F: Trocar para brindes, usar [2, 1, 1] com R$ 0,11 -> [R$ 0,06, R$ 0,03, R$ 0,02]
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        await page.locator("#participante-1-quantidadeRateio").fill("2");
+        await page.locator("#valorTotalParticipantes").fill("11");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 0,06");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 0,03");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 0,02");
+
+        // T01 & T06 & Cenário D: R$ 100,00 com [5, 3, 2] -> [R$ 50,00, R$ 30,00, R$ 20,00]
+        await page.locator("#valorTotalParticipantes").fill("10000");
+        await page.locator("#participante-1-quantidadeRateio").fill("5");
+        await page.locator("#participante-2-quantidadeRateio").fill("3");
+        await page.locator("#participante-3-quantidadeRateio").fill("2");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 30,00");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 20,00");
+
+        // T12: Quantidade inválida limpa rateio (não gera rateio aparentemente válido) e bloqueia Revisão
+        await page.locator("#participante-2-quantidadeRateio").fill("0");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(page.locator("#participante-2-quantidadeRateio")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-2-quantidadeRateio")).toHaveText(
+            "A quantidade deve ser um número inteiro maior que zero."
+        );
+        await expect(page.locator("#erro-participante-2-valor")).toHaveText("");
+        await expect(page.locator("#erro-valorTotalParticipantes")).toHaveText("");
+
+        await page.locator("#participante-2-quantidadeRateio").fill("3");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 30,00");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 20,00");
+
+        // T10 & Cenário A: Trocar despesa geral para refeicoes ([1, 1, 1]) recalcula para [33,34, 33,33, 33,33]
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 33,34");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 33,33");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 33,33");
+
+        // T11 & T08 & Cenário C: Trocar P1 para empresa (qty=3) e remover P2 -> [3, 1] -> [R$ 75,00, R$ 25,00]
+        const cnpjP1 = calcularCnpjAlfanumericoValido("44GHI5670001");
+        await page.locator("#participante-1-tipoParticipante").selectOption("empresa");
+        await page.locator("#participante-1-beneficiario").fill("Clinica Medica Sul Ltda");
+        await page.locator("#participante-1-cnpj").fill(cnpjP1);
+        await page.locator("#participante-1-quantidadeRateio").fill("3");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 60,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 20,00");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 20,00");
+
+        const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        await blocos.nth(1).locator("[data-remover-participante]").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeVisible();
+        await page.locator("#btnConfirmarDescarteParticipantes").tap();
+        await expect(blocos).toHaveCount(2);
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 75,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 25,00");
+
+        // T07: Adicionar P3 e usar brindes_presentes com [5, 3, 2] -> [50,00, 30,00, 20,00]
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#participante-3-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-3-beneficiario").fill("Dr Carlos Eduardo");
+        await page.locator("#participante-3-numeroConselho").fill("0099887");
+        await page.locator("#participante-3-estadoConselho").selectOption("BA");
+        await page.locator("#participante-3-uf").selectOption("BA");
+
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+        await page.locator("#participante-1-quantidadeRateio").fill("5");
+        await page.locator("#participante-2-quantidadeRateio").fill("3");
+        await page.locator("#participante-3-quantidadeRateio").fill("2");
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 30,00");
+        await expect(page.locator("#participante-3-valor")).toHaveValue("R$ 20,00");
+
+        // T14: Revisão apresenta informações gerais e por participante consistentes com o cálculo
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        const revisao = page.locator("#conteudoRevisaoSolicitacao");
+        await expect(revisao).toContainText("Soma dos valores distribuídos");
+        await expect(revisao).toContainText("Brindes / Presentes");
+        await expect(revisao).toContainText("3 participantes");
+        await expect(revisao).toContainText("Quantidade utilizada no rateio");
+        await expect(revisao).toContainText("R$ 100,00");
+        await expect(revisao).toContainText("R$ 50,00");
+        await expect(revisao).toContainText("R$ 30,00");
+        await expect(revisao).toContainText("R$ 20,00");
+
+        // T15, T16 & T18: Conclusão e JSON com quantidadeRateio e soma exata
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload.dataSolicitacao).toBe(dataSolicitacao);
+        expect(payload.valorTotal).toBe(10000);
+        expect(payload.quantidadeParticipantes).toBe(3);
+        expect(payload.participantes).toHaveLength(3);
+        expect("quantidadeTotalRateio" in payload).toBe(false);
+        expect("quantidadeRateio" in payload).toBe(false);
+
+        const somaJson = payload.participantes.reduce((acc, p) => acc + p.valor, 0);
+        expect(somaJson).toBe(payload.valorTotal);
+
+        expect(payload.participantes).toEqual([
+            {
+                numero: 1,
+                nomeBeneficiario: "clinica medica sul ltda",
+                tipoParticipante: "empresa",
+                uf: "SP",
+                quantidadeRateio: 5,
+                valor: 5000,
+                tipoDespesa: "brindes_presentes",
+                cnpj: cnpjP1
+            },
+            {
+                numero: 2,
+                nomeBeneficiario: "patricia almeida",
+                tipoParticipante: "convidado_negocio",
+                uf: "MG",
+                quantidadeRateio: 3,
+                valor: 3000,
+                tipoDespesa: "brindes_presentes"
+            },
+            {
+                numero: 3,
+                nomeBeneficiario: "dr carlos eduardo",
+                tipoParticipante: "beneficiario",
+                uf: "BA",
+                quantidadeRateio: 2,
+                valor: 2000,
+                tipoDespesa: "brindes_presentes",
+                numeroConselho: "0099887",
+                estadoConselho: "BA",
+                conselhoFormatado: "BA0099887"
+            }
+        ]);
+
+        expect(requisicoesNaoGet).toEqual([]);
         expect(errosPagina).toEqual([]);
         await context.close();
     });

@@ -76,7 +76,7 @@ const AJUDAS_CAMPOS = {
     valorCalculadoParticipante: {
         titulo: "Valor calculado",
         descricao:
-            "Valor individual preenchido automaticamente pelo rateio exato do Valor Total entre a quantidade de participantes informada.",
+            "Valor individual preenchido automaticamente pelo rateio proporcional do Valor Total conforme as quantidades informadas.",
         exemplo: "R$ 50,00"
     },
     tipoDespesa: {

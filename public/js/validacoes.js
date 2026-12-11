@@ -280,7 +280,11 @@ function avaliarNovoValor(
 
     const centavos = converterValorParaCentavos(texto);
 
-    if (centavos === null || Number.isNaN(centavos)) {
+    if (
+        centavos === null ||
+        Number.isNaN(centavos) ||
+        !Number.isFinite(centavos)
+    ) {
         return {
             valido: false,
             centavos: null,
@@ -293,6 +297,14 @@ function avaliarNovoValor(
             valido: false,
             centavos: centavos,
             mensagem: mensagemZero
+        };
+    }
+
+    if (!Number.isSafeInteger(centavos)) {
+        return {
+            valido: false,
+            centavos: null,
+            mensagem: "O valor informado excede o limite numérico seguro."
         };
     }
 
@@ -1481,34 +1493,134 @@ function avaliarQuantidadeRateioParticipante(valorBruto, numeroParticipante = nu
     };
 }
 
-function calcularRateioParticipantesCentavos(valorTotalCentavos, quantidade) {
+function avaliarValorIndividualRateio(valor) {
+    const texto = String(valor || "").trim();
+
+    if (texto === "") {
+        return {
+            valido: false,
+            centavos: null,
+            mensagem: "Valor individual não calculado."
+        };
+    }
+
+    const centavos = converterValorParaCentavos(texto);
+
     if (
-        !Number.isInteger(valorTotalCentavos) ||
-        valorTotalCentavos <= 0 ||
-        !Number.isInteger(quantidade) ||
-        quantidade <= 0
+        centavos === null ||
+        Number.isNaN(centavos) ||
+        !Number.isSafeInteger(centavos) ||
+        centavos < 0
+    ) {
+        return {
+            valido: false,
+            centavos: null,
+            mensagem: "O valor individual calculado é inválido."
+        };
+    }
+
+    return {
+        valido: true,
+        centavos: centavos,
+        mensagem: ""
+    };
+}
+
+function calcularRateioParticipantesCentavos(valorTotalCentavos, quantidades) {
+    if (
+        !Number.isSafeInteger(valorTotalCentavos) ||
+        valorTotalCentavos < 0 ||
+        !Array.isArray(quantidades) ||
+        quantidades.length === 0 ||
+        quantidades.some(
+            (quantidade) =>
+                !Number.isSafeInteger(quantidade) || quantidade < 1
+        )
     ) {
         return {
             valido: false,
             valoresCentavos: [],
-            mensagem: "Informe um Valor Total e uma quantidade válidos."
+            mensagem: "Informe um Valor Total e quantidades válidos para o rateio."
         };
     }
 
-    if (valorTotalCentavos < quantidade) {
+    const totalCentavosBig = BigInt(valorTotalCentavos);
+    const quantidadesBig = quantidades.map((quantidade) => BigInt(quantidade));
+
+    let totalQuantidadeBig = 0n;
+    for (const quantidadeBig of quantidadesBig) {
+        totalQuantidadeBig += quantidadeBig;
+    }
+
+    if (totalQuantidadeBig <= 0n) {
         return {
             valido: false,
             valoresCentavos: [],
-            mensagem: "O Valor Total é insuficiente para atribuir pelo menos R$ 0,01 a cada participante."
+            mensagem: "A soma das quantidades deve ser maior que zero."
         };
     }
 
-    const baseCentavos = Math.floor(valorTotalCentavos / quantidade);
-    const restoCentavos = valorTotalCentavos % quantidade;
-    const valoresCentavos = [];
+    const parcelasBig = [];
+    let somaParcelasBig = 0n;
 
-    for (let i = 0; i < quantidade; i += 1) {
-        valoresCentavos.push(baseCentavos + (i < restoCentavos ? 1 : 0));
+    for (const quantidadeBig of quantidadesBig) {
+        const parcelaInteiraBig =
+            (totalCentavosBig * quantidadeBig) / totalQuantidadeBig;
+        parcelasBig.push(parcelaInteiraBig);
+        somaParcelasBig += parcelaInteiraBig;
+    }
+
+    const centavosRestantesBig = totalCentavosBig - somaParcelasBig;
+    if (centavosRestantesBig < 0n) {
+        return {
+            valido: false,
+            valoresCentavos: [],
+            mensagem: "Falha de consistência no cálculo proporcional dos centavos."
+        };
+    }
+
+    const valoresBig = parcelasBig.slice();
+    let restantes = centavosRestantesBig;
+    let indice = 0;
+    const totalCartoes = valoresBig.length;
+
+    while (restantes > 0n) {
+        valoresBig[indice] += 1n;
+        restantes -= 1n;
+        indice = (indice + 1) % totalCartoes;
+    }
+
+    const maxSafeBig = BigInt(Number.MAX_SAFE_INTEGER);
+    const valoresCentavos = [];
+    let somaFinalBig = 0n;
+
+    for (const valorBig of valoresBig) {
+        if (valorBig < 0n || valorBig > maxSafeBig) {
+            return {
+                valido: false,
+                valoresCentavos: [],
+                mensagem: "O valor calculado excede o limite numérico seguro."
+            };
+        }
+        somaFinalBig += valorBig;
+        valoresCentavos.push(Number(valorBig));
+    }
+
+    const somaFinalNumber = valoresCentavos.reduce(
+        (acumulado, valor) => acumulado + valor,
+        0
+    );
+
+    if (
+        somaFinalBig !== totalCentavosBig ||
+        !Number.isSafeInteger(somaFinalNumber) ||
+        somaFinalNumber !== valorTotalCentavos
+    ) {
+        return {
+            valido: false,
+            valoresCentavos: [],
+            mensagem: "A soma dos valores distribuídos não corresponde exatamente ao Valor Total."
+        };
     }
 
     return {
@@ -1650,28 +1762,75 @@ function validarAlteracaoParticipantes() {
         erros.push("Adicione pelo menos um participante.");
     }
 
-    // 5. Suficiência mínima do Valor Total (pelo menos R$ 0,01 por participante)
+    // 5. Quantidades individuais válidas determinam se o rateio proporcional é calculável
+    const quantidadesPorBloco = blocos.map((bloco, indice) => {
+        const numeroParticipante =
+            Number(bloco.dataset.participanteIndice) || (indice + 1);
+        const campoTipoParticipante = bloco.querySelector(
+            '[data-campo-participante="tipoParticipante"]'
+        );
+        const tipoParticipante = campoTipoParticipante
+            ? campoTipoParticipante.value.trim()
+            : "";
+        const configQuantidade = obterConfiguracaoQuantidadeParticipante(
+            campoTipoDespesaGeral ? campoTipoDespesaGeral.value : "",
+            tipoParticipante
+        );
+
+        if (!configQuantidade.editavel) {
+            return configQuantidade.quantidadeFixa || 1;
+        }
+
+        const campoQuantidadeRateio = bloco.querySelector(
+            '[data-campo-participante="quantidadeRateio"]'
+        );
+        const resultadoQuantidade = avaliarQuantidadeRateioParticipante(
+            campoQuantidadeRateio ? campoQuantidadeRateio.value : "",
+            numeroParticipante
+        );
+        return resultadoQuantidade.valido ? resultadoQuantidade.valor : null;
+    });
+
+    const todasQuantidadesValidas =
+        quantidadesPorBloco.length > 0 &&
+        quantidadesPorBloco.every(
+            (quantidade) => Number.isSafeInteger(quantidade) && quantidade >= 1
+        );
+
+    const rateioEsperado =
+        resultadoValorTotal.valido &&
+        quantidadeAutomatica > 0 &&
+        todasQuantidadesValidas
+            ? calcularRateioParticipantesCentavos(
+                resultadoValorTotal.centavos,
+                quantidadesPorBloco
+            )
+            : { valido: false, valoresCentavos: [], mensagem: "" };
+
     const rateioPossivel =
         resultadoValorTotal.valido &&
         quantidadeAutomatica > 0 &&
-        resultadoValorTotal.centavos >= quantidadeAutomatica;
+        todasQuantidadesValidas &&
+        rateioEsperado.valido;
 
     if (
         resultadoValorTotal.valido &&
         quantidadeAutomatica > 0 &&
-        resultadoValorTotal.centavos < quantidadeAutomatica
+        todasQuantidadesValidas &&
+        !rateioEsperado.valido
     ) {
-        const mensagemInsuficiente =
-            "O Valor Total é insuficiente para atribuir pelo menos R$ 0,01 a cada participante.";
+        const mensagemRateio =
+            rateioEsperado.mensagem ||
+            "Não foi possível calcular o rateio proporcional.";
 
         registrarErroCampo(
             campoValorTotal,
-            mensagemInsuficiente,
-            mensagemInsuficiente
+            mensagemRateio,
+            mensagemRateio
         );
     }
 
-    // 5. Validação individual de cada participante e soma dos valores readonly
+    // 6. Validação individual de cada participante e soma dos valores readonly
     let somaCentavosParticipantes = 0;
     let todosValoresIndividuaisValidos = true;
 
@@ -1868,10 +2027,8 @@ function validarAlteracaoParticipantes() {
             bloco.dataset.quantidadeRateio = "1";
         }
 
-        const resultadoValor = avaliarNovoValor(
-            campoValor ? campoValor.value : "",
-            "Valor individual não calculado.",
-            "O valor individual deve ser maior que zero."
+        const resultadoValor = avaliarValorIndividualRateio(
+            campoValor ? campoValor.value : ""
         );
 
         if (!resultadoValor.valido) {
@@ -1889,16 +2046,22 @@ function validarAlteracaoParticipantes() {
             }
         } else {
             const centavosDataset = campoValor?.dataset.centavos;
-            if (
+            const divergenteDataset =
                 centavosDataset !== undefined &&
                 centavosDataset !== "" &&
-                Number.parseInt(centavosDataset, 10) !== resultadoValor.centavos
-            ) {
+                Number.parseInt(centavosDataset, 10) !== resultadoValor.centavos;
+            const divergenteRateio =
+                rateioPossivel &&
+                rateioEsperado.valoresCentavos[indice] !== resultadoValor.centavos;
+
+            if (divergenteDataset || divergenteRateio) {
                 todosValoresIndividuaisValidos = false;
-                registrarErroParticipante(
-                    campoValor,
-                    "O valor individual está divergente do rateio calculado."
-                );
+                if (rateioPossivel) {
+                    registrarErroParticipante(
+                        campoValor,
+                        "O valor individual está divergente do rateio proporcional calculado."
+                    );
+                }
             } else {
                 if (campoValor) {
                     campoValor.dataset.centavos = String(resultadoValor.centavos);
@@ -1986,8 +2149,11 @@ if (typeof module !== "undefined" && module.exports) {
         avaliarNomeBeneficiarioPorTipo,
         validarNomeBeneficiario,
         avaliarNovoTipoParticipante,
+        avaliarNovoValor,
         obterClassificacaoParticipante,
         obterConfiguracaoQuantidadeParticipante,
-        avaliarQuantidadeRateioParticipante
+        avaliarQuantidadeRateioParticipante,
+        avaliarValorIndividualRateio,
+        calcularRateioParticipantesCentavos
     };
 }

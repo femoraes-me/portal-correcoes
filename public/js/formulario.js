@@ -847,6 +847,12 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
         solicitacao.participantes[0]?.tipoDespesa ||
         (tipoDespesaParticipantes ? tipoDespesaParticipantes.value.trim() : "");
 
+    const somaValoresDistribuidos = solicitacao.participantes.reduce(
+        (acumulado, participante) =>
+            acumulado + (Number.isInteger(participante.valor) ? participante.valor : 0),
+        0
+    );
+
     gridGeral.appendChild(
         criarBlocoDadoResumo(
             "Tipo de alteração",
@@ -865,6 +871,13 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
         criarBlocoDadoResumo(
             "Valor Total do Lançamento",
             formatarMoedaBrlRevisao(solicitacao.valorTotal),
+            { destaque: true, tabular: true }
+        )
+    );
+    gridGeral.appendChild(
+        criarBlocoDadoResumo(
+            "Soma dos valores distribuídos",
+            formatarMoedaBrlRevisao(somaValoresDistribuidos),
             { destaque: true, tabular: true }
         )
     );
@@ -981,6 +994,13 @@ function renderizarResumoAlteracaoParticipantes(solicitacao) {
         }
 
         gridDados.appendChild(criarBlocoDadoResumo("UF", participante.uf));
+        gridDados.appendChild(
+            criarBlocoDadoResumo(
+                "Quantidade utilizada no rateio",
+                String(participante.quantidadeRateio ?? 1),
+                { tabular: true }
+            )
+        );
         gridDados.appendChild(
             criarBlocoDadoResumo(
                 "Valor individual calculado",
@@ -2062,7 +2082,11 @@ function obterDadosParticipanteAlteracao(
     valorCalculadoCentavos,
     opcoes = {}
 ) {
-    const { normalizarNomes = true, tipoDespesa: tipoDespesaOpcao = "" } = opcoes;
+    const {
+        normalizarNomes = true,
+        tipoDespesa: tipoDespesaOpcao = "",
+        quantidadeRateio: quantidadeRateioOpcao = null
+    } = opcoes;
 
     const numeroSequencial =
         Number(bloco.dataset.participanteIndice) || (indice + 1);
@@ -2087,11 +2111,16 @@ function obterDadosParticipanteAlteracao(
         tipoDespesaOpcao ||
         (tipoDespesaParticipantes ? tipoDespesaParticipantes.value.trim() : "");
 
+    const quantidadeRateio = Number.isSafeInteger(quantidadeRateioOpcao)
+        ? quantidadeRateioOpcao
+        : obterQuantidadeEfetivaParticipante(bloco);
+
     const participante = {
         numero: numeroSequencial,
         nomeBeneficiario: nomeBeneficiario,
         tipoParticipante: tipoParticipante,
         uf: uf,
+        quantidadeRateio: quantidadeRateio,
         valor: valorCalculadoCentavos,
         tipoDespesa: tipoDespesa
     };
@@ -2153,17 +2182,48 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
         quantidadeAutomatica <= 0 ||
         !avaliarNovoTipoDespesa(tipoDespesaGeral).valido ||
         valorTotalCentavos === null ||
+        !Number.isSafeInteger(valorTotalCentavos) ||
         valorTotalCentavos <= 0
+    ) {
+        return null;
+    }
+
+    const quantidadesRateio = blocos.map((bloco) =>
+        obterQuantidadeEfetivaParticipante(bloco)
+    );
+
+    if (
+        quantidadesRateio.some(
+            (quantidade) => !Number.isSafeInteger(quantidade) || quantidade < 1
+        )
     ) {
         return null;
     }
 
     const rateio = calcularRateioParticipantesCentavos(
         valorTotalCentavos,
-        quantidadeAutomatica
+        quantidadesRateio
     );
 
     if (!rateio.valido || rateio.valoresCentavos.length !== blocos.length) {
+        return null;
+    }
+
+    const valoresCartoesConsistentes = blocos.every((bloco, indice) => {
+        const campoValor = bloco.querySelector(
+            '[data-campo-participante="valor"]'
+        );
+        if (!campoValor) {
+            return true;
+        }
+        const avaliacaoValor = avaliarValorIndividualRateio(campoValor.value);
+        return (
+            avaliacaoValor.valido &&
+            avaliacaoValor.centavos === rateio.valoresCentavos[indice]
+        );
+    });
+
+    if (!valoresCartoesConsistentes) {
         return null;
     }
 
@@ -2174,7 +2234,8 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
             rateio.valoresCentavos[indice],
             {
                 ...opcoes,
-                tipoDespesa: tipoDespesaGeral
+                tipoDespesa: tipoDespesaGeral,
+                quantidadeRateio: quantidadesRateio[indice]
             }
         )
     );
@@ -2188,8 +2249,10 @@ function montarSolicitacaoAlteracaoParticipantes(opcoes = {}) {
         const camposBaseCompletos =
             participante.nomeBeneficiario !== "" &&
             participante.uf !== "" &&
-            Number.isInteger(participante.valor) &&
-            participante.valor > 0 &&
+            Number.isSafeInteger(participante.quantidadeRateio) &&
+            participante.quantidadeRateio >= 1 &&
+            Number.isSafeInteger(participante.valor) &&
+            participante.valor >= 0 &&
             participante.tipoDespesa !== "";
 
         if (!camposBaseCompletos) {
@@ -3253,8 +3316,12 @@ function blocoParticipanteTemDados(bloco) {
 }
 
 function formatarCentavosParaBrl(centavos) {
-    if (!Number.isInteger(centavos) || centavos <= 0) {
+    if (!Number.isSafeInteger(centavos) || centavos < 0) {
         return "";
+    }
+
+    if (centavos === 0) {
+        return "R$ 0,00";
     }
 
     return formatarMascaraValor(String(centavos));
@@ -3306,9 +3373,23 @@ function recalcularRateioParticipantes() {
         return;
     }
 
+    const quantidades = blocos.map((bloco) =>
+        obterQuantidadeEfetivaParticipante(bloco)
+    );
+
+    if (
+        quantidades.some(
+            (quantidade) => !Number.isSafeInteger(quantidade) || quantidade < 1
+        )
+    ) {
+        limparValoresCalculadosParticipantes(blocos);
+        limparErroCampoParticipantes(valorTotalParticipantes);
+        return;
+    }
+
     const resultadoRateio = calcularRateioParticipantesCentavos(
         resultadoValorTotal.centavos,
-        blocos.length
+        quantidades
     );
 
     if (!resultadoRateio.valido) {
@@ -4159,6 +4240,7 @@ if (btnAdicionarParticipante) {
 if (tipoDespesaParticipantes) {
     tipoDespesaParticipantes.addEventListener("change", () => {
         atualizarQuantidadeCondicionalTodosParticipantes();
+        recalcularRateioParticipantes();
     });
 }
 
@@ -4218,6 +4300,7 @@ if (listaParticipantesAlteracao) {
 
         if (campoQuantidade) {
             processarEntradaQuantidadeParticipante(campoQuantidade);
+            recalcularRateioParticipantes();
             return;
         }
 
@@ -4230,6 +4313,7 @@ if (listaParticipantesAlteracao) {
         }
 
         atualizarCamposCondicionaisParticipante(selectTipo);
+        recalcularRateioParticipantes();
     });
 
     listaParticipantesAlteracao.addEventListener(
@@ -4274,6 +4358,7 @@ if (listaParticipantesAlteracao) {
 
         if (campoQuantidade) {
             processarEntradaQuantidadeParticipante(campoQuantidade);
+            recalcularRateioParticipantes();
             return;
         }
 
