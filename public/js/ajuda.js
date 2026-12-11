@@ -41,7 +41,7 @@ const AJUDAS_CAMPOS = {
     cnpj: {
         titulo: "CNPJ",
         descricao:
-            "Informe o CNPJ da empresa, numérico ou alfanumérico com 14 caracteres (aplicável apenas a Empresa/Cliente). A máscara é aplicada automaticamente.",
+            "Informe o CNPJ da empresa, numérico ou alfanumérico, conforme o cadastro utilizado no SAP Concur.",
         exemplo: "12.345.678/0001-95"
     },
     uf: {
@@ -58,7 +58,7 @@ const AJUDAS_CAMPOS = {
     valorTotalLancamento: {
         titulo: "Valor Total do Lançamento",
         descricao:
-            "Informe o valor total em reais do lançamento (maior que zero). O sistema divide esse total automaticamente entre os participantes.",
+            "Informe o valor total em reais do lançamento (maior que zero). O valor total do lançamento será distribuído automaticamente entre os participantes, considerando as quantidades informadas. Eventuais diferenças de centavos serão ajustadas automaticamente para preservar o valor total da prestação de contas.",
         exemplo: "R$ 100,00"
     },
     quantidadeParticipantes: {
@@ -70,7 +70,7 @@ const AJUDAS_CAMPOS = {
     quantidadeRateio: {
         titulo: "Quantidade individual",
         descricao:
-            "Informe um número inteiro maior que zero para a quantidade de brindes (quando Tipo de Despesa for Brindes) ou quantidade de pessoas vinculadas a Empresa/Cliente.",
+            "Para despesas classificadas como Brindes ou Brindes / Presentes, informe a quantidade de itens destinados a cada participante. Nas demais despesas, a quantidade será considerada automaticamente como 1 para profissionais da área de saúde, colaboradores Libbs e convidados de negócio; para Empresa/Cliente, informe a quantidade de pessoas representadas na despesa. O valor total será distribuído proporcionalmente às quantidades informadas.",
         exemplo: "3"
     },
     valorCalculadoParticipante: {
@@ -85,6 +85,12 @@ const AJUDAS_CAMPOS = {
             "Selecione na lista uma das classificações disponíveis para a despesa.",
         exemplo: "Educação Continuada"
     },
+    tipoDespesaParticipantes: {
+        titulo: "Tipo de Despesa",
+        descricao:
+            "Selecione o tipo de despesa correspondente ao lançamento no SAP Concur. Essa classificação será aplicada a todos os participantes desta solicitação.",
+        exemplo: "Educação Continuada"
+    },
     tipoParticipante: {
         titulo: "Tipo de Participante",
         descricao:
@@ -94,7 +100,7 @@ const AJUDAS_CAMPOS = {
     tipoParticipanteAlteracao: {
         titulo: "Tipo de Participante",
         descricao:
-            "Escolha Profissional da área de saúde (exige Conselho e UF), Empresa/Cliente (exige CNPJ), Colaborador Libbs ou Convidado de Negócio (informando apenas o nome completo).",
+            "Selecione o tipo correspondente ao participante. Profissional da área de saúde: informe os dados profissionais exigidos. Empresa/Cliente: informe a razão social, o CNPJ e, para despesas diferentes de Brindes e Brindes / Presentes, a quantidade de pessoas representadas. Colaborador Libbs e Convidado de Negócio: informe somente o nome completo na identificação cadastral (participam exclusivamente do rateio, sem reporte ao Portal da Transparência). Todos os participantes são considerados no cálculo do rateio.",
         exemplo: "Colaborador Libbs"
     },
     justificativaCorrecao: {

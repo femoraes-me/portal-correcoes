@@ -1509,8 +1509,6 @@ function limparEstadoAlteracaoParticipantes() {
         limparErroCampoParticipantes(justificativaParticipantes);
     }
 
-    inicializarParticipantesAlteracao();
-
     if (formAlteracaoParticipantes) {
         formAlteracaoParticipantes
             .querySelectorAll(".is-invalid")
@@ -1533,6 +1531,8 @@ function limparEstadoAlteracaoParticipantes() {
 
         resetarBotoesAjudaContainer(formAlteracaoParticipantes);
     }
+
+    inicializarParticipantesAlteracao();
 }
 
 function resetarDadosFormularioSolicitacao() {
