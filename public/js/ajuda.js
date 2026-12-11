@@ -67,6 +67,12 @@ const AJUDAS_CAMPOS = {
             "Informe um número inteiro maior que zero indicando quantos participantes comporão o lançamento final.",
         exemplo: "2"
     },
+    quantidadeRateio: {
+        titulo: "Quantidade individual",
+        descricao:
+            "Informe um número inteiro maior que zero para a quantidade de brindes (quando Tipo de Despesa for Brindes) ou quantidade de pessoas vinculadas a Empresa/Cliente.",
+        exemplo: "3"
+    },
     valorCalculadoParticipante: {
         titulo: "Valor calculado",
         descricao:

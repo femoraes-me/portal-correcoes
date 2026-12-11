@@ -2866,4 +2866,424 @@ test.describe("Portal de Correções — Suíte E2E", () => {
         expect(errosPagina).toEqual([]);
         await context.close();
     });
+
+    test("Etapa 3.1B: quantidade individual por participante (Brindes vs outras despesas), validações, alternâncias, preservação por cartão, rateio e JSON", async ({ browser }) => {
+        const {
+            obterConfiguracaoQuantidadeParticipante,
+            avaliarQuantidadeRateioParticipante
+        } = require("../../public/js/validacoes.js");
+
+        // Regras puras (T01-T08, T10)
+        for (const tipo of ["beneficiario", "empresa", "colaborador_libbs", "convidado_negocio"]) {
+            expect(obterConfiguracaoQuantidadeParticipante("brindes", tipo)).toEqual({
+                editavel: true,
+                contexto: "brindes",
+                rotulo: "Quantidade de brindes",
+                quantidadeFixa: null
+            });
+        }
+        expect(obterConfiguracaoQuantidadeParticipante("refeicoes", "empresa")).toEqual({
+            editavel: true,
+            contexto: "empresa_pessoas",
+            rotulo: "Quantidade de pessoas",
+            quantidadeFixa: null
+        });
+        for (const tipo of ["beneficiario", "colaborador_libbs", "convidado_negocio"]) {
+            expect(obterConfiguracaoQuantidadeParticipante("refeicoes", tipo)).toEqual({
+                editavel: false,
+                contexto: "fixo",
+                rotulo: "",
+                quantidadeFixa: 1
+            });
+        }
+        expect(avaliarQuantidadeRateioParticipante("", 2)).toMatchObject({
+            valido: false,
+            mensagem: "Informe a quantidade do Participante 2."
+        });
+        for (const invalido of ["0", "-2", "1.5", "1,5", "abc"]) {
+            expect(avaliarQuantidadeRateioParticipante(invalido, 1)).toMatchObject({
+                valido: false,
+                mensagem: "A quantidade deve ser um número inteiro maior que zero."
+            });
+        }
+        expect(avaliarQuantidadeRateioParticipante("250", 1)).toMatchObject({
+            valido: true,
+            valor: 250
+        });
+
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+        const requisicoesNaoGet = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("request", (req) => {
+            if (req.method() !== "GET") {
+                requisicoesNaoGet.push(`${req.method()} ${req.url()}`);
+            }
+        });
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        const dataSolicitacao = await page.locator("#dataSolicitacao").inputValue();
+        expect(dataSolicitacao).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+        // T18: Correção de informações permanece intacta (sem campo quantidadeRateio)
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator("#listaCorrecoesInformacoes [data-campo-participante='quantidadeRateio']")).toHaveCount(0);
+        await page.locator("#btnVoltarIdentificacao").tap();
+
+        // Entrar em Alteração de participantes
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-32");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+
+        const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        await expect(blocos).toHaveCount(1);
+
+        // T01-T04 + T09: Tipo de Despesa = Brindes -> todos os 4 tipos exibem "Quantidade de brindes" com valor inicial 1
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        const qtyP1 = page.locator("#participante-1-quantidadeRateio");
+        const labelQtyP1 = blocos.first().locator('[data-label-para="quantidadeRateio"]');
+
+        for (const tipo of ["beneficiario", "empresa", "colaborador_libbs", "convidado_negocio"]) {
+            await page.locator("#participante-1-tipoParticipante").selectOption(tipo);
+            await expect(qtyP1).toBeVisible();
+            await expect(qtyP1).toHaveValue("1");
+            await expect(labelQtyP1).toContainText("Quantidade de brindes");
+        }
+
+        // Ajuda rápida do campo quantidadeRateio acessível (>= 44px)
+        const btnAjudaQty1 = page.locator("#btnAjuda-participante-1-quantidadeRateio");
+        const boxAjudaQty1 = await btnAjudaQty1.boundingBox();
+        expect(boxAjudaQty1.width).toBeGreaterThanOrEqual(44);
+        expect(boxAjudaQty1.height).toBeGreaterThanOrEqual(44);
+        await btnAjudaQty1.tap();
+        await expect(page.locator("#popoverAjudaCampo")).toBeVisible();
+        await expect(page.locator("#popoverAjudaCampo")).toContainText("Quantidade individual");
+        await page.keyboard.press("Escape");
+
+        // T10: Validar bloqueio por zero, negativo, decimal, não numérico e vazio quando editável
+        await page.locator("#participante-1-tipoParticipante").selectOption("beneficiario");
+        await page.locator("#participante-1-beneficiario").fill("Marina Costa");
+        await page.locator("#participante-1-numeroConselho").fill("001234");
+        await page.locator("#participante-1-estadoConselho").selectOption("SP");
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#justificativaParticipantes").fill("Validação de quantidade individual");
+
+        for (const valorInvalido of ["0", "-2", "1.5", "abc"]) {
+            await qtyP1.fill(valorInvalido);
+            await page.locator("#btnRevisarSolicitacao").tap();
+            await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+            await expect(qtyP1).toHaveAttribute("aria-invalid", "true");
+            await expect(page.locator("#erro-participante-1-quantidadeRateio")).toHaveText(
+                "A quantidade deve ser um número inteiro maior que zero."
+            );
+        }
+
+        await qtyP1.fill("");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(qtyP1).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-1-quantidadeRateio")).toHaveText(
+            "Informe a quantidade do Participante 1."
+        );
+
+        // T15: Campo oculto com erro anterior NÃO deve bloquear avanço ao trocar para cenário fixo
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await expect(qtyP1).toBeHidden();
+        await expect(qtyP1).not.toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-1-quantidadeRateio")).toHaveText("");
+        expect(await blocos.first().getAttribute("data-quantidade-rateio")).toBe("1");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await page.locator("#btnVoltarPreenchimento").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+
+        // T11: Ao retornar para Brindes após erro, garante quantidade válida ("1")
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        await expect(qtyP1).toBeVisible();
+        await expect(qtyP1).toHaveValue("1");
+        await qtyP1.fill("4");
+        await expect(qtyP1).toHaveAttribute("aria-invalid", "false");
+
+        // T11 (incompatibilidade entre contextos): Brindes (4) -> Refeições + Empresa (Quantidade de pessoas) deve reiniciar em 1
+        await page.locator("#tipoDespesaParticipantes").selectOption("refeicoes");
+        await page.locator("#participante-1-tipoParticipante").selectOption("empresa");
+        const cnpjP1 = calcularCnpjAlfanumericoValido("12ABC3450001");
+        await page.locator("#participante-1-beneficiario").fill("Clínica Central Ltda");
+        await page.locator("#participante-1-cnpj").fill(cnpjP1);
+        await expect(qtyP1).toBeVisible();
+        await expect(labelQtyP1).toContainText("Quantidade de pessoas");
+        await expect(qtyP1).toHaveValue("1");
+
+        // T05 & T12: Alterar para 3 pessoas em Empresa -> trocar para Colaborador Libbs (fixo 1) -> voltar para Empresa preserva 3
+        await qtyP1.fill("3");
+        await page.locator("#participante-1-tipoParticipante").selectOption("colaborador_libbs");
+        await expect(qtyP1).toBeHidden();
+        expect(await blocos.first().getAttribute("data-quantidade-rateio")).toBe("1");
+        await page.locator("#participante-1-tipoParticipante").selectOption("empresa");
+        await expect(qtyP1).toBeVisible();
+        await expect(qtyP1).toHaveValue("3");
+
+        // T06-T08 + T13: Adicionar cartões preserva quantidade de P1 e Tipo de Despesa geral; novos cartões iniciam com 1
+        await page.locator("#btnAdicionarParticipante").tap();
+        await page.locator("#btnAdicionarParticipante").tap();
+        await expect(blocos).toHaveCount(3);
+        await expect(page.locator("#tipoDespesaParticipantes")).toHaveValue("refeicoes");
+        await expect(qtyP1).toHaveValue("3");
+
+        // P2 = colaborador_libbs (fixo em 1, será removido), P3 = convidado_negocio (fixo em 1)
+        await page.locator("#participante-2-tipoParticipante").selectOption("colaborador_libbs");
+        await expect(page.locator("#participante-2-quantidadeRateio")).toBeHidden();
+        await page.locator("#participante-2-beneficiario").fill("Temporario Remover");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+
+        await page.locator("#participante-3-tipoParticipante").selectOption("convidado_negocio");
+        await expect(page.locator("#participante-3-quantidadeRateio")).toBeHidden();
+        await page.locator("#participante-3-beneficiario").fill("Lucas Nogueira");
+        await page.locator("#participante-3-uf").selectOption("MG");
+
+        // Mudar provisoriamente P3 para Empresa com quantidade 7, depois voltar para convidado_negocio (fixo 1)
+        await page.locator("#participante-3-tipoParticipante").selectOption("empresa");
+        await expect(page.locator("#participante-3-quantidadeRateio")).toBeVisible();
+        await expect(page.locator("#participante-3-quantidadeRateio")).toHaveValue("1");
+        await page.locator("#participante-3-quantidadeRateio").fill("7");
+        await page.locator("#participante-3-tipoParticipante").selectOption("convidado_negocio");
+        await expect(page.locator("#participante-3-quantidadeRateio")).toBeHidden();
+
+        // T14: Remover P2 preserva P1 (quantidade 3) e P3 (renumerado para P2, fixo 1)
+        await blocos.nth(1).locator("[data-remover-participante]").tap();
+        await expect(page.locator("#modalConfirmarDescarteParticipantes")).toBeVisible();
+        await page.locator("#btnConfirmarDescarteParticipantes").tap();
+        await expect(blocos).toHaveCount(2);
+        expect(await obterIdsDuplicados(page)).toEqual([]);
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("3");
+        await expect(page.locator("#participante-2-beneficiario")).toHaveValue("Lucas Nogueira");
+        await expect(page.locator("#participante-2-quantidadeRateio")).toBeHidden();
+        expect(await blocos.nth(1).getAttribute("data-quantidade-rateio")).toBe("1");
+
+        // T16: Rateio permanece estritamente igualitário (R$ 100,00 / 2 = R$ 50,00 cada, mesmo com P1 quantidade = 3)
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+
+        // Responsividade sem rolagem horizontal
+        for (const vp of [
+            { width: 768, height: 1024 },
+            { width: 1024, height: 768 },
+            { width: 390, height: 844 }
+        ]) {
+            await page.setViewportSize(vp);
+            await verificarSemRolagemHorizontal(page);
+        }
+        await page.setViewportSize({ width: 768, height: 1024 });
+
+        // Avançar para Revisão, voltar para confirmar preservação entre etapas e depois concluir
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("R$ 50,00");
+
+        await page.locator("#btnVoltarPreenchimento").tap();
+        await expect(page.locator("#participante-1-quantidadeRateio")).toHaveValue("3");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        // T17 & T19: JSON mantém contrato exato sem propriedades de quantidade individual e preserva dataSolicitacao
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload.dataSolicitacao).toBe(dataSolicitacao);
+        expect(payload.valorTotal).toBe(10000);
+        expect(payload.quantidadeParticipantes).toBe(2);
+        expect(payload.participantes.map((p) => p.valor)).toEqual([5000, 5000]);
+
+        for (const propProibida of [
+            "quantidadeRateio",
+            "quantidadeItens",
+            "quantidadePessoas"
+        ]) {
+            expect(propProibida in payload).toBe(false);
+            for (const participante of payload.participantes) {
+                expect(propProibida in participante).toBe(false);
+            }
+        }
+
+        expect(requisicoesNaoGet).toEqual([]);
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
+
+    test("Ajuste pontual Etapa 3.1B: brindes e brindes_presentes compartilham regras de quantidade e preservam valores na alternância", async ({ browser }) => {
+        const {
+            obterConfiguracaoQuantidadeParticipante
+        } = require("../../public/js/validacoes.js");
+
+        // T01-T05 & T08: Regras puras compartilhadas entre brindes e brindes_presentes vs demais despesas
+        for (const tipo of ["beneficiario", "empresa", "colaborador_libbs", "convidado_negocio"]) {
+            expect(obterConfiguracaoQuantidadeParticipante("brindes_presentes", tipo)).toEqual(
+                obterConfiguracaoQuantidadeParticipante("brindes", tipo)
+            );
+        }
+        expect(obterConfiguracaoQuantidadeParticipante("hospedagens", "empresa")).toMatchObject({
+            editavel: true,
+            contexto: "empresa_pessoas",
+            rotulo: "Quantidade de pessoas"
+        });
+        for (const tipo of ["beneficiario", "colaborador_libbs", "convidado_negocio"]) {
+            expect(obterConfiguracaoQuantidadeParticipante("hospedagens", tipo)).toMatchObject({
+                editavel: false,
+                contexto: "fixo",
+                quantidadeFixa: 1
+            });
+        }
+
+        const context = await browser.newContext({
+            viewport: { width: 768, height: 1024 },
+            hasTouch: true
+        });
+        const page = await context.newPage();
+
+        const errosPagina = [];
+        const jsonsParticipantes = [];
+
+        page.on("pageerror", (err) => errosPagina.push(err.message));
+        page.on("console", async (msg) => {
+            const texto = msg.text();
+            const args = msg.args();
+            if (args.length >= 2 && texto.includes("JSON gerado (Alteração de participantes):")) {
+                jsonsParticipantes.push(await args[1].jsonValue());
+            }
+        });
+
+        await page.goto("/");
+        await entrarEmModoDemonstracao(page, true);
+
+        // T12: Correção de informações permanece intacta
+        await page.locator('label:has(input[name="tipoAlteracao"][value="correcao_informacoes"])').tap();
+        await expect(page.locator("#listaCorrecoesInformacoes .campo-correcao[value='tipoDespesa']")).toHaveCount(1);
+        await page.locator("#btnVoltarIdentificacao").tap();
+
+        // Entrar em Alteração de participantes
+        await page.locator('label:has(input[name="tipoAlteracao"][value="alteracao_participantes"])').tap();
+        await page.locator("#codigoConcurParticipantes").fill("KNK7YI-33");
+        await page.locator("#valorTotalParticipantes").fill("10000");
+
+        const blocos = page.locator("#listaParticipantesAlteracao [data-participante-bloco]");
+        const qtyP1 = page.locator("#participante-1-quantidadeRateio");
+        const labelQtyP1 = blocos.first().locator('[data-label-para="quantidadeRateio"]');
+
+        // T01-T04: brindes_presentes libera quantidade editável para todos os 4 tipos com rótulo "Quantidade de brindes"
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+        for (const tipo of ["beneficiario", "empresa", "colaborador_libbs", "convidado_negocio"]) {
+            await page.locator("#participante-1-tipoParticipante").selectOption(tipo);
+            await expect(qtyP1).toBeVisible();
+            await expect(qtyP1).toHaveValue("1");
+            await expect(labelQtyP1).toContainText("Quantidade de brindes");
+        }
+
+        // T09: Quantidade inválida continua bloqueando avanço com brindes_presentes
+        await page.locator("#participante-1-tipoParticipante").selectOption("colaborador_libbs");
+        await page.locator("#participante-1-beneficiario").fill("Marina Costa");
+        await page.locator("#participante-1-uf").selectOption("SP");
+        await page.locator("#justificativaParticipantes").fill("Ajuste brindes e presentes");
+
+        await qtyP1.fill("0");
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaPreenchimento")).toBeVisible();
+        await expect(qtyP1).toHaveAttribute("aria-invalid", "true");
+        await expect(page.locator("#erro-participante-1-quantidadeRateio")).toHaveText(
+            "A quantidade deve ser um número inteiro maior que zero."
+        );
+
+        // T07: Alternar brindes_presentes -> brindes preserva quantidade válida preenchida (sem reiniciar para 1)
+        await qtyP1.fill("5");
+        await expect(qtyP1).toHaveAttribute("aria-invalid", "false");
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes");
+        await expect(qtyP1).toBeVisible();
+        await expect(qtyP1).toHaveValue("5");
+        await expect(labelQtyP1).toContainText("Quantidade de brindes");
+
+        // T05 & T06: Adicionar 2º participante, preencher quantidade 3 em brindes e alternar brindes -> brindes_presentes preservando 5 e 3
+        await page.locator("#btnAdicionarParticipante").tap();
+        const qtyP2 = page.locator("#participante-2-quantidadeRateio");
+        await page.locator("#participante-2-tipoParticipante").selectOption("convidado_negocio");
+        await page.locator("#participante-2-beneficiario").fill("Rafael Souza");
+        await page.locator("#participante-2-uf").selectOption("RJ");
+        await qtyP2.fill("3");
+
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+        await expect(qtyP1).toHaveValue("5");
+        await expect(qtyP2).toHaveValue("3");
+
+        // Alternar para outro contexto incompatível (hospedagens + empresa) ainda reinicia para 1; e fixo oculta para não-empresa
+        await page.locator("#tipoDespesaParticipantes").selectOption("hospedagens");
+        await expect(qtyP1).toBeHidden();
+        await expect(qtyP2).toBeHidden();
+        expect(await blocos.nth(0).getAttribute("data-quantidade-rateio")).toBe("1");
+        expect(await blocos.nth(1).getAttribute("data-quantidade-rateio")).toBe("1");
+
+        // Retornar para brindes_presentes mantendo valores de brindes e validar rateio igualitário + JSON intacto
+        await page.locator("#tipoDespesaParticipantes").selectOption("brindes_presentes");
+        await expect(qtyP1).toHaveValue("5");
+        await expect(qtyP2).toHaveValue("3");
+
+        // T10: Rateio permanece estritamente igualitário
+        await expect(page.locator("#participante-1-valor")).toHaveValue("R$ 50,00");
+        await expect(page.locator("#participante-2-valor")).toHaveValue("R$ 50,00");
+
+        await page.locator("#btnRevisarSolicitacao").tap();
+        await expect(page.locator("#etapaRevisao")).toBeVisible();
+        await expect(page.locator("#conteudoRevisaoSolicitacao")).toContainText("Brindes / Presentes");
+        await page.locator("#btnConfirmarSolicitacao").tap();
+        await expect(page.locator("#etapaConclusao")).toBeVisible();
+        expect(jsonsParticipantes).toHaveLength(1);
+
+        // T11: JSON mantém exatamente o contrato atual sem propriedades novas
+        const payload = JSON.parse(jsonsParticipantes[0]);
+        expect(payload.valorTotal).toBe(10000);
+        expect(payload.quantidadeParticipantes).toBe(2);
+        expect(payload.participantes).toEqual([
+            {
+                numero: 1,
+                nomeBeneficiario: "marina costa",
+                tipoParticipante: "colaborador_libbs",
+                uf: "SP",
+                valor: 5000,
+                tipoDespesa: "brindes_presentes"
+            },
+            {
+                numero: 2,
+                nomeBeneficiario: "rafael souza",
+                tipoParticipante: "convidado_negocio",
+                uf: "RJ",
+                valor: 5000,
+                tipoDespesa: "brindes_presentes"
+            }
+        ]);
+        for (const propProibida of ["quantidadeRateio", "quantidadeItens", "quantidadePessoas"]) {
+            expect(propProibida in payload).toBe(false);
+            for (const participante of payload.participantes) {
+                expect(propProibida in participante).toBe(false);
+            }
+        }
+
+        expect(errosPagina).toEqual([]);
+        await context.close();
+    });
 });

@@ -3242,7 +3242,13 @@ function blocoParticipanteTemDados(bloco) {
             return false;
         }
 
-        return campo.value.trim() !== "";
+        const valor = campo.value.trim();
+
+        if (campo.dataset.campoParticipante === "quantidadeRateio") {
+            return valor !== "" && valor !== "1";
+        }
+
+        return valor !== "";
     });
 }
 
@@ -3392,6 +3398,15 @@ function atualizarIdentificadoresBlocoParticipante(bloco, indice) {
         if (chave) {
             feedback.id = `erro-participante-${indice}-${chave}`;
         }
+        if (
+            chave === "quantidadeRateio" &&
+            feedback.textContent.includes("Participante ")
+        ) {
+            feedback.textContent = feedback.textContent.replace(
+                /Participante \d+/,
+                `Participante ${indice}`
+            );
+        }
     });
 
     const ajudas = bloco.querySelectorAll("[data-ajuda-para]");
@@ -3469,6 +3484,8 @@ function criarBlocoParticipante(indice) {
             );
         }
     }
+
+    atualizarQuantidadeCondicionalParticipante(bloco);
 
     return bloco;
 }
@@ -3799,6 +3816,180 @@ function revalidarNomeParticipanteAoTrocarTipo(bloco, tipo) {
     }
 }
 
+function obterQuantidadeEfetivaParticipante(bloco) {
+    if (!bloco) {
+        return 1;
+    }
+
+    const tipoDespesaGeral = tipoDespesaParticipantes
+        ? tipoDespesaParticipantes.value.trim()
+        : "";
+    const selectTipo = bloco.querySelector(
+        '[data-campo-participante="tipoParticipante"]'
+    );
+    const tipoParticipante = selectTipo ? selectTipo.value.trim() : "";
+    const config = obterConfiguracaoQuantidadeParticipante(
+        tipoDespesaGeral,
+        tipoParticipante
+    );
+
+    if (!config.editavel) {
+        return config.quantidadeFixa || 1;
+    }
+
+    const campoQuantidade = bloco.querySelector(
+        '[data-campo-participante="quantidadeRateio"]'
+    );
+    const resultado = avaliarQuantidadeRateioParticipante(
+        campoQuantidade ? campoQuantidade.value : ""
+    );
+
+    return resultado.valido ? resultado.valor : null;
+}
+
+function atualizarQuantidadeCondicionalParticipante(bloco) {
+    if (!bloco) {
+        return;
+    }
+
+    const grupoQuantidade = bloco.querySelector("[data-grupo-quantidade-rateio]");
+    const campoQuantidade = bloco.querySelector(
+        '[data-campo-participante="quantidadeRateio"]'
+    );
+    const rotuloQuantidade = bloco.querySelector("[data-rotulo-quantidade-rateio]");
+    const btnAjudaQuantidade = bloco.querySelector(
+        '[data-ajuda-botao-para="quantidadeRateio"]'
+    );
+    const selectTipo = bloco.querySelector(
+        '[data-campo-participante="tipoParticipante"]'
+    );
+
+    const tipoDespesaGeral = tipoDespesaParticipantes
+        ? tipoDespesaParticipantes.value.trim()
+        : "";
+    const tipoParticipante = selectTipo ? selectTipo.value.trim() : "";
+
+    const config = obterConfiguracaoQuantidadeParticipante(
+        tipoDespesaGeral,
+        tipoParticipante
+    );
+
+    const contextoAnterior = bloco.dataset.contextoQuantidade || "";
+    const ultimoContextoEditavel =
+        bloco.dataset.ultimoContextoEditavelQuantidade || "";
+
+    if (!config.editavel) {
+        if (grupoQuantidade) {
+            const estavaOculto = grupoQuantidade.classList.contains("hidden");
+            grupoQuantidade.classList.add("hidden");
+            limparApenasErrosContainer(grupoQuantidade, {
+                fecharPopoverSeAtivo: !estavaOculto
+            });
+        }
+
+        bloco.dataset.contextoQuantidade = "fixo";
+        bloco.dataset.quantidadeRateio = "1";
+        atualizarEstadoErroBlocoParticipante(bloco);
+        return;
+    }
+
+    if (rotuloQuantidade) {
+        rotuloQuantidade.textContent = config.rotulo;
+    }
+
+    if (btnAjudaQuantidade) {
+        btnAjudaQuantidade.setAttribute(
+            "aria-label",
+            `Ajuda rápida: ${config.rotulo}`
+        );
+    }
+
+    if (campoQuantidade) {
+        const contextoIncompativel =
+            ultimoContextoEditavel !== "" &&
+            ultimoContextoEditavel !== config.contexto;
+        const resultadoAtual = avaliarQuantidadeRateioParticipante(
+            campoQuantidade.value
+        );
+        const retornandoDeFixoComInvalido =
+            contextoAnterior !== config.contexto && !resultadoAtual.valido;
+
+        if (contextoIncompativel || retornandoDeFixoComInvalido) {
+            campoQuantidade.value = "1";
+            limparErroCampoParticipantes(campoQuantidade);
+        } else if (contextoIncompativel === false && contextoAnterior !== config.contexto) {
+            limparErroCampoParticipantes(campoQuantidade);
+        }
+
+        const resultadoFinal = avaliarQuantidadeRateioParticipante(
+            campoQuantidade.value
+        );
+        bloco.dataset.quantidadeRateio = resultadoFinal.valido
+            ? String(resultadoFinal.valor)
+            : "";
+        campoQuantidade.dataset.quantidadeRateio = bloco.dataset.quantidadeRateio;
+    }
+
+    if (grupoQuantidade) {
+        grupoQuantidade.classList.remove("hidden");
+    }
+
+    bloco.dataset.contextoQuantidade = config.contexto;
+    bloco.dataset.ultimoContextoEditavelQuantidade = config.contexto;
+    atualizarEstadoErroBlocoParticipante(bloco);
+}
+
+function atualizarQuantidadeCondicionalTodosParticipantes() {
+    if (!listaParticipantesAlteracao) {
+        return;
+    }
+
+    const blocos = listaParticipantesAlteracao.querySelectorAll(
+        "[data-participante-bloco]"
+    );
+    blocos.forEach((bloco) => {
+        atualizarQuantidadeCondicionalParticipante(bloco);
+    });
+}
+
+function processarEntradaQuantidadeParticipante(campo) {
+    if (!campo) {
+        return;
+    }
+
+    const bloco = campo.closest("[data-participante-bloco]");
+    if (campo.closest("[data-grupo-quantidade-rateio].hidden")) {
+        if (bloco) {
+            bloco.dataset.quantidadeRateio = "1";
+        }
+        return;
+    }
+
+    const numeroParticipante = Number(bloco?.dataset?.participanteIndice) || 1;
+    const resultado = avaliarQuantidadeRateioParticipante(
+        campo.value,
+        numeroParticipante
+    );
+
+    if (resultado.valido) {
+        limparErroCampoParticipantes(campo);
+        campo.dataset.quantidadeRateio = String(resultado.valor);
+        if (bloco) {
+            bloco.dataset.quantidadeRateio = String(resultado.valor);
+        }
+        return;
+    }
+
+    campo.dataset.quantidadeRateio = "";
+    if (bloco) {
+        bloco.dataset.quantidadeRateio = "";
+    }
+
+    if (campo.value.trim() !== "" || campo.classList.contains("is-invalid")) {
+        definirErroCampoParticipantes(campo, resultado.mensagem);
+    }
+}
+
 function atualizarCamposCondicionaisParticipante(selectTipo) {
     const bloco = selectTipo.closest("[data-participante-bloco]");
 
@@ -3845,6 +4036,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             });
         }
         revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
+        atualizarQuantidadeCondicionalParticipante(bloco);
         atualizarEstadoErroBlocoParticipante(bloco);
         return;
     }
@@ -3861,6 +4053,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             });
         }
         revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
+        atualizarQuantidadeCondicionalParticipante(bloco);
         atualizarEstadoErroBlocoParticipante(bloco);
         return;
     }
@@ -3884,6 +4077,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
             });
         }
         revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
+        atualizarQuantidadeCondicionalParticipante(bloco);
         atualizarEstadoErroBlocoParticipante(bloco);
         return;
     }
@@ -3925,6 +4119,7 @@ function atualizarCamposCondicionaisParticipante(selectTipo) {
     }
 
     revalidarNomeParticipanteAoTrocarTipo(bloco, tipo);
+    atualizarQuantidadeCondicionalParticipante(bloco);
     atualizarEstadoErroBlocoParticipante(bloco);
 }
 
@@ -3961,6 +4156,12 @@ if (btnAdicionarParticipante) {
     });
 }
 
+if (tipoDespesaParticipantes) {
+    tipoDespesaParticipantes.addEventListener("change", () => {
+        atualizarQuantidadeCondicionalTodosParticipantes();
+    });
+}
+
 if (formAlteracaoParticipantes) {
     formAlteracaoParticipantes.addEventListener("input", (event) => {
         const campo = event.target.closest("input, select, textarea");
@@ -3968,7 +4169,8 @@ if (formAlteracaoParticipantes) {
         if (
             !campo ||
             campo === valorTotalParticipantes ||
-            campo.dataset.campoParticipante === "beneficiario"
+            campo.dataset.campoParticipante === "beneficiario" ||
+            campo.dataset.campoParticipante === "quantidadeRateio"
         ) {
             return;
         }
@@ -3984,7 +4186,8 @@ if (formAlteracaoParticipantes) {
         if (
             !campo ||
             campo === valorTotalParticipantes ||
-            campo.dataset.campoParticipante === "beneficiario"
+            campo.dataset.campoParticipante === "beneficiario" ||
+            campo.dataset.campoParticipante === "quantidadeRateio"
         ) {
             return;
         }
@@ -4009,6 +4212,15 @@ if (listaParticipantesAlteracao) {
     });
 
     listaParticipantesAlteracao.addEventListener("change", (event) => {
+        const campoQuantidade = event.target.closest(
+            '[data-campo-participante="quantidadeRateio"]'
+        );
+
+        if (campoQuantidade) {
+            processarEntradaQuantidadeParticipante(campoQuantidade);
+            return;
+        }
+
         const selectTipo = event.target.closest(
             '[data-campo-participante="tipoParticipante"]'
         );
@@ -4053,6 +4265,15 @@ if (listaParticipantesAlteracao) {
 
         if (campoCnpj) {
             campoCnpj.value = formatarMascaraCnpj(campoCnpj.value);
+            return;
+        }
+
+        const campoQuantidade = event.target.closest(
+            '[data-campo-participante="quantidadeRateio"]'
+        );
+
+        if (campoQuantidade) {
+            processarEntradaQuantidadeParticipante(campoQuantidade);
             return;
         }
 

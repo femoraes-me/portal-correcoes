@@ -1406,6 +1406,81 @@ function avaliarQuantidadeParticipantes(valorBruto) {
     };
 }
 
+const TIPOS_DESPESA_BRINDES = ["brindes", "brindes_presentes"];
+
+function obterConfiguracaoQuantidadeParticipante(tipoDespesa, tipoParticipante) {
+    const despesa = String(tipoDespesa || "").trim();
+    const tipo = String(tipoParticipante || "").trim();
+    const despesaBrindes = TIPOS_DESPESA_BRINDES.includes(despesa);
+
+    if (despesaBrindes) {
+        return {
+            editavel: true,
+            contexto: "brindes",
+            rotulo: "Quantidade de brindes",
+            quantidadeFixa: null
+        };
+    }
+
+    if (tipo === "empresa") {
+        return {
+            editavel: true,
+            contexto: "empresa_pessoas",
+            rotulo: "Quantidade de pessoas",
+            quantidadeFixa: null
+        };
+    }
+
+    return {
+        editavel: false,
+        contexto: "fixo",
+        rotulo: "",
+        quantidadeFixa: 1
+    };
+}
+
+function avaliarQuantidadeRateioParticipante(valorBruto, numeroParticipante = null) {
+    const texto = String(valorBruto ?? "").trim();
+
+    if (texto === "") {
+        return {
+            vazio: true,
+            valido: false,
+            valor: null,
+            mensagem: numeroParticipante
+                ? `Informe a quantidade do Participante ${numeroParticipante}.`
+                : "Informe a quantidade do participante."
+        };
+    }
+
+    if (!/^\d+$/.test(texto)) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "A quantidade deve ser um número inteiro maior que zero."
+        };
+    }
+
+    const numero = Number.parseInt(texto, 10);
+
+    if (!Number.isSafeInteger(numero) || numero < 1) {
+        return {
+            vazio: false,
+            valido: false,
+            valor: null,
+            mensagem: "A quantidade deve ser um número inteiro maior que zero."
+        };
+    }
+
+    return {
+        vazio: false,
+        valido: true,
+        valor: numero,
+        mensagem: ""
+    };
+}
+
 function calcularRateioParticipantesCentavos(valorTotalCentavos, quantidade) {
     if (
         !Number.isInteger(valorTotalCentavos) ||
@@ -1481,7 +1556,9 @@ function validarAlteracaoParticipantes() {
             campo.parentElement?.querySelector(".invalid-feedback");
 
         const ocultoPorCondicao = Boolean(
-            campo.closest("[data-grupo-conselho].hidden, [data-grupo-cnpj].hidden")
+            campo.closest(
+                "[data-grupo-conselho].hidden, [data-grupo-cnpj].hidden, [data-grupo-quantidade-rateio].hidden"
+            )
         );
 
         limparEstadoErroElemento(campo, feedback, {
@@ -1631,6 +1708,9 @@ function validarAlteracaoParticipantes() {
         const campoUf = bloco.querySelector(
             '[data-campo-participante="uf"]'
         );
+        const campoQuantidadeRateio = bloco.querySelector(
+            '[data-campo-participante="quantidadeRateio"]'
+        );
         const campoValor = bloco.querySelector(
             '[data-campo-participante="valor"]'
         );
@@ -1642,6 +1722,7 @@ function validarAlteracaoParticipantes() {
             campoEstadoConselho,
             campoCnpj,
             campoUf,
+            campoQuantidadeRateio,
             campoValor
         ].forEach(limparEstadoCampo);
 
@@ -1755,6 +1836,36 @@ function validarAlteracaoParticipantes() {
 
         if (!resultadoUf.valido) {
             registrarErroParticipante(campoUf, resultadoUf.mensagem);
+        }
+
+        const configQuantidade = obterConfiguracaoQuantidadeParticipante(
+            campoTipoDespesaGeral ? campoTipoDespesaGeral.value : "",
+            tipoParticipante
+        );
+
+        if (configQuantidade.editavel) {
+            const resultadoQuantidade = avaliarQuantidadeRateioParticipante(
+                campoQuantidadeRateio ? campoQuantidadeRateio.value : "",
+                numeroParticipante
+            );
+
+            if (!resultadoQuantidade.valido) {
+                registrarErroParticipante(
+                    campoQuantidadeRateio,
+                    resultadoQuantidade.mensagem
+                );
+            } else {
+                bloco.dataset.quantidadeRateio = String(
+                    resultadoQuantidade.valor
+                );
+                if (campoQuantidadeRateio) {
+                    campoQuantidadeRateio.dataset.quantidadeRateio = String(
+                        resultadoQuantidade.valor
+                    );
+                }
+            }
+        } else {
+            bloco.dataset.quantidadeRateio = "1";
         }
 
         const resultadoValor = avaliarNovoValor(
@@ -1875,6 +1986,8 @@ if (typeof module !== "undefined" && module.exports) {
         avaliarNomeBeneficiarioPorTipo,
         validarNomeBeneficiario,
         avaliarNovoTipoParticipante,
-        obterClassificacaoParticipante
+        obterClassificacaoParticipante,
+        obterConfiguracaoQuantidadeParticipante,
+        avaliarQuantidadeRateioParticipante
     };
 }

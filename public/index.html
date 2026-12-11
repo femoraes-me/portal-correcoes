@@ -2215,6 +2215,47 @@
                         ></div>
                     </div>
 
+                    <!-- Quantidade individual (condicional: Brindes ou Empresa/Cliente) -->
+                    <div
+                        data-grupo-quantidade-rateio
+                        class="hidden w-full min-w-0"
+                    >
+                        <div class="mb-[6px] flex min-h-[26px] items-center gap-[4px]">
+                            <label
+                                data-label-para="quantidadeRateio"
+                                class="portal-label mb-0"
+                            >
+                                <span data-rotulo-quantidade-rateio>Quantidade de pessoas</span>
+                                <span class="text-[#dc3545]">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="portal-help-trigger"
+                                data-ajuda-botao
+                                data-ajuda-botao-para="quantidadeRateio"
+                                data-ajuda-chave="quantidadeRateio"
+                                aria-label="Ajuda rápida: Quantidade"
+                                aria-expanded="false"
+                                aria-controls="popoverAjudaCampo"
+                            ><span class="portal-help-icon" aria-hidden="true">?</span></button>
+                        </div>
+
+                        <input
+                            type="text"
+                            inputmode="numeric"
+                            data-campo-participante="quantidadeRateio"
+                            class="peer portal-input"
+                            value="1"
+                            placeholder="1"
+                        >
+
+                        <div
+                            data-feedback-para="quantidadeRateio"
+                            class="invalid-feedback portal-feedback"
+                            aria-live="polite"
+                        ></div>
+                    </div>
+
                     <!-- Valor (calculado automaticamente) -->
                     <div class="w-full min-w-0">
                         <div class="mb-[6px] flex min-h-[26px] flex-wrap items-center justify-between gap-[6px]">
